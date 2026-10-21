@@ -2,7 +2,8 @@ import type { FileRouteTypes } from '@/routeTree.gen';
 
 export interface NavItem {
 	title: string;
-	href: FileRouteTypes['fullPaths'];
+	/** Navigation target, passed straight to `<Link to>`. */
+	href: FileRouteTypes['to'];
 	description?: string;
 }
 
@@ -59,18 +60,25 @@ export const serviceNav: NavItem[] = [
 	{
 		title: 'Web Development',
 		href: '/services/web-development',
+		description: 'Websites and web apps built to load fast, rank and convert.',
 	},
 	{
 		title: 'UI/UX Design',
 		href: '/services/ui-ux-design',
+		description:
+			'Research, wireframes and interfaces that make complex products obvious.',
 	},
 	{
 		title: 'Mobile Apps',
 		href: '/services/mobile-apps',
+		description:
+			'Native and cross-platform apps that feel at home on every device.',
 	},
 	{
 		title: 'SEO',
 		href: '/services/seo',
+		description:
+			'Technical audits and content strategy that turn search traffic into customers.',
 	},
 ];
 

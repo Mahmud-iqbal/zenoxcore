@@ -2,9 +2,10 @@ import { IconCheck, IconMail, IconWorld } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { buttonVariants } from '@/components/ui/button';
+import { brand } from '@/content/brand';
 import { Logo } from '../logo';
 import { companyNav, legalNav, type NavItem, serviceNav } from '../nav';
-import { brand, contact, socialLinks } from './content';
+import { contact, socialLinks } from './content';
 
 export function Footer() {
 	const year = new Date().getFullYear();
@@ -59,7 +60,10 @@ export function Footer() {
 						</h2>
 						<ul className='flex flex-col'>
 							{companyNav.map((item) => (
-								<li key={item.href}>
+								<li
+									className='py-1.5 hover:tracking-widest duration-300'
+									key={item.href}
+								>
 									<FooterLink item={item} />
 								</li>
 							))}
@@ -78,7 +82,10 @@ export function Footer() {
 						</h2>
 						<ul className='flex flex-col'>
 							{serviceNav.map((item) => (
-								<li key={item.href}>
+								<li
+									className='py-1.5 hover:tracking-widest duration-300'
+									key={item.href}
+								>
 									<FooterLink item={item} />
 								</li>
 							))}

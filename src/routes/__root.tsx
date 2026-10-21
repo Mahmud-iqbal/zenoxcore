@@ -3,9 +3,11 @@ import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { NotFound } from '@/components/not-found';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
+	notFoundComponent: NotFound,
 	head: () => ({
 		meta: [
 			{
