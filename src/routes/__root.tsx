@@ -1,7 +1,8 @@
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-
+import { Footer } from '@/components/layout/footer';
+import { Header } from '@/components/layout/header';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -34,8 +35,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<head>
 				<HeadContent />
 			</head>
-			<body>
-				{children}
+			<body className='min-h-screen flex flex-col'>
+				<Header />
+				<main className='flex-1'>{children}</main>
+				<Footer />
 				<TanStackDevtools
 					config={{
 						position: 'bottom-right',
