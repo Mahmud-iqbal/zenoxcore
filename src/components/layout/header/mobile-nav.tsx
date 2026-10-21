@@ -7,12 +7,16 @@ import {
 	Sheet,
 	SheetContent,
 	SheetDescription,
+	SheetFooter,
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
 } from '@/components/ui/sheet';
 import { Logo } from '../logo';
 import { mainNav } from '../nav';
+
+const focusRing =
+	'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 export function MobileNav() {
 	const [open, setOpen] = useState(false);
@@ -31,15 +35,22 @@ export function MobileNav() {
 					</Button>
 				}
 			/>
-			<SheetContent side='right'>
-				<SheetHeader className='border-b px-6 py-4'>
+			{/* gap-0 removes the sheet's default gap so borders sit flush */}
+			<SheetContent side='right' className='gap-0'>
+				{/* h-16 matches the header; pr-14 keeps the logo clear of the close button */}
+				<SheetHeader className='h-16 justify-center border-b px-6 py-0 pr-14'>
 					<Logo />
 					<SheetTitle className='sr-only'>ZenoxCore navigation</SheetTitle>
 					<SheetDescription className='sr-only'>
 						Browse ZenoxCore pages.
 					</SheetDescription>
 				</SheetHeader>
-				<nav className='flex flex-col gap-1 px-6 py-4' aria-label='Mobile'>
+
+				{/* Scrolls on short screens while the CTA stays pinned below */}
+				<nav
+					className='flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4'
+					aria-label='Mobile'
+				>
 					{mainNav.map((item) => (
 						<Link
 							key={item.href}
@@ -48,23 +59,30 @@ export function MobileNav() {
 							activeProps={{ className: 'bg-muted/60 text-foreground' }}
 							inactiveProps={{ className: 'text-muted-foreground' }}
 							onClick={() => setOpen(false)}
-							className='flex flex-col rounded-md px-2 py-2.5 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+							// px-2 inside px-4 = 24px, so text lines up with the logo's px-6
+							className={cn(
+								'flex flex-col gap-0.5 rounded-md px-2 py-3 transition-colors hover:bg-muted hover:text-foreground',
+								focusRing,
+							)}
 						>
 							<span className='text-base font-medium'>{item.title}</span>
-							<span className='text-sm text-muted-foreground'>
+							<span className='text-sm leading-snug text-muted-foreground'>
 								{item.description}
 							</span>
 						</Link>
 					))}
+				</nav>
+
+				<SheetFooter className='border-t px-6 py-4'>
 					<Link
 						to='/contact'
 						preload='intent'
 						onClick={() => setOpen(false)}
-						className={cn(buttonVariants(), 'mt-4 w-full')}
+						className={cn(buttonVariants(), 'w-full')}
 					>
 						Contact Us
 					</Link>
-				</nav>
+				</SheetFooter>
 			</SheetContent>
 		</Sheet>
 	);

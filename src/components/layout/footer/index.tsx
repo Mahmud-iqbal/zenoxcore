@@ -1,122 +1,80 @@
 import { IconCheck, IconMail, IconWorld } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
-import { buttonVariants } from '@/components/ui/button';
 import { brand } from '@/content/brand';
 import { Logo } from '../logo';
 import { companyNav, legalNav, type NavItem, serviceNav } from '../nav';
 import { contact, socialLinks } from './content';
+
+const focusRing =
+	'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 export function Footer() {
 	const year = new Date().getFullYear();
 
 	return (
 		<footer className='border-t bg-muted/20'>
-			<div className='container mx-auto px-4 py-12 lg:py-16'>
-				<div className='grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-x-8'>
-					<div className='col-span-2 flex flex-col gap-6 lg:col-span-5 lg:border-r lg:pr-12'>
+			{/* Main area */}
+			<div className='container mx-auto px-4 py-12 sm:py-14 lg:py-20'>
+				<div className='grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12 lg:gap-x-10'>
+					{/* Brand */}
+					<div className='col-span-2 flex flex-col gap-8 lg:col-span-5 lg:border-r lg:pr-10'>
 						<div className='flex flex-col gap-4'>
 							<Logo />
-							<p className='max-w-md text-base text-muted-foreground'>
+							<p className='max-w-md text-base leading-relaxed text-muted-foreground'>
 								{brand.tagline}
 							</p>
 						</div>
 
-						<ul className='flex flex-col gap-2.5'>
+						<ul className='flex flex-col gap-3'>
 							{brand.valueProps.map((prop) => (
 								<li
 									key={prop}
-									className='flex items-start gap-2.5 text-sm text-muted-foreground'
+									className='flex items-start gap-3 text-sm leading-6 text-muted-foreground'
 								>
+									{/* h-6 matches leading-6 so the icon centers on the first line */}
 									<IconCheck
-										className='mt-0.5 size-4 shrink-0 text-brand-accent'
+										className='size-4 h-6 shrink-0 text-brand-accent'
 										aria-hidden='true'
 									/>
 									{prop}
 								</li>
 							))}
 						</ul>
-
-						<div className='mt-auto'>
-							<Link
-								to={brand.cta.href}
-								preload='intent'
-								className={cn(buttonVariants(), 'w-fit')}
-							>
-								{brand.cta.label}
-							</Link>
-						</div>
 					</div>
 
-					<nav
-						className='flex flex-col gap-3 lg:col-span-2'
-						aria-labelledby='footer-company'
-					>
-						<h2
-							id='footer-company'
-							className='text-sm font-semibold text-foreground'
-						>
-							Company
-						</h2>
-						<ul className='flex flex-col'>
-							{companyNav.map((item) => (
-								<li
-									className='py-1.5 hover:tracking-widest duration-300'
-									key={item.href}
-								>
-									<FooterLink item={item} />
-								</li>
-							))}
-						</ul>
-					</nav>
+					{/* Link columns */}
+					<FooterNav id='footer-company' title='Company' items={companyNav} />
+					<FooterNav id='footer-services' title='Services' items={serviceNav} />
 
-					<nav
-						className='flex flex-col gap-3 lg:col-span-2'
-						aria-labelledby='footer-services'
-					>
-						<h2
-							id='footer-services'
-							className='text-sm font-semibold text-foreground'
-						>
-							Services
-						</h2>
-						<ul className='flex flex-col'>
-							{serviceNav.map((item) => (
-								<li
-									className='py-1.5 hover:tracking-widest duration-300'
-									key={item.href}
-								>
-									<FooterLink item={item} />
-								</li>
-							))}
-						</ul>
-					</nav>
-
+					{/* Contact */}
 					<section
 						className='col-span-2 flex flex-col gap-4 lg:col-span-3'
 						aria-labelledby='footer-contact'
 					>
-						<h2
-							id='footer-contact'
-							className='text-sm font-semibold text-foreground'
+						<FooterHeading id='footer-contact'>{contact.heading}</FooterHeading>
+
+						<div className='flex flex-col gap-3'>
+							<a
+								href={`mailto:${contact.email}`}
+								className={cn(
+									'flex items-center gap-3 text-sm leading-6 text-muted-foreground transition-colors hover:text-foreground',
+									focusRing,
+								)}
+							>
+								<IconMail className='size-4 shrink-0' aria-hidden='true' />
+								{contact.email}
+							</a>
+							<p className='flex items-start gap-3 text-sm leading-6 text-muted-foreground'>
+								<IconWorld className='size-4 h-6 shrink-0' aria-hidden='true' />
+								{contact.note}
+							</p>
+						</div>
+
+						<ul
+							className='flex flex-wrap items-center gap-2'
+							aria-label='Social media'
 						>
-							{contact.heading}
-						</h2>
-						<a
-							href={`mailto:${contact.email}`}
-							className='flex items-center gap-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
-						>
-							<IconMail className='size-4 shrink-0' aria-hidden='true' />
-							{contact.email}
-						</a>
-						<p className='flex items-start gap-2 text-sm text-muted-foreground'>
-							<IconWorld
-								className='mt-0.5 size-4 shrink-0'
-								aria-hidden='true'
-							/>
-							{contact.note}
-						</p>
-						<ul className='flex items-center gap-2' aria-label='Social media'>
 							{socialLinks.map((social) => {
 								const Icon = social.icon;
 								return (
@@ -125,7 +83,10 @@ export function Footer() {
 											href={social.href}
 											target='_blank'
 											rel='noreferrer noopener'
-											className='inline-flex size-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+											className={cn(
+												'inline-flex size-10 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+												focusRing,
+											)}
 										>
 											<Icon className='size-4' aria-hidden='true' />
 											<span className='sr-only'>
@@ -140,13 +101,14 @@ export function Footer() {
 				</div>
 			</div>
 
+			{/* Bottom bar */}
 			<div className='border-t'>
-				<div className='container mx-auto flex flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between'>
+				<div className='container mx-auto flex flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6'>
 					<p className='text-sm text-muted-foreground'>
 						© {year} ZenoxCore. All rights reserved.
 					</p>
 					<nav aria-label='Legal'>
-						<ul className='flex flex-wrap items-center gap-x-6'>
+						<ul className='flex flex-wrap items-center gap-x-6 gap-y-1'>
 							{legalNav.map((item) => (
 								<li key={item.href}>
 									<FooterLink item={item} />
@@ -157,6 +119,43 @@ export function Footer() {
 				</div>
 			</div>
 		</footer>
+	);
+}
+
+function FooterHeading({
+	id,
+	children,
+}: {
+	id: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<h2 id={id} className='text-sm font-semibold text-foreground'>
+			{children}
+		</h2>
+	);
+}
+
+function FooterNav({
+	id,
+	title,
+	items,
+}: {
+	id: string;
+	title: string;
+	items: NavItem[];
+}) {
+	return (
+		<nav className='flex flex-col gap-4 lg:col-span-2' aria-labelledby={id}>
+			<FooterHeading id={id}>{title}</FooterHeading>
+			<ul className='flex flex-col gap-1'>
+				{items.map((item) => (
+					<li key={item.href}>
+						<FooterLink item={item} />
+					</li>
+				))}
+			</ul>
+		</nav>
 	);
 }
 
@@ -172,7 +171,9 @@ function FooterLink({
 			to={item.href}
 			preload='intent'
 			className={cn(
-				'py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+				// min-h-8 gives a comfortable tap target without extra wrapper padding
+				'inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+				focusRing,
 				className,
 			)}
 		>
