@@ -5,28 +5,12 @@ import {
 	IconBrandLinkedin,
 	IconBrandX,
 } from '@tabler/icons-react';
-import type { FileRouteTypes } from '@/routeTree.gen';
 
 export interface SocialLink {
 	label: string;
 	href: string;
 	icon: Icon;
 }
-
-export const brand = {
-	tagline:
-		'Strategy, design and engineering for brands serious about their digital presence.',
-	cta: {
-		label: 'Start a project',
-		href: '/contact',
-	} satisfies { label: string; href: FileRouteTypes['fullPaths'] },
-	/** TODO: confirm these are commitments ZenoxCore actually honours. */
-	valueProps: [
-		'Fixed scope and price, agreed up front',
-		'A working demo every week, not a status email',
-		'You own the code, the accounts and the domain',
-	],
-};
 
 export const contact = {
 	heading: "Let's talk",

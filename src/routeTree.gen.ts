@@ -14,13 +14,14 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ServicesRouteRouteImport } from './routes/services/route'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WorkRouteImport } from './routes/work'
-import { Route as ServicesMobileAppsRouteImport } from './routes/services.mobile-apps'
-import { Route as ServicesSeoRouteImport } from './routes/services.seo'
-import { Route as ServicesUiUxDesignRouteImport } from './routes/services.ui-ux-design'
-import { Route as ServicesWebDevelopmentRouteImport } from './routes/services.web-development'
+import { Route as ServicesIndexRouteImport } from './routes/services/index'
+import { Route as ServicesMobileAppsRouteImport } from './routes/services/mobile-apps'
+import { Route as ServicesSeoRouteImport } from './routes/services/seo'
+import { Route as ServicesUiUxDesignRouteImport } from './routes/services/ui-ux-design'
+import { Route as ServicesWebDevelopmentRouteImport } from './routes/services/web-development'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,7 +48,7 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicesRoute = ServicesRouteImport.update({
+const ServicesRouteRoute = ServicesRouteRouteImport.update({
   id: '/services',
   path: '/services',
   getParentRoute: () => rootRouteImport,
@@ -62,40 +63,46 @@ const WorkRoute = WorkRouteImport.update({
   path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesRouteRoute,
+} as any)
 const ServicesMobileAppsRoute = ServicesMobileAppsRouteImport.update({
   id: '/mobile-apps',
   path: '/mobile-apps',
-  getParentRoute: () => ServicesRoute,
+  getParentRoute: () => ServicesRouteRoute,
 } as any)
 const ServicesSeoRoute = ServicesSeoRouteImport.update({
   id: '/seo',
   path: '/seo',
-  getParentRoute: () => ServicesRoute,
+  getParentRoute: () => ServicesRouteRoute,
 } as any)
 const ServicesUiUxDesignRoute = ServicesUiUxDesignRouteImport.update({
   id: '/ui-ux-design',
   path: '/ui-ux-design',
-  getParentRoute: () => ServicesRoute,
+  getParentRoute: () => ServicesRouteRoute,
 } as any)
 const ServicesWebDevelopmentRoute = ServicesWebDevelopmentRouteImport.update({
   id: '/web-development',
   path: '/web-development',
-  getParentRoute: () => ServicesRoute,
+  getParentRoute: () => ServicesRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/services': typeof ServicesRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
-  '/services': typeof ServicesRouteWithChildren
   '/terms': typeof TermsRoute
   '/work': typeof WorkRoute
   '/services/mobile-apps': typeof ServicesMobileAppsRoute
   '/services/seo': typeof ServicesSeoRoute
   '/services/ui-ux-design': typeof ServicesUiUxDesignRoute
   '/services/web-development': typeof ServicesWebDevelopmentRoute
+  '/services/': typeof ServicesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -103,44 +110,46 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
-  '/services': typeof ServicesRouteWithChildren
   '/terms': typeof TermsRoute
   '/work': typeof WorkRoute
   '/services/mobile-apps': typeof ServicesMobileAppsRoute
   '/services/seo': typeof ServicesSeoRoute
   '/services/ui-ux-design': typeof ServicesUiUxDesignRoute
   '/services/web-development': typeof ServicesWebDevelopmentRoute
+  '/services': typeof ServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/services': typeof ServicesRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
-  '/services': typeof ServicesRouteWithChildren
   '/terms': typeof TermsRoute
   '/work': typeof WorkRoute
   '/services/mobile-apps': typeof ServicesMobileAppsRoute
   '/services/seo': typeof ServicesSeoRoute
   '/services/ui-ux-design': typeof ServicesUiUxDesignRoute
   '/services/web-development': typeof ServicesWebDevelopmentRoute
+  '/services/': typeof ServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/services'
     | '/about'
     | '/blog'
     | '/contact'
     | '/privacy'
-    | '/services'
     | '/terms'
     | '/work'
     | '/services/mobile-apps'
     | '/services/seo'
     | '/services/ui-ux-design'
     | '/services/web-development'
+    | '/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -148,36 +157,37 @@ export interface FileRouteTypes {
     | '/blog'
     | '/contact'
     | '/privacy'
-    | '/services'
     | '/terms'
     | '/work'
     | '/services/mobile-apps'
     | '/services/seo'
     | '/services/ui-ux-design'
     | '/services/web-development'
+    | '/services'
   id:
     | '__root__'
     | '/'
+    | '/services'
     | '/about'
     | '/blog'
     | '/contact'
     | '/privacy'
-    | '/services'
     | '/terms'
     | '/work'
     | '/services/mobile-apps'
     | '/services/seo'
     | '/services/ui-ux-design'
     | '/services/web-development'
+    | '/services/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ServicesRouteRoute: typeof ServicesRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
   PrivacyRoute: typeof PrivacyRoute
-  ServicesRoute: typeof ServicesRouteWithChildren
   TermsRoute: typeof TermsRoute
   WorkRoute: typeof WorkRoute
 }
@@ -223,7 +233,7 @@ declare module '@tanstack/react-router' {
       id: '/services'
       path: '/services'
       fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
+      preLoaderRoute: typeof ServicesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -240,62 +250,71 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/': {
+      id: '/services/'
+      path: '/'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof ServicesRouteRoute
+    }
     '/services/mobile-apps': {
       id: '/services/mobile-apps'
       path: '/mobile-apps'
       fullPath: '/services/mobile-apps'
       preLoaderRoute: typeof ServicesMobileAppsRouteImport
-      parentRoute: typeof ServicesRoute
+      parentRoute: typeof ServicesRouteRoute
     }
     '/services/seo': {
       id: '/services/seo'
       path: '/seo'
       fullPath: '/services/seo'
       preLoaderRoute: typeof ServicesSeoRouteImport
-      parentRoute: typeof ServicesRoute
+      parentRoute: typeof ServicesRouteRoute
     }
     '/services/ui-ux-design': {
       id: '/services/ui-ux-design'
       path: '/ui-ux-design'
       fullPath: '/services/ui-ux-design'
       preLoaderRoute: typeof ServicesUiUxDesignRouteImport
-      parentRoute: typeof ServicesRoute
+      parentRoute: typeof ServicesRouteRoute
     }
     '/services/web-development': {
       id: '/services/web-development'
       path: '/web-development'
       fullPath: '/services/web-development'
       preLoaderRoute: typeof ServicesWebDevelopmentRouteImport
-      parentRoute: typeof ServicesRoute
+      parentRoute: typeof ServicesRouteRoute
     }
   }
 }
 
-interface ServicesRouteChildren {
+interface ServicesRouteRouteChildren {
   ServicesMobileAppsRoute: typeof ServicesMobileAppsRoute
   ServicesSeoRoute: typeof ServicesSeoRoute
   ServicesUiUxDesignRoute: typeof ServicesUiUxDesignRoute
   ServicesWebDevelopmentRoute: typeof ServicesWebDevelopmentRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
 }
 
-const ServicesRouteChildren: ServicesRouteChildren = {
+const ServicesRouteRouteChildren: ServicesRouteRouteChildren = {
   ServicesMobileAppsRoute: ServicesMobileAppsRoute,
   ServicesSeoRoute: ServicesSeoRoute,
   ServicesUiUxDesignRoute: ServicesUiUxDesignRoute,
   ServicesWebDevelopmentRoute: ServicesWebDevelopmentRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
 }
 
-const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
-  ServicesRouteChildren,
+const ServicesRouteRouteWithChildren = ServicesRouteRoute._addFileChildren(
+  ServicesRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ServicesRouteRoute: ServicesRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
   PrivacyRoute: PrivacyRoute,
-  ServicesRoute: ServicesRouteWithChildren,
   TermsRoute: TermsRoute,
   WorkRoute: WorkRoute,
 }
