@@ -51,27 +51,50 @@ export function MobileNav() {
 					className='flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4'
 					aria-label='Mobile'
 				>
-					{mainNav.map((item) => (
-						<Link
-							key={item.href}
-							to={item.href as any}
-							{...((item as any).params ? { params: (item as any).params } : {})}
-							preload='intent'
-							activeProps={{ className: 'bg-muted/60 text-foreground' }}
-							inactiveProps={{ className: 'text-muted-foreground' }}
-							onClick={() => setOpen(false)}
-							// px-2 inside px-4 = 24px, so text lines up with the logo's px-6
-							className={cn(
-								'flex flex-col gap-0.5 rounded-md px-2 py-3 transition-colors hover:bg-muted hover:text-foreground',
-								focusRing,
-							)}
-						>
-							<span className='text-base font-medium'>{item.title}</span>
-							<span className='text-sm leading-snug text-muted-foreground'>
-								{item.description}
-							</span>
-						</Link>
-					))}
+					{mainNav.map((item) => {
+						const isServiceSlug =
+							item.href === '/services/$slug' &&
+							'params' in item &&
+							item.params !== undefined;
+						return isServiceSlug ? (
+							<Link
+								key={item.href}
+								to='/services/$slug'
+								params={item.params as { slug: string }}
+								preload='intent'
+								activeProps={{ className: 'bg-muted/60 text-foreground' }}
+								inactiveProps={{ className: 'text-muted-foreground' }}
+								onClick={() => setOpen(false)}
+								className={cn(
+									'flex flex-col gap-0.5 rounded-md px-2 py-3 transition-colors hover:bg-muted hover:text-foreground',
+									focusRing,
+								)}
+							>
+								<span className='text-base font-medium'>{item.title}</span>
+								<span className='text-sm leading-snug text-muted-foreground'>
+									{item.description}
+								</span>
+							</Link>
+						) : (
+							<Link
+								key={item.href}
+								to={item.href}
+								preload='intent'
+								activeProps={{ className: 'bg-muted/60 text-foreground' }}
+								inactiveProps={{ className: 'text-muted-foreground' }}
+								onClick={() => setOpen(false)}
+								className={cn(
+									'flex flex-col gap-0.5 rounded-md px-2 py-3 transition-colors hover:bg-muted hover:text-foreground',
+									focusRing,
+								)}
+							>
+								<span className='text-base font-medium'>{item.title}</span>
+								<span className='text-sm leading-snug text-muted-foreground'>
+									{item.description}
+								</span>
+							</Link>
+						);
+					})}
 				</nav>
 
 				<SheetFooter className='border-t px-6 py-4'>

@@ -4,8 +4,8 @@ export interface NavItem {
 	title: string;
 	/** Navigation target, passed straight to `<Link to>`. */
 	href: FileRouteTypes['to'] | '/services/$slug';
-	params?: Record<string, string>;
 	description?: string;
+	params?: { slug: string };
 }
 
 /** Primary navigation shown in the header. */
@@ -75,7 +75,8 @@ export const serviceNav: NavItem[] = [
 		title: 'AI Services',
 		href: '/services/$slug',
 		params: { slug: 'ai-services' },
-		description: 'Chatbots, assistants and agents that answer, qualify and write for you.',
+		description:
+			'Chatbots, assistants and agents that answer, qualify and write for you.',
 	},
 	{
 		title: 'SEO & Growth',

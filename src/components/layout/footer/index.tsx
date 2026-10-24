@@ -163,13 +163,29 @@ function FooterLink({
 	item,
 	className,
 }: {
-	item: NavItem;
+	item: NavItem & { params?: { slug: string } };
 	className?: string;
 }) {
+	if (item.href === '/services/$slug' && item.params) {
+		return (
+			<Link
+				to='/services/$slug'
+				params={item.params}
+				preload='intent'
+				className={cn(
+					// min-h-8 gives a comfortable tap target without extra wrapper padding
+					'inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+					focusRing,
+					className,
+				)}
+			>
+				{item.title}
+			</Link>
+		);
+	}
 	return (
 		<Link
-			to={item.href as any}
-			{...((item as any).params ? { params: (item as any).params } : {})}
+			to={item.href}
 			preload='intent'
 			className={cn(
 				// min-h-8 gives a comfortable tap target without extra wrapper padding
