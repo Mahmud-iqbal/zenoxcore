@@ -168,7 +168,8 @@ function FooterLink({
 }) {
 	return (
 		<Link
-			to={item.href}
+			to={item.href as any}
+			{...((item as any).params ? { params: (item as any).params } : {})}
 			preload='intent'
 			className={cn(
 				// min-h-8 gives a comfortable tap target without extra wrapper padding

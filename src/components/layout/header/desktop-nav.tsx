@@ -19,7 +19,8 @@ export function DesktopNav() {
 						<NavigationMenuLink
 							render={
 								<Link
-									to={item.href}
+									to={item.href as any}
+									{...((item as any).params ? { params: (item as any).params } : {})}
 									preload='intent'
 									activeProps={{ className: 'bg-muted/60 text-foreground' }}
 									inactiveProps={{ className: 'text-muted-foreground' }}
