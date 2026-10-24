@@ -18,12 +18,24 @@ export function DesktopNav() {
 					<NavigationMenuItem key={item.href}>
 						<NavigationMenuLink
 							render={
-								<Link
-									to={item.href}
-									preload='intent'
-									activeProps={{ className: 'bg-muted/60 text-foreground' }}
-									inactiveProps={{ className: 'text-muted-foreground' }}
-								/>
+								item.href === '/services/$slug' &&
+								'params' in item &&
+								item.params ? (
+									<Link
+										to='/services/$slug'
+										params={item.params}
+										preload='intent'
+										activeProps={{ className: 'bg-muted/60 text-foreground' }}
+										inactiveProps={{ className: 'text-muted-foreground' }}
+									/>
+								) : (
+									<Link
+										to={item.href}
+										preload='intent'
+										activeProps={{ className: 'bg-muted/60 text-foreground' }}
+										inactiveProps={{ className: 'text-muted-foreground' }}
+									/>
+								)
 							}
 							className={cn(
 								navigationMenuTriggerStyle(),

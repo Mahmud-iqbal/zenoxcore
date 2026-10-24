@@ -18,10 +18,7 @@ import { Route as ServicesRouteRouteImport } from './routes/services/route'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
-import { Route as ServicesMobileAppsRouteImport } from './routes/services/mobile-apps'
-import { Route as ServicesSeoRouteImport } from './routes/services/seo'
-import { Route as ServicesUiUxDesignRouteImport } from './routes/services/ui-ux-design'
-import { Route as ServicesWebDevelopmentRouteImport } from './routes/services/web-development'
+import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -68,24 +65,9 @@ const ServicesIndexRoute = ServicesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ServicesRouteRoute,
 } as any)
-const ServicesMobileAppsRoute = ServicesMobileAppsRouteImport.update({
-  id: '/mobile-apps',
-  path: '/mobile-apps',
-  getParentRoute: () => ServicesRouteRoute,
-} as any)
-const ServicesSeoRoute = ServicesSeoRouteImport.update({
-  id: '/seo',
-  path: '/seo',
-  getParentRoute: () => ServicesRouteRoute,
-} as any)
-const ServicesUiUxDesignRoute = ServicesUiUxDesignRouteImport.update({
-  id: '/ui-ux-design',
-  path: '/ui-ux-design',
-  getParentRoute: () => ServicesRouteRoute,
-} as any)
-const ServicesWebDevelopmentRoute = ServicesWebDevelopmentRouteImport.update({
-  id: '/web-development',
-  path: '/web-development',
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => ServicesRouteRoute,
 } as any)
 
@@ -98,10 +80,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/work': typeof WorkRoute
-  '/services/mobile-apps': typeof ServicesMobileAppsRoute
-  '/services/seo': typeof ServicesSeoRoute
-  '/services/ui-ux-design': typeof ServicesUiUxDesignRoute
-  '/services/web-development': typeof ServicesWebDevelopmentRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/services/': typeof ServicesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -112,10 +91,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/work': typeof WorkRoute
-  '/services/mobile-apps': typeof ServicesMobileAppsRoute
-  '/services/seo': typeof ServicesSeoRoute
-  '/services/ui-ux-design': typeof ServicesUiUxDesignRoute
-  '/services/web-development': typeof ServicesWebDevelopmentRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/services': typeof ServicesIndexRoute
 }
 export interface FileRoutesById {
@@ -128,10 +104,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/work': typeof WorkRoute
-  '/services/mobile-apps': typeof ServicesMobileAppsRoute
-  '/services/seo': typeof ServicesSeoRoute
-  '/services/ui-ux-design': typeof ServicesUiUxDesignRoute
-  '/services/web-development': typeof ServicesWebDevelopmentRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/services/': typeof ServicesIndexRoute
 }
 export interface FileRouteTypes {
@@ -145,10 +118,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/work'
-    | '/services/mobile-apps'
-    | '/services/seo'
-    | '/services/ui-ux-design'
-    | '/services/web-development'
+    | '/services/$slug'
     | '/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -159,10 +129,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/work'
-    | '/services/mobile-apps'
-    | '/services/seo'
-    | '/services/ui-ux-design'
-    | '/services/web-development'
+    | '/services/$slug'
     | '/services'
   id:
     | '__root__'
@@ -174,10 +141,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/work'
-    | '/services/mobile-apps'
-    | '/services/seo'
-    | '/services/ui-ux-design'
-    | '/services/web-development'
+    | '/services/$slug'
     | '/services/'
   fileRoutesById: FileRoutesById
 }
@@ -257,50 +221,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesIndexRouteImport
       parentRoute: typeof ServicesRouteRoute
     }
-    '/services/mobile-apps': {
-      id: '/services/mobile-apps'
-      path: '/mobile-apps'
-      fullPath: '/services/mobile-apps'
-      preLoaderRoute: typeof ServicesMobileAppsRouteImport
-      parentRoute: typeof ServicesRouteRoute
-    }
-    '/services/seo': {
-      id: '/services/seo'
-      path: '/seo'
-      fullPath: '/services/seo'
-      preLoaderRoute: typeof ServicesSeoRouteImport
-      parentRoute: typeof ServicesRouteRoute
-    }
-    '/services/ui-ux-design': {
-      id: '/services/ui-ux-design'
-      path: '/ui-ux-design'
-      fullPath: '/services/ui-ux-design'
-      preLoaderRoute: typeof ServicesUiUxDesignRouteImport
-      parentRoute: typeof ServicesRouteRoute
-    }
-    '/services/web-development': {
-      id: '/services/web-development'
-      path: '/web-development'
-      fullPath: '/services/web-development'
-      preLoaderRoute: typeof ServicesWebDevelopmentRouteImport
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof ServicesRouteRoute
     }
   }
 }
 
 interface ServicesRouteRouteChildren {
-  ServicesMobileAppsRoute: typeof ServicesMobileAppsRoute
-  ServicesSeoRoute: typeof ServicesSeoRoute
-  ServicesUiUxDesignRoute: typeof ServicesUiUxDesignRoute
-  ServicesWebDevelopmentRoute: typeof ServicesWebDevelopmentRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
 }
 
 const ServicesRouteRouteChildren: ServicesRouteRouteChildren = {
-  ServicesMobileAppsRoute: ServicesMobileAppsRoute,
-  ServicesSeoRoute: ServicesSeoRoute,
-  ServicesUiUxDesignRoute: ServicesUiUxDesignRoute,
-  ServicesWebDevelopmentRoute: ServicesWebDevelopmentRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
   ServicesIndexRoute: ServicesIndexRoute,
 }
 

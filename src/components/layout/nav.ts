@@ -3,8 +3,9 @@ import type { FileRouteTypes } from '@/routeTree.gen';
 export interface NavItem {
 	title: string;
 	/** Navigation target, passed straight to `<Link to>`. */
-	href: FileRouteTypes['to'];
+	href: FileRouteTypes['to'] | '/services/$slug';
 	description?: string;
+	params?: { slug: string };
 }
 
 /** Primary navigation shown in the header. */
@@ -59,24 +60,28 @@ export const companyNav: NavItem[] = [
 export const serviceNav: NavItem[] = [
 	{
 		title: 'Web Development',
-		href: '/services/web-development',
+		href: '/services/$slug',
+		params: { slug: 'web-development' },
 		description: 'Websites and web apps built to load fast, rank and convert.',
 	},
 	{
-		title: 'UI/UX Design',
-		href: '/services/ui-ux-design',
+		title: 'Custom Software & SaaS',
+		href: '/services/$slug',
+		params: { slug: 'custom-software-saas' },
 		description:
-			'Research, wireframes and interfaces that make complex products obvious.',
+			'Products and internal systems built around the way your business works.',
 	},
 	{
-		title: 'Mobile Apps',
-		href: '/services/mobile-apps',
+		title: 'AI Services',
+		href: '/services/$slug',
+		params: { slug: 'ai-services' },
 		description:
-			'Native and cross-platform apps that feel at home on every device.',
+			'Chatbots, assistants and agents that answer, qualify and write for you.',
 	},
 	{
-		title: 'SEO',
-		href: '/services/seo',
+		title: 'SEO & Growth',
+		href: '/services/$slug',
+		params: { slug: 'seo-growth' },
 		description:
 			'Technical audits and content strategy that turn search traffic into customers.',
 	},
