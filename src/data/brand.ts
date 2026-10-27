@@ -1,4 +1,4 @@
-import type { FileRouteTypes } from '@/routeTree.gen';
+import type { FileRouteTypes } from '@tanstack/react-router';
 
 export const brand = {
 	tagline:

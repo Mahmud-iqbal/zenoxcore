@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import type { CSSProperties, PointerEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { brand } from '@/content/brand';
+import { brand } from '@/data/brand';
 
 // Registered properties let the spotlight glide instead of jump.
 const CSS = `

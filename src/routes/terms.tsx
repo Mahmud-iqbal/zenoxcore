@@ -1,14 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { LegalPage } from '@/components/pages/legal/page';
+import { terms } from '@/data/legal';
 
-export const Route = createFileRoute('/terms')({ component: Terms });
+export const Route = createFileRoute('/terms')({
+	head: () => ({
+		meta: [
+			{ title: 'Terms of Service' },
+			{ name: 'description', content: terms.description },
+		],
+	}),
+	component: Terms,
+});
 
 function Terms() {
-	return (
-		<div className='container mx-auto px-4 py-12'>
-			<h1 className='text-4xl font-bold'>Terms of Service</h1>
-			<p className='mt-4 text-lg text-muted-foreground'>
-				The terms that govern use of our services.
-			</p>
-		</div>
-	);
+	return <LegalPage document={terms} />;
 }

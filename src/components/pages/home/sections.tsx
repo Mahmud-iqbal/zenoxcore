@@ -2,13 +2,11 @@ import {
 	IconArrowRight,
 	IconArrowUpRight,
 	IconCheck,
-	IconMailCheck,
 	IconQuote,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
-import type { FormEvent, ReactNode } from 'react';
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import MarqueeImport from 'react-fast-marquee';
 import {
 	Accordion,
@@ -18,7 +16,7 @@ import {
 } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
 	Card,
 	CardContent,
@@ -34,22 +32,21 @@ import {
 	CarouselNext,
 	CarouselPrevious,
 } from '@/components/ui/carousel';
-import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { brand } from '@/content/brand';
+import { brand } from '@/data/brand';
 import {
 	engagement,
 	faqs,
 	featuredWork,
 	process,
-	stats,
 	tech,
 	testimonials,
 } from '@/data/home';
-import { categories, flatItems, MOST_REQUESTED } from '@/data/services';
+import { categories, flatItems } from '@/data/services';
 
 // react-fast-marquee ships CommonJS; under Vite SSR the default import can arrive
 // wrapped as { default: Component }. Unwrap it so it works on server and client.
+//
 const Marquee = ((
 	MarqueeImport as unknown as { default?: typeof MarqueeImport }
 ).default ?? MarqueeImport) as typeof MarqueeImport;
@@ -80,56 +77,6 @@ function Head({
 			</h2>
 			{text && <p className='mt-4 text-lg text-muted-foreground'>{text}</p>}
 		</div>
-	);
-}
-
-/* ---------------------------- Marquee ---------------------------- */
-
-export function ServiceMarquee() {
-	const popular = [...MOST_REQUESTED];
-	const more = categories
-		.flatMap(flatItems)
-		.filter((i) => !MOST_REQUESTED.has(i))
-		.slice(0, 14);
-	return (
-		<section
-			aria-label='Services we offer'
-			className='space-y-3 border-y border-border bg-card/40 py-6'
-		>
-			<div className={FADE}>
-				<Marquee autoFill pauseOnHover speed={40}>
-					{categories.map((c) => (
-						<Badge
-							key={c.slug}
-							variant='outline'
-							className='mx-1.5 h-10 gap-2.5 bg-card px-5 text-sm font-medium'
-						>
-							<c.icon className='size-5 text-brand-accent' aria-hidden />
-							{c.name}
-						</Badge>
-					))}
-				</Marquee>
-			</div>
-			<div className={FADE}>
-				<Marquee autoFill pauseOnHover direction='right' speed={30}>
-					{[...popular, ...more].map((s) => (
-						<Badge
-							key={s}
-							variant='outline'
-							className='mx-1.5 h-9 gap-2 bg-background/50 px-4 text-sm text-muted-foreground'
-						>
-							{MOST_REQUESTED.has(s) && (
-								<span
-									className='size-1.5 rounded-full bg-chart-1'
-									aria-hidden
-								/>
-							)}
-							{s}
-						</Badge>
-					))}
-				</Marquee>
-			</div>
-		</section>
 	);
 }
 
@@ -218,31 +165,6 @@ export function Services() {
 }
 
 /* ------------------------------ Stats ------------------------------ */
-
-export function Stats() {
-	return (
-		<section
-			aria-label='ZenoxCore in numbers'
-			className='container mx-auto px-4 pt-20 lg:pt-28'
-		>
-			<Card className='bg-linear-to-br from-primary/25 via-card to-card'>
-				<CardContent className='grid grid-cols-2 gap-y-10 py-6 lg:grid-cols-4 lg:py-10'>
-					{stats.map((s) => (
-						<div
-							key={s.label}
-							className='px-4 text-center lg:border-l lg:border-border lg:first:border-0'
-						>
-							<p className='bg-linear-to-b from-foreground to-brand-accent bg-clip-text text-5xl font-semibold tracking-tight text-transparent lg:text-6xl'>
-								{s.value}
-							</p>
-							<p className='mt-2 text-sm text-muted-foreground'>{s.label}</p>
-						</div>
-					))}
-				</CardContent>
-			</Card>
-		</section>
-	);
-}
 
 /* --------------------------- Featured work --------------------------- */
 
@@ -567,114 +489,6 @@ export function Faq() {
 					))}
 				</Accordion>
 			</div>
-		</section>
-	);
-}
-
-/* ------------------------------ CTA + newsletter ------------------------------ */
-
-export function CallToAction() {
-	return (
-		<section aria-labelledby='home-cta' className={SECTION}>
-			<div className='relative overflow-hidden rounded-[2rem] border border-primary/40 bg-linear-to-br from-primary/40 via-card to-card px-8 pt-12 pb-40 lg:px-16 lg:pt-16 lg:pb-64'>
-				<div
-					aria-hidden
-					className='pointer-events-none absolute -top-24 -right-16 size-96 rounded-full bg-chart-1/20 blur-3xl'
-				/>
-				<h2
-					id='home-cta'
-					className='relative max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl'
-				>
-					Tell us what you are working on
-				</h2>
-				<p className='relative mt-5 max-w-xl text-lg text-muted-foreground'>
-					We reply to every enquiry, usually within a working day. No automated
-					sales sequence.
-				</p>
-				<div className='relative mt-10 flex flex-wrap gap-4'>
-					<Link
-						to={brand.cta.href}
-						preload='intent'
-						className={cn(buttonVariants({ size: 'lg' }), 'w-fit')}
-					>
-						{brand.cta.label}
-					</Link>
-					<Link
-						to='/services'
-						preload='intent'
-						className={cn(
-							buttonVariants({ variant: 'outline', size: 'lg' }),
-							'w-fit',
-						)}
-					>
-						Browse services
-					</Link>
-				</div>
-				<span
-					aria-hidden
-					className='pointer-events-none absolute bottom-[-0.2em] left-1/2 -translate-x-1/2 bg-linear-to-b from-primary/60 to-transparent bg-clip-text text-[22vw] leading-none font-semibold tracking-tighter whitespace-nowrap text-transparent select-none lg:text-[17rem]'
-				>
-					ZenoxCore
-				</span>
-			</div>
-		</section>
-	);
-}
-
-export function Newsletter() {
-	const [done, setDone] = useState(false);
-
-	const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		// TODO: send new FormData(e.currentTarget).get('email') to your newsletter provider.
-		setDone(true);
-	};
-
-	return (
-		<section
-			aria-labelledby='home-newsletter'
-			className='container mx-auto px-4 pb-20 lg:pb-28'
-		>
-			<Card>
-				<CardContent className='grid items-center gap-6 py-4 md:grid-cols-2 lg:py-8'>
-					<div>
-						<h2
-							id='home-newsletter'
-							className='text-2xl font-semibold tracking-tight md:text-3xl'
-						>
-							Get practical ideas in your inbox
-						</h2>
-						<p className='mt-2 text-muted-foreground'>
-							Short notes on building, automating and growing online. No spam,
-							and you can unsubscribe any time.
-						</p>
-					</div>
-					{done ? (
-						<p className='flex items-center gap-3 text-lg'>
-							<IconMailCheck className='size-7 text-chart-1' aria-hidden />
-							Thanks. Check your inbox to confirm.
-						</p>
-					) : (
-						<form
-							onSubmit={onSubmit}
-							className='flex flex-col gap-3 sm:flex-row'
-						>
-							<Input
-								type='email'
-								name='email'
-								required
-								autoComplete='email'
-								placeholder='you@company.com'
-								aria-label='Email address'
-								className='h-11 flex-1'
-							/>
-							<Button type='submit' size='lg' className='h-11'>
-								Subscribe
-							</Button>
-						</form>
-					)}
-				</CardContent>
-			</Card>
 		</section>
 	);
 }
