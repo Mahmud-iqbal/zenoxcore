@@ -4,6 +4,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { NotFound } from '@/components/not-found';
+import { Toaster } from '@/components/ui/sonner';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -52,6 +53,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						},
 					]}
 				/>
+				<Toaster richColors />
 				<Scripts />
 			</body>
 		</html>

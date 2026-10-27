@@ -8,44 +8,18 @@ We use the **terminal** for local work and the **GitHub website** for pull reque
 
 ## Table of contents
 
-1. [One-time setup](#1-one-time-setup)
-2. [The golden rule](#2-the-golden-rule)
-3. [Your daily workflow](#3-your-daily-workflow)
-4. [Understanding what Git is telling you](#4-understanding-what-git-is-telling-you)
-5. [Opening a Pull Request](#5-opening-a-pull-request)
-6. [Common mistakes and how to fix them](#6-common-mistakes-and-how-to-fix-them)
-7. [Merge conflicts](#7-merge-conflicts)
-8. [What never to do](#8-what-never-to-do)
-9. [Cheat sheet](#9-cheat-sheet)
+1. [The golden rule](#2-the-golden-rule)
+2. [Your daily workflow](#3-your-daily-workflow)
+3. [Understanding what Git is telling you](#4-understanding-what-git-is-telling-you)
+4. [Opening a Pull Request](#5-opening-a-pull-request)
+5. [Common mistakes and how to fix them](#6-common-mistakes-and-how-to-fix-them)
+6. [Merge conflicts](#7-merge-conflicts)
+7. [What never to do](#8-what-never-to-do)
+8. [Cheat sheet](#9-cheat-sheet)
 
 ---
 
-## 1. One-time setup
-
-Install Git from [git-scm.com](https://git-scm.com/downloads), then tell Git who you are. Use the same name and email as your GitHub account:
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
-
-Verify:
-
-```bash
-git config --global --list
-```
-
-Then download the project (this is called "cloning"):
-
-```bash
-git clone https://github.com/<your-org>/zenox-core.git
-cd zenox-core
-bun install
-```
-
-You only clone once. After that you work inside the `zenox-core` folder forever.
-
-## 2. The golden rule
+## 1. The golden rule
 
 > **Never work on `main`. Always create a branch first.**
 
@@ -66,7 +40,7 @@ Replace `feat/login-page` with a short name for your work. Use:
 - `docs/` for documentation changes
 - `chore/` for small maintenance work
 
-## 3. Your daily workflow
+## 2. Your daily workflow
 
 Here is the full loop. Repeat it for every change you make.
 
@@ -134,7 +108,7 @@ Go to [github.com](https://github.com) and you'll see a yellow banner offering t
 
 Then wait for CI (the automatic checks) to pass, and ask for a review.
 
-## 4. Understanding what Git is telling you
+## 3. Understanding what Git is telling you
 
 **`git status`** — your current situation. You'll see:
 
@@ -148,7 +122,7 @@ Then wait for CI (the automatic checks) to pass, and ask for a review.
 
 **`HEAD`** — Git's word for "where you are now". Usually your latest commit.
 
-## 5. Opening a Pull Request
+## 4. Opening a Pull Request
 
 On the GitHub website:
 
@@ -163,7 +137,7 @@ On the GitHub website:
 
 Do not merge your own PR unless you've been told to.
 
-## 6. Common mistakes and how to fix them
+## 5. Common mistakes and how to fix them
 
 Don't panic — almost everything in Git is fixable. If you're unsure, ask before running commands you don't understand.
 
@@ -244,7 +218,7 @@ git checkout their-branch-name         # switch to it
 
 `git pull` downloads new changes from GitHub and merges them into your branch. Nothing is deleted. Check `git status` to see where you are, and run `bun --bun run dev` to see if the app works.
 
-## 7. Merge conflicts
+## 6. Merge conflicts
 
 A conflict happens when you and a teammate changed the **same lines** of the **same file**. Git doesn't know which version to keep, so it stops and asks you.
 
@@ -280,33 +254,33 @@ You'll see `CONFLICT` in the pull output, and `git status` will list the files.
 
 **If a conflict feels too big, don't guess — ask.** Better to pause than to silently delete a teammate's work.
 
-## 8. What never to do
+## 7. What never to do
 
-| Never | Why |
-| --- | --- |
-| `git push --force` (or `--force-with-lease`) | Overwrites history on GitHub. Can destroy a teammate's work. |
-| `git reset --hard` with uncommitted work | Permanently deletes changes that were never committed. Check `git status` first. |
-| Commit or push on `main` | GitHub blocks it anyway. Always use a branch. |
-| `git checkout .` when you have changes you want to keep | Discards all uncommitted edits in tracked files, permanently. |
+| Never                                                        | Why                                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `git push --force` (or `--force-with-lease`)                 | Overwrites history on GitHub. Can destroy a teammate's work.                                |
+| `git reset --hard` with uncommitted work                     | Permanently deletes changes that were never committed. Check `git status` first.            |
+| Commit or push on `main`                                     | GitHub blocks it anyway. Always use a branch.                                               |
+| `git checkout .` when you have changes you want to keep      | Discards all uncommitted edits in tracked files, permanently.                               |
 | Edit `src/routeTree.gen.ts` or `src/components/ui/*` by hand | These are generated. Your edits get overwritten. See [CONTRIBUTING.md](../CONTRIBUTING.md). |
 
 **If something feels wrong, stop and ask.** Git rarely destroys data unless you force it to — but these few commands can.
 
-## 9. Cheat sheet
+## 8. Cheat sheet
 
-| Task | Command |
-| --- | --- |
-| See current branch | `git branch` |
-| Start new work | `git checkout main && git pull && git checkout -b feat/name` |
-| See what changed | `git status` and `git diff` |
-| Stage everything | `git add .` |
-| Unstage a file | `git restore --staged path/to/file` |
-| Save a checkpoint | `git commit -m "feat: description"` |
-| Upload to GitHub | `git push -u origin feat/name` |
-| Download latest changes | `git pull` |
-| Undo last commit, keep changes | `git reset --soft HEAD~1` |
-| View history | `git log --oneline` |
-| Switch branch | `git checkout other-branch` |
+| Task                           | Command                                                      |
+| ------------------------------ | ------------------------------------------------------------ |
+| See current branch             | `git branch`                                                 |
+| Start new work                 | `git checkout main && git pull && git checkout -b feat/name` |
+| See what changed               | `git status` and `git diff`                                  |
+| Stage everything               | `git add .`                                                  |
+| Unstage a file                 | `git restore --staged path/to/file`                          |
+| Save a checkpoint              | `git commit -m "feat: description"`                          |
+| Upload to GitHub               | `git push -u origin feat/name`                               |
+| Download latest changes        | `git pull`                                                   |
+| Undo last commit, keep changes | `git reset --soft HEAD~1`                                    |
+| View history                   | `git log --oneline`                                          |
+| Switch branch                  | `git checkout other-branch`                                  |
 
 ---
 

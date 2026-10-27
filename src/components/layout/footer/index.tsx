@@ -1,7 +1,7 @@
 import { IconCheck, IconMail, IconWorld } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
-import { brand } from '@/content/brand';
+import { brand } from '@/data/brand';
 import { Logo } from '../logo';
 import { companyNav, legalNav, type NavItem, serviceNav } from '../nav';
 import { contact, socialLinks } from './content';
