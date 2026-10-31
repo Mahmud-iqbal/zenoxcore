@@ -110,7 +110,7 @@ export function Footer() {
 					<nav aria-label='Legal'>
 						<ul className='flex flex-wrap items-center gap-x-6 gap-y-1'>
 							{legalNav.map((item) => (
-								<li key={item.href}>
+								<li key={item.title}>
 									<FooterLink item={item} />
 								</li>
 							))}
@@ -150,7 +150,7 @@ function FooterNav({
 			<FooterHeading id={id}>{title}</FooterHeading>
 			<ul className='flex flex-col gap-1'>
 				{items.map((item) => (
-					<li key={item.href}>
+					<li key={item.title}>
 						<FooterLink item={item} />
 					</li>
 				))}
