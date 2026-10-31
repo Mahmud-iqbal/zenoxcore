@@ -7,12 +7,12 @@ import {
 	FeaturedWork,
 	Principles,
 	Process,
-	Services,
 	TechStack,
-	Testimonials,
 } from '@/components/pages/home/sections';
 import ServiceMarquee from '@/components/pages/home/service-marquee';
+import Services from '@/components/pages/home/services';
 import Stats from '@/components/pages/home/stats';
+import Testimonials from '@/components/pages/home/testimonials';
 
 export const Route = createFileRoute('/')({ component: Home });
 

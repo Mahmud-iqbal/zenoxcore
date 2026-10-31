@@ -1,9 +1,4 @@
-import {
-	IconArrowRight,
-	IconArrowUpRight,
-	IconCheck,
-	IconQuote,
-} from '@tabler/icons-react';
+import { IconArrowRight, IconCheck } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import type { ReactNode } from 'react';
@@ -14,7 +9,6 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -25,24 +19,9 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card';
-import {
-	Carousel,
-	CarouselContent,
-	CarouselItem,
-	CarouselNext,
-	CarouselPrevious,
-} from '@/components/ui/carousel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { brand } from '@/data/brand';
-import {
-	engagement,
-	faqs,
-	featuredWork,
-	process,
-	tech,
-	testimonials,
-} from '@/data/home';
-import { categories, flatItems } from '@/data/services';
+import { engagement, faqs, featuredWork, process, tech } from '@/data/home';
 
 // react-fast-marquee ships CommonJS; under Vite SSR the default import can arrive
 // wrapped as { default: Component }. Unwrap it so it works on server and client.
@@ -54,11 +33,8 @@ const Marquee = ((
 const SECTION = 'container mx-auto px-4 py-20 lg:py-28';
 const FADE =
 	'[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]';
-// Moves the shadcn carousel arrows up next to the section heading.
-const PREV = '-top-16 right-14 left-auto translate-y-0';
-const NEXT = '-top-16 right-0 translate-y-0';
 
-function Head({
+export function Head({
 	id,
 	title,
 	text,
@@ -77,90 +53,6 @@ function Head({
 			</h2>
 			{text && <p className='mt-4 text-lg text-muted-foreground'>{text}</p>}
 		</div>
-	);
-}
-
-/* ---------------------------- Services ---------------------------- */
-
-const HUES = [305, 285, 320, 295, 275, 330];
-
-export function Services() {
-	return (
-		<section aria-labelledby='home-services' className={SECTION}>
-			<Head
-				id='home-services'
-				title='Everything from first website to automated operations'
-			/>
-			<Carousel opts={{ align: 'start' }} className='mt-24'>
-				<CarouselPrevious className={PREV} />
-				<CarouselNext className={NEXT} />
-				<CarouselContent className='-ml-4 py-2'>
-					{categories.slice(0, 6).map((c, i) => (
-						<CarouselItem key={c.slug} className='basis-74 pl-4 sm:basis-84'>
-							<Link
-								to='/services/$slug'
-								params={{ slug: c.slug }}
-								preload='intent'
-								style={{
-									background: `linear-gradient(165deg, oklch(0.34 0.14 ${HUES[i]}), oklch(0.18 0.045 ${HUES[i]}) 65%)`,
-								}}
-								className='group relative flex h-112 flex-col overflow-hidden rounded-3xl border border-white/10 p-7 transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
-							>
-								<c.icon
-									aria-hidden
-									stroke={1}
-									className='pointer-events-none absolute -right-10 -bottom-12 size-72 text-white/10 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6'
-								/>
-								<div className='relative flex items-start justify-between'>
-									<div className='flex size-14 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur'>
-										<c.icon className='size-7' aria-hidden />
-									</div>
-									<span className='flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors group-hover:bg-chart-1 group-hover:text-background'>
-										<IconArrowUpRight className='size-5' aria-hidden />
-									</span>
-								</div>
-								<h3 className='relative mt-auto text-3xl leading-tight font-semibold tracking-tight'>
-									{c.name}
-								</h3>
-								<p className='relative mt-3 text-sm leading-relaxed text-white/70'>
-									{c.blurb}
-								</p>
-								<div className='relative mt-5 flex flex-wrap gap-1.5'>
-									{flatItems(c)
-										.slice(0, 3)
-										.map((s) => (
-											<Badge
-												key={s}
-												variant='secondary'
-												className='bg-black/30 text-white/85'
-											>
-												{s}
-											</Badge>
-										))}
-								</div>
-							</Link>
-						</CarouselItem>
-					))}
-					<CarouselItem className='basis-74 pl-4 sm:basis-84'>
-						<Link
-							to='/services'
-							preload='intent'
-							className='group flex h-112 flex-col items-start justify-end rounded-3xl border-2 border-dashed border-border p-7 transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
-						>
-							<span className='flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-1'>
-								<IconArrowRight className='size-7' aria-hidden />
-							</span>
-							<span className='mt-6 text-3xl font-semibold tracking-tight'>
-								See all {categories.length} services
-							</span>
-							<span className='mt-2 text-muted-foreground'>
-								Websites to AI agents to ongoing support.
-							</span>
-						</Link>
-					</CarouselItem>
-				</CarouselContent>
-			</Carousel>
-		</section>
 	);
 }
 
@@ -403,49 +295,6 @@ export function TechStack() {
 					))}
 				</Marquee>
 			</div>
-		</section>
-	);
-}
-
-/* ------------------------------ Testimonials ------------------------------ */
-
-export function Testimonials() {
-	return (
-		<section className={SECTION} aria-labelledby='home-testimonials'>
-			<Head id='home-testimonials' title='What clients say' />
-			<Carousel opts={{ align: 'start', loop: true }} className='mt-24'>
-				<CarouselPrevious className={PREV} />
-				<CarouselNext className={NEXT} />
-				<CarouselContent className='-ml-4'>
-					{testimonials.map((t, i) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: this is fine
-						<CarouselItem key={i} className='pl-4 md:basis-1/2 lg:basis-1/3'>
-							<Card className='h-full'>
-								<CardContent className='flex h-full flex-col'>
-									<IconQuote className='size-9 text-chart-1' aria-hidden />
-									<blockquote className='mt-4 flex-1 text-lg leading-relaxed'>
-										{t.quote}
-									</blockquote>
-									<div className='mt-8 flex items-center gap-3'>
-										<Avatar className='size-12'>
-											<AvatarFallback>
-												{t.name
-													.split(' ')
-													.map((n) => n[0])
-													.join('')}
-											</AvatarFallback>
-										</Avatar>
-										<div>
-											<p className='font-medium'>{t.name}</p>
-											<p className='text-sm text-muted-foreground'>{t.role}</p>
-										</div>
-									</div>
-								</CardContent>
-							</Card>
-						</CarouselItem>
-					))}
-				</CarouselContent>
-			</Carousel>
 		</section>
 	);
 }
