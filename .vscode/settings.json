@@ -1,0 +1,5 @@
+{
+	"githubPullRequests.pullRequestDescription": "template",
+	"githubPullRequests.remotes": ["origin", "upstream", ""],
+	"githubPullRequests.notifications": "pullRequests"
+}
