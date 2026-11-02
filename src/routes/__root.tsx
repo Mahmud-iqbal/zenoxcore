@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { NotFound } from '@/components/not-found';
 import { Toaster } from '@/components/ui/sonner';
+import { SmoothScroll } from '@/context/smooth-scroll';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -39,9 +40,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className='min-h-screen flex flex-col'>
-				<Header />
-				<main className='flex-1'>{children}</main>
-				<Footer />
+				<SmoothScroll>
+					<Header />
+					<main className='flex-1'>{children}</main>
+					<Footer />
+				</SmoothScroll>
 				<TanStackDevtools
 					config={{
 						position: 'bottom-right',

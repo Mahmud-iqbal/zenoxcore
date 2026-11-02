@@ -49,7 +49,7 @@ export default function Newsletter() {
 	return (
 		<section
 			aria-labelledby='home-newsletter'
-			className='container mx-auto px-4 pb-20 lg:pb-28'
+			className='container mx-auto px-4 py-20 lg:py-28'
 		>
 			<Card>
 				<CardContent className='grid items-center gap-6 py-4 md:grid-cols-2 lg:py-8'>
