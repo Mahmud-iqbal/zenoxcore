@@ -15,7 +15,7 @@
 			"!**/src/routeTree.gen.ts",
 			"!**/src/components/ui/**/*",
 			"!**/src/styles.css",
-			"!**/prisma/schema.d.ts",
+			"!**/src/prisma/contract.d.ts",
 			"!**/dist",
 			"!**/node_modules"
 		]

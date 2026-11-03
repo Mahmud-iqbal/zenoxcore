@@ -8,6 +8,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { SmoothScroll } from '@/context/smooth-scroll';
 import { categories } from '@/data/services';
 import { site } from '@/data/site';
+import { getSession } from '@/lib/auth.functions';
 import {
 	absoluteUrl,
 	jsonLd,
@@ -20,6 +21,9 @@ import {
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
+	beforeLoad: async () => ({
+		session: await getSession(),
+	}),
 	notFoundComponent: NotFound,
 	head: () => ({
 		meta: [
