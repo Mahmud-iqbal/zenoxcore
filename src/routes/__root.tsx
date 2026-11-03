@@ -8,6 +8,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { SmoothScroll } from '@/context/smooth-scroll';
 import { categories } from '@/data/services';
 import { site } from '@/data/site';
+import { getSession } from '@/lib/auth.functions';
 import {
 	absoluteUrl,
 	jsonLd,
@@ -17,7 +18,6 @@ import {
 	SITE_SLOGAN,
 	websiteSchema,
 } from '@/lib/seo';
-import { getSession } from '@/server/session';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({

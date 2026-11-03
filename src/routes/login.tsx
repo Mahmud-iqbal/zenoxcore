@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { LoginPage } from '@/components/pages/auth/login';
-import { getSession } from '@/server/session';
+import { getSession } from '@/lib/auth.functions';
 
 /** Only same-origin absolute paths, so `?redirect=` cannot bounce off-site. */
 function safeRedirect(value: unknown): string | undefined {
