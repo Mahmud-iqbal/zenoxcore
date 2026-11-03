@@ -5,6 +5,7 @@ import {
 	IconBrandLinkedin,
 	IconBrandX,
 } from '@tabler/icons-react';
+import { site } from '@/data/site';
 
 export interface SocialLink {
 	label: string;
@@ -14,30 +15,29 @@ export interface SocialLink {
 
 export const contact = {
 	heading: "Let's talk",
-	email: 'hello@zenoxcore.com',
+	email: site.email,
 	note: 'Remote-first. We work with clients in every time zone.',
 };
 
-/** TODO: replace with the real ZenoxCore profile URLs before launch. */
 export const socialLinks: SocialLink[] = [
 	{
 		label: 'LinkedIn',
-		href: 'https://www.linkedin.com/company/zenoxcore',
+		href: site.socials.linkedin,
 		icon: IconBrandLinkedin,
 	},
 	{
 		label: 'X',
-		href: 'https://x.com/zenoxcore',
+		href: site.socials.x,
 		icon: IconBrandX,
 	},
 	{
 		label: 'GitHub',
-		href: 'https://github.com/zenoxcore',
+		href: site.socials.github,
 		icon: IconBrandGithub,
 	},
 	{
 		label: 'Instagram',
-		href: 'https://www.instagram.com/zenoxcore',
+		href: site.socials.instagram,
 		icon: IconBrandInstagram,
 	},
 ];

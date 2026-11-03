@@ -11,8 +11,31 @@ import Services from '@/components/pages/home/services';
 import Stats from '@/components/pages/home/stats';
 import { TechStack } from '@/components/pages/home/tech-stack';
 import Testimonials from '@/components/pages/home/testimonials';
+import { faqs } from '@/data/home';
+import {
+	faqSchema,
+	jsonLd,
+	SITE_DESCRIPTION,
+	SITE_NAME,
+	SITE_SLOGAN,
+	seo,
+} from '@/lib/seo';
 
-export const Route = createFileRoute('/')({ component: Home });
+export const Route = createFileRoute('/')({
+	head: () => {
+		const page = seo({
+			title: `${SITE_NAME} — ${SITE_SLOGAN}`,
+			description: SITE_DESCRIPTION,
+			path: '/',
+		});
+
+		return {
+			...page,
+			scripts: [jsonLd(faqSchema(faqs))],
+		};
+	},
+	component: Home,
+});
 
 function Home() {
 	return (

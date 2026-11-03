@@ -1,14 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LegalPage } from '@/components/pages/legal/page';
 import { privacy } from '@/data/legal';
+import { SITE_NAME, seo } from '@/lib/seo';
 
 export const Route = createFileRoute('/privacy')({
-	head: () => ({
-		meta: [
-			{ title: 'Privacy Policy' },
-			{ name: 'description', content: privacy.description },
-		],
-	}),
+	head: () =>
+		seo({
+			title: `Privacy Policy | ${SITE_NAME}`,
+			description: privacy.description,
+			path: '/privacy',
+		}),
 	component: Privacy,
 });
 
