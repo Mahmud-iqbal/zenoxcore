@@ -6,6 +6,17 @@ import { Header } from '@/components/layout/header';
 import { NotFound } from '@/components/not-found';
 import { Toaster } from '@/components/ui/sonner';
 import { SmoothScroll } from '@/context/smooth-scroll';
+import { categories } from '@/data/services';
+import { site } from '@/data/site';
+import {
+	absoluteUrl,
+	jsonLd,
+	organizationSchema,
+	SITE_DESCRIPTION,
+	SITE_NAME,
+	SITE_SLOGAN,
+	websiteSchema,
+} from '@/lib/seo';
 import { getSession } from '@/server/session';
 import appCss from '../styles.css?url';
 
@@ -24,13 +35,86 @@ export const Route = createRootRoute({
 				content: 'width=device-width, initial-scale=1',
 			},
 			{
-				title: 'TanStack Start Starter',
+				name: 'theme-color',
+				content: '#170a1f',
 			},
+			{
+				title: `${SITE_NAME} — ${SITE_SLOGAN}`,
+			},
+			{
+				name: 'description',
+				content: SITE_DESCRIPTION,
+			},
+			{
+				name: 'robots',
+				content:
+					'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+			},
+			{
+				property: 'og:site_name',
+				content: SITE_NAME,
+			},
+			{
+				property: 'og:locale',
+				content: site.locale,
+			},
+			{
+				property: 'og:image',
+				content: absoluteUrl('/og.png'),
+			},
+			{
+				property: 'og:image:width',
+				content: '1200',
+			},
+			{
+				property: 'og:image:height',
+				content: '630',
+			},
+			{
+				property: 'og:image:alt',
+				content: `${SITE_NAME} — ${SITE_SLOGAN}`,
+			},
+			{
+				name: 'twitter:site',
+				content: site.twitter,
+			},
+			{
+				name: 'twitter:image',
+				content: absoluteUrl('/og.png'),
+			},
+			{
+				name: 'twitter:image:alt',
+				content: `${SITE_NAME} — ${SITE_SLOGAN}`,
+			},
+		],
+		scripts: [
+			jsonLd(organizationSchema(categories.map((category) => category.name))),
+			jsonLd(websiteSchema()),
 		],
 		links: [
 			{
 				rel: 'stylesheet',
 				href: appCss,
+			},
+			{
+				rel: 'icon',
+				href: '/favicon.ico',
+				sizes: '48x48',
+			},
+			{
+				rel: 'icon',
+				href: '/favicon-96.png',
+				type: 'image/png',
+				sizes: '96x96',
+			},
+			{
+				rel: 'icon',
+				href: '/favicon.svg',
+				type: 'image/svg+xml',
+			},
+			{
+				rel: 'apple-touch-icon',
+				href: '/apple-touch-icon.png',
 			},
 		],
 	}),
@@ -38,8 +122,6 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-	const { session } = Route.useRouteContext();
-
 	return (
 		<html lang='en'>
 			<head>
@@ -47,7 +129,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body className='min-h-screen flex flex-col'>
 				<SmoothScroll>
-					<Header session={session} />
+					<Header />
 					<main className='flex-1'>{children}</main>
 					<Footer />
 				</SmoothScroll>
