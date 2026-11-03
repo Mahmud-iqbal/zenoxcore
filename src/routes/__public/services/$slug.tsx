@@ -10,7 +10,7 @@ import {
 	serviceSchema,
 } from '@/lib/seo';
 
-export const Route = createFileRoute('/services/$slug')({
+export const Route = createFileRoute('/__public/services/$slug')({
 	loader: ({ params }) => {
 		if (!getCategory(params.slug)) throw notFound();
 		return { slug: params.slug };

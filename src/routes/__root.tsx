@@ -1,8 +1,6 @@
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-import { Footer } from '@/components/layout/footer';
-import { Header } from '@/components/layout/header';
 import { NotFound } from '@/components/not-found';
 import { Toaster } from '@/components/ui/sonner';
 import { SmoothScroll } from '@/context/smooth-scroll';
@@ -129,9 +127,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body className='min-h-screen flex flex-col'>
 				<SmoothScroll>
-					<Header />
 					<main className='flex-1'>{children}</main>
-					<Footer />
 				</SmoothScroll>
 				<TanStackDevtools
 					config={{

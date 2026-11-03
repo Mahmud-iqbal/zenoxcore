@@ -9,7 +9,7 @@ import {
 } from '@/components/pages/about/sections';
 import { SITE_NAME, seo } from '@/lib/seo';
 
-export const Route = createFileRoute('/about')({
+export const Route = createFileRoute('/__public/about')({
 	head: () =>
 		seo({
 			title: `About us | ${SITE_NAME}`,

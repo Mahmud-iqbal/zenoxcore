@@ -5,7 +5,7 @@ import { ServicesGrid } from '@/components/pages/services/tiles';
 import { categories } from '@/data/services';
 import { jsonLd, SITE_NAME, seo, serviceListSchema } from '@/lib/seo';
 
-export const Route = createFileRoute('/services/')({
+export const Route = createFileRoute('/__public/services/')({
 	head: () => {
 		const page = seo({
 			title: `Services | ${SITE_NAME}`,

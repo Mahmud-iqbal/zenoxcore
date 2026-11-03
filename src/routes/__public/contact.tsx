@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { ContactPage } from '@/components/pages/contact/page';
 import { SITE_NAME, seo } from '@/lib/seo';
 
-export const Route = createFileRoute('/contact')({
+export const Route = createFileRoute('/__public/contact')({
 	head: () =>
 		seo({
 			title: `Contact us | ${SITE_NAME}`,

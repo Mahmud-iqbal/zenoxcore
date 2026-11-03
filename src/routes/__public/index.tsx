@@ -21,7 +21,7 @@ import {
 	seo,
 } from '@/lib/seo';
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/__public/')({
 	head: () => {
 		const page = seo({
 			title: `${SITE_NAME} — ${SITE_SLOGAN}`,

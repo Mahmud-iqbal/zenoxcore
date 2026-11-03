@@ -14,12 +14,12 @@ function safeRedirect(value: unknown): string | undefined {
 	return value;
 }
 
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute('/__public/login')({
 	validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
 		redirect: safeRedirect(search.redirect),
 	}),
 	beforeLoad: async () => {
-		if (await getSession()) throw redirect({ to: '/' });
+		if (await getSession()) throw redirect({ to: '/dashboard' });
 	},
 	component: LoginRoute,
 	head: () => ({
