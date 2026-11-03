@@ -1,3 +1,5 @@
+import { site } from '@/data/site';
+
 /*
  * PLACEHOLDER CONTENT: these documents are a starting point, not legal advice.
  * Have them reviewed by a qualified lawyer and replace the governing-law
@@ -24,7 +26,7 @@ export type LegalDocument = {
 	sections: LegalSection[];
 };
 
-export const LEGAL_CONTACT_EMAIL = 'hello@zenoxcore.com';
+export const LEGAL_CONTACT_EMAIL = site.email;
 
 export const terms: LegalDocument = {
 	title: 'Terms of Service',

@@ -1,14 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LegalPage } from '@/components/pages/legal/page';
 import { terms } from '@/data/legal';
+import { SITE_NAME, seo } from '@/lib/seo';
 
 export const Route = createFileRoute('/terms')({
-	head: () => ({
-		meta: [
-			{ title: 'Terms of Service' },
-			{ name: 'description', content: terms.description },
-		],
-	}),
+	head: () =>
+		seo({
+			title: `Terms of Service | ${SITE_NAME}`,
+			description: terms.description,
+			path: '/terms',
+		}),
 	component: Terms,
 });
 

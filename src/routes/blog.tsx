@@ -1,6 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { SITE_NAME, seo } from '@/lib/seo';
 
-export const Route = createFileRoute('/blog')({ component: Blog });
+export const Route = createFileRoute('/blog')({
+	// No articles exist yet: keep the placeholder out of search indexes.
+	head: () =>
+		seo({
+			title: `Blog | ${SITE_NAME}`,
+			description:
+				'ZenoxCore insights on web development, AI, automation and digital growth.',
+			path: '/blog',
+			noindex: true,
+		}),
+	component: Blog,
+});
 
 function Blog() {
 	return (

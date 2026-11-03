@@ -1,16 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ContactPage } from '@/components/pages/contact/page';
+import { SITE_NAME, seo } from '@/lib/seo';
 
 export const Route = createFileRoute('/contact')({
-	head: () => ({
-		meta: [
-			{ title: 'Contact us' },
-			{
-				name: 'description',
-				content:
-					'Tell ZenoxCore about your project and we will reply with a clear next step.',
-			},
-		],
-	}),
+	head: () =>
+		seo({
+			title: `Contact us | ${SITE_NAME}`,
+			description:
+				'Tell ZenoxCore about your project and we will reply with a clear next step.',
+			path: '/contact',
+		}),
 	component: ContactPage,
 });
