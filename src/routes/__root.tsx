@@ -6,9 +6,13 @@ import { Header } from '@/components/layout/header';
 import { NotFound } from '@/components/not-found';
 import { Toaster } from '@/components/ui/sonner';
 import { SmoothScroll } from '@/context/smooth-scroll';
+import { getSession } from '@/server/session';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
+	beforeLoad: async () => ({
+		session: await getSession(),
+	}),
 	notFoundComponent: NotFound,
 	head: () => ({
 		meta: [
@@ -34,6 +38,8 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const { session } = Route.useRouteContext();
+
 	return (
 		<html lang='en'>
 			<head>
@@ -41,7 +47,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body className='min-h-screen flex flex-col'>
 				<SmoothScroll>
-					<Header />
+					<Header session={session} />
 					<main className='flex-1'>{children}</main>
 					<Footer />
 				</SmoothScroll>
