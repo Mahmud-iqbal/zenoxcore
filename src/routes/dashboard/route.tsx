@@ -4,14 +4,37 @@ import {
 	Outlet,
 	redirect,
 } from '@tanstack/react-router';
+import { AppSidebar } from '@/components/layout/dashboard/app-sidebar';
+import { Footer } from '@/components/layout/footer';
+import { Header } from '@/components/layout/header';
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { Separator } from '@/components/ui/separator';
+import {
+	SidebarInset,
+	SidebarProvider,
+	SidebarTrigger,
+} from '@/components/ui/sidebar';
 import { getSession } from '@/lib/auth.functions';
 
 export const Route = createFileRoute('/dashboard')({
 	beforeLoad: async () => {
 		const session = await getSession();
 
-		if (!session) {
+		// 1. Check if user is logged in at all
+		if (!session || !session.user) {
 			throw redirect({ to: '/login' });
+		}
+
+		// 2. Restrict to admin only
+		if (session.user.role !== 'admin') {
+			throw redirect({ to: '/' });
 		}
 
 		return { user: session.user };
@@ -43,23 +66,37 @@ function DashboardError() {
 
 function DashboardLayoutComponent() {
 	return (
-		<div className='dashboard-layout-container'>
-			{/* You can put persistent dashboard sidebar/nav here */}
-			<header className='border-b px-6 py-4 flex justify-between items-center'>
-				<h2 className='font-bold text-lg'>Zenox Core Dashboard</h2>
-				<nav className='flex gap-4'>
-					<Link to='/dashboard' className='text-sm hover:underline'>
-						Overview
-					</Link>
-					<Link to='/dashboard' className='text-sm hover:underline'>
-						Settings
-					</Link>
-				</nav>
-			</header>
-
-			<main className='p-6'>
-				<Outlet />
-			</main>
-		</div>
+		<main>
+			<SidebarProvider>
+				<AppSidebar />
+				<SidebarInset>
+					<Header />
+					<header className='flex h-16 shrink-0 items-center gap-2'>
+						<div className='flex items-center gap-2 px-4'>
+							<SidebarTrigger className='-ml-1' />
+							<Separator
+								orientation='vertical'
+								className='mr-2 data-[orientation=vertical]:h-4'
+							/>
+							<Breadcrumb>
+								<BreadcrumbList>
+									<BreadcrumbItem className='hidden md:block'>
+										<BreadcrumbLink href='#'>
+											Build Your Application
+										</BreadcrumbLink>
+									</BreadcrumbItem>
+									<BreadcrumbSeparator className='hidden md:block' />
+									<BreadcrumbItem>
+										<BreadcrumbPage>Data Fetching</BreadcrumbPage>
+									</BreadcrumbItem>
+								</BreadcrumbList>
+							</Breadcrumb>
+						</div>
+					</header>
+					<Outlet />
+					<Footer />
+				</SidebarInset>
+			</SidebarProvider>
+		</main>
 	);
 }

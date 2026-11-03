@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import WorkPage from '@/components/pages/work/page';
 import { SITE_NAME, seo } from '@/lib/seo';
 
-export const Route = createFileRoute('/work')({
+export const Route = createFileRoute('/__public/work')({
 	head: () =>
 		seo({
 			title: `Our work | ${SITE_NAME}`,

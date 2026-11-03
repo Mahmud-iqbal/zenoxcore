@@ -3,7 +3,7 @@ import { LegalPage } from '@/components/pages/legal/page';
 import { terms } from '@/data/legal';
 import { SITE_NAME, seo } from '@/lib/seo';
 
-export const Route = createFileRoute('/terms')({
+export const Route = createFileRoute('/__public/terms')({
 	head: () =>
 		seo({
 			title: `Terms of Service | ${SITE_NAME}`,

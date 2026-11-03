@@ -9,42 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as ContactRouteImport } from './routes/contact'
+import { Route as _publicRouteRouteImport } from './routes/__public/route'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as ServicesRouteRouteImport } from './routes/services/route'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as WorkRouteImport } from './routes/work'
+import { Route as _publicIndexRouteImport } from './routes/__public/index'
+import { Route as _publicAboutRouteImport } from './routes/__public/about'
+import { Route as _publicBlogRouteImport } from './routes/__public/blog'
+import { Route as _publicContactRouteImport } from './routes/__public/contact'
+import { Route as _publicLoginRouteImport } from './routes/__public/login'
+import { Route as _publicPrivacyRouteImport } from './routes/__public/privacy'
+import { Route as _publicServicesRouteRouteImport } from './routes/__public/services/route'
+import { Route as _publicTermsRouteImport } from './routes/__public/terms'
+import { Route as _publicWorkRouteImport } from './routes/__public/work'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as ServicesIndexRouteImport } from './routes/services/index'
-import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
+import { Route as _publicServicesIndexRouteImport } from './routes/__public/services/index'
+import { Route as _publicServicesSlugRouteImport } from './routes/__public/services/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
+const _publicRouteRoute = _publicRouteRouteImport.update({
+  id: '/__public',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
@@ -57,24 +42,9 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesRouteRoute = ServicesRouteRouteImport.update({
-  id: '/services',
-  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -82,30 +52,65 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
+const _publicIndexRoute = _publicIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicAboutRoute = _publicAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicBlogRoute = _publicBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicContactRoute = _publicContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicLoginRoute = _publicLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicPrivacyRoute = _publicPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicServicesRouteRoute = _publicServicesRouteRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicTermsRoute = _publicTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => _publicRouteRoute,
 } as any)
-const WorkRoute = WorkRouteImport.update({
+const _publicWorkRoute = _publicWorkRouteImport.update({
   id: '/work',
   path: '/work',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => _publicRouteRoute,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
-const ServicesIndexRoute = ServicesIndexRouteImport.update({
+const _publicServicesIndexRoute = _publicServicesIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ServicesRouteRoute,
+  getParentRoute: () => _publicServicesRouteRoute,
 } as any)
-const ServicesSlugRoute = ServicesSlugRouteImport.update({
+const _publicServicesSlugRoute = _publicServicesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
-  getParentRoute: () => ServicesRouteRoute,
+  getParentRoute: () => _publicServicesRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -114,164 +119,137 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof _publicIndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/services': typeof ServicesRouteRouteWithChildren
-  '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
-  '/contact': typeof ContactRoute
   '/llms.txt': typeof LlmsDottxtRoute
-  '/login': typeof LoginRoute
-  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-  '/work': typeof WorkRoute
-  '/services/$slug': typeof ServicesSlugRoute
+  '/services': typeof _publicServicesRouteRouteWithChildren
+  '/about': typeof _publicAboutRoute
+  '/blog': typeof _publicBlogRoute
+  '/contact': typeof _publicContactRoute
+  '/login': typeof _publicLoginRoute
+  '/privacy': typeof _publicPrivacyRoute
+  '/terms': typeof _publicTermsRoute
+  '/work': typeof _publicWorkRoute
   '/dashboard/': typeof DashboardIndexRoute
-  '/services/': typeof ServicesIndexRoute
+  '/services/$slug': typeof _publicServicesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/services/': typeof _publicServicesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
-  '/contact': typeof ContactRoute
   '/llms.txt': typeof LlmsDottxtRoute
-  '/login': typeof LoginRoute
-  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-  '/work': typeof WorkRoute
-  '/services/$slug': typeof ServicesSlugRoute
+  '/about': typeof _publicAboutRoute
+  '/blog': typeof _publicBlogRoute
+  '/contact': typeof _publicContactRoute
+  '/login': typeof _publicLoginRoute
+  '/privacy': typeof _publicPrivacyRoute
+  '/terms': typeof _publicTermsRoute
+  '/work': typeof _publicWorkRoute
+  '/': typeof _publicIndexRoute
   '/dashboard': typeof DashboardIndexRoute
-  '/services': typeof ServicesIndexRoute
+  '/services/$slug': typeof _publicServicesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/services': typeof _publicServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/__public': typeof _publicRouteRouteWithChildren
   '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/services': typeof ServicesRouteRouteWithChildren
-  '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
-  '/contact': typeof ContactRoute
   '/llms.txt': typeof LlmsDottxtRoute
-  '/login': typeof LoginRoute
-  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-  '/work': typeof WorkRoute
-  '/services/$slug': typeof ServicesSlugRoute
+  '/__public/services': typeof _publicServicesRouteRouteWithChildren
+  '/__public/about': typeof _publicAboutRoute
+  '/__public/blog': typeof _publicBlogRoute
+  '/__public/contact': typeof _publicContactRoute
+  '/__public/login': typeof _publicLoginRoute
+  '/__public/privacy': typeof _publicPrivacyRoute
+  '/__public/terms': typeof _publicTermsRoute
+  '/__public/work': typeof _publicWorkRoute
+  '/__public/': typeof _publicIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
-  '/services/': typeof ServicesIndexRoute
+  '/__public/services/$slug': typeof _publicServicesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/__public/services/': typeof _publicServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/llms.txt'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/services'
     | '/about'
     | '/blog'
     | '/contact'
-    | '/llms.txt'
     | '/login'
     | '/privacy'
-    | '/robots.txt'
-    | '/sitemap.xml'
     | '/terms'
     | '/work'
-    | '/services/$slug'
     | '/dashboard/'
-    | '/services/'
+    | '/services/$slug'
     | '/api/auth/$'
+    | '/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
+    | '/llms.txt'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/about'
     | '/blog'
     | '/contact'
-    | '/llms.txt'
     | '/login'
     | '/privacy'
-    | '/robots.txt'
-    | '/sitemap.xml'
     | '/terms'
     | '/work'
-    | '/services/$slug'
+    | '/'
     | '/dashboard'
-    | '/services'
+    | '/services/$slug'
     | '/api/auth/$'
+    | '/services'
   id:
     | '__root__'
-    | '/'
+    | '/__public'
     | '/dashboard'
-    | '/services'
-    | '/about'
-    | '/blog'
-    | '/contact'
     | '/llms.txt'
-    | '/login'
-    | '/privacy'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/terms'
-    | '/work'
-    | '/services/$slug'
+    | '/__public/services'
+    | '/__public/about'
+    | '/__public/blog'
+    | '/__public/contact'
+    | '/__public/login'
+    | '/__public/privacy'
+    | '/__public/terms'
+    | '/__public/work'
+    | '/__public/'
     | '/dashboard/'
-    | '/services/'
+    | '/__public/services/$slug'
     | '/api/auth/$'
+    | '/__public/services/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  _publicRouteRoute: typeof _publicRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
-  ServicesRouteRoute: typeof ServicesRouteRouteWithChildren
-  AboutRoute: typeof AboutRoute
-  BlogRoute: typeof BlogRoute
-  ContactRoute: typeof ContactRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
-  LoginRoute: typeof LoginRoute
-  PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  TermsRoute: typeof TermsRoute
-  WorkRoute: typeof WorkRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/__public': {
+      id: '/__public'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
+      preLoaderRoute: typeof _publicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -288,32 +266,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -323,19 +280,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/terms': {
-      id: '/terms'
+    '/__public/': {
+      id: '/__public/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof _publicIndexRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/about': {
+      id: '/__public/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof _publicAboutRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/blog': {
+      id: '/__public/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof _publicBlogRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/contact': {
+      id: '/__public/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof _publicContactRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/login': {
+      id: '/__public/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof _publicLoginRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/privacy': {
+      id: '/__public/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof _publicPrivacyRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/services': {
+      id: '/__public/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof _publicServicesRouteRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/terms': {
+      id: '/__public/terms'
       path: '/terms'
       fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof _publicTermsRouteImport
+      parentRoute: typeof _publicRouteRoute
     }
-    '/work': {
-      id: '/work'
+    '/__public/work': {
+      id: '/__public/work'
       path: '/work'
       fullPath: '/work'
-      preLoaderRoute: typeof WorkRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof _publicWorkRouteImport
+      parentRoute: typeof _publicRouteRoute
     }
     '/dashboard/': {
       id: '/dashboard/'
@@ -344,19 +350,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/services/': {
-      id: '/services/'
+    '/__public/services/': {
+      id: '/__public/services/'
       path: '/'
       fullPath: '/services/'
-      preLoaderRoute: typeof ServicesIndexRouteImport
-      parentRoute: typeof ServicesRouteRoute
+      preLoaderRoute: typeof _publicServicesIndexRouteImport
+      parentRoute: typeof _publicServicesRouteRoute
     }
-    '/services/$slug': {
-      id: '/services/$slug'
+    '/__public/services/$slug': {
+      id: '/__public/services/$slug'
       path: '/$slug'
       fullPath: '/services/$slug'
-      preLoaderRoute: typeof ServicesSlugRouteImport
-      parentRoute: typeof ServicesRouteRoute
+      preLoaderRoute: typeof _publicServicesSlugRouteImport
+      parentRoute: typeof _publicServicesRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -367,6 +373,47 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface _publicServicesRouteRouteChildren {
+  _publicServicesSlugRoute: typeof _publicServicesSlugRoute
+  _publicServicesIndexRoute: typeof _publicServicesIndexRoute
+}
+
+const _publicServicesRouteRouteChildren: _publicServicesRouteRouteChildren = {
+  _publicServicesSlugRoute: _publicServicesSlugRoute,
+  _publicServicesIndexRoute: _publicServicesIndexRoute,
+}
+
+const _publicServicesRouteRouteWithChildren =
+  _publicServicesRouteRoute._addFileChildren(_publicServicesRouteRouteChildren)
+
+interface _publicRouteRouteChildren {
+  _publicServicesRouteRoute: typeof _publicServicesRouteRouteWithChildren
+  _publicAboutRoute: typeof _publicAboutRoute
+  _publicBlogRoute: typeof _publicBlogRoute
+  _publicContactRoute: typeof _publicContactRoute
+  _publicLoginRoute: typeof _publicLoginRoute
+  _publicPrivacyRoute: typeof _publicPrivacyRoute
+  _publicTermsRoute: typeof _publicTermsRoute
+  _publicWorkRoute: typeof _publicWorkRoute
+  _publicIndexRoute: typeof _publicIndexRoute
+}
+
+const _publicRouteRouteChildren: _publicRouteRouteChildren = {
+  _publicServicesRouteRoute: _publicServicesRouteRouteWithChildren,
+  _publicAboutRoute: _publicAboutRoute,
+  _publicBlogRoute: _publicBlogRoute,
+  _publicContactRoute: _publicContactRoute,
+  _publicLoginRoute: _publicLoginRoute,
+  _publicPrivacyRoute: _publicPrivacyRoute,
+  _publicTermsRoute: _publicTermsRoute,
+  _publicWorkRoute: _publicWorkRoute,
+  _publicIndexRoute: _publicIndexRoute,
+}
+
+const _publicRouteRouteWithChildren = _publicRouteRoute._addFileChildren(
+  _publicRouteRouteChildren,
+)
 
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -380,34 +427,12 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
-interface ServicesRouteRouteChildren {
-  ServicesSlugRoute: typeof ServicesSlugRoute
-  ServicesIndexRoute: typeof ServicesIndexRoute
-}
-
-const ServicesRouteRouteChildren: ServicesRouteRouteChildren = {
-  ServicesSlugRoute: ServicesSlugRoute,
-  ServicesIndexRoute: ServicesIndexRoute,
-}
-
-const ServicesRouteRouteWithChildren = ServicesRouteRoute._addFileChildren(
-  ServicesRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  _publicRouteRoute: _publicRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
-  ServicesRouteRoute: ServicesRouteRouteWithChildren,
-  AboutRoute: AboutRoute,
-  BlogRoute: BlogRoute,
-  ContactRoute: ContactRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
-  LoginRoute: LoginRoute,
-  PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  TermsRoute: TermsRoute,
-  WorkRoute: WorkRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

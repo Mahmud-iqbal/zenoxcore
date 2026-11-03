@@ -3,7 +3,7 @@ import { LegalPage } from '@/components/pages/legal/page';
 import { privacy } from '@/data/legal';
 import { SITE_NAME, seo } from '@/lib/seo';
 
-export const Route = createFileRoute('/privacy')({
+export const Route = createFileRoute('/__public/privacy')({
 	head: () =>
 		seo({
 			title: `Privacy Policy | ${SITE_NAME}`,
