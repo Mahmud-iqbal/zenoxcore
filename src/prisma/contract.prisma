@@ -6,64 +6,63 @@
 // IDs are integer autoincrement paired with better-auth's
 // `advanced.database.generateId: "serial"`; better-auth returns them as
 // strings in API responses.
-
 model User {
-  id            Int      @id @default(autoincrement())
-  email         String   @unique
-  emailVerified Boolean  @default(false)
+  id            Int                @id @default(autoincrement())
+  email         String             @unique
+  emailVerified Boolean            @default(false)
   username      String?
   name          String?
   image         String?
   accounts      Account[]
   sessions      Session[]
-  role          String                  @default("user")
+  role          String             @default("user")
   banExpires    TimestamptzString?
   banReason     String?
-  banned        Boolean                 @default(false)
-  createdAt     TimestamptzString @default(now())
-  updatedAt     TimestamptzString @onCreate(now()) @onUpdate(now())
+  banned        Boolean            @default(false)
+  createdAt     TimestamptzString  @default(now())
+  updatedAt     TimestamptzString  @onCreate(now()) @onUpdate(now())
 
   @@map("user")
 }
 
 model Account {
-  id                    Int      @id @default(autoincrement())
+  id                    Int                @id @default(autoincrement())
   accessToken           String?
   accessTokenExpiresAt  TimestamptzString?
   accountId             String
-  createdAt             TimestamptzString @default(now())
+  createdAt             TimestamptzString  @default(now())
   idToken               String?
   password              String?
   providerId            String
   refreshToken          String?
   refreshTokenExpiresAt TimestamptzString?
   scope                 String?
-  updatedAt             TimestamptzString @onCreate(now()) @onUpdate(now())
+  updatedAt             TimestamptzString  @onCreate(now()) @onUpdate(now())
   userId                Int
-  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("account")
 }
 
 model Session {
-  id        Int      @id @default(autoincrement())
-  createdAt TimestamptzString @default(now())
-  expiresAt TimestamptzString
-  ipAddress String?
-  token     String   @unique
-  updatedAt TimestamptzString @onCreate(now()) @onUpdate(now())
-  userAgent String?
-  userId    Int
-  impersonatedBy  String?
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             Int               @id @default(autoincrement())
+  createdAt      TimestamptzString @default(now())
+  expiresAt      TimestamptzString
+  ipAddress      String?
+  token          String            @unique
+  updatedAt      TimestamptzString @onCreate(now()) @onUpdate(now())
+  userAgent      String?
+  userId         Int
+  impersonatedBy String?
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("session")
 }
 
 model Verification {
-  id         Int      @id @default(autoincrement())
+  id         Int               @id @default(autoincrement())
   createdAt  TimestamptzString @default(now())
   expiresAt  TimestamptzString
   identifier String
@@ -72,4 +71,61 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model BlogPost {
+  id                  Int                @id(map: "blog_post_pkey") @default(autoincrement())
+  slug                VarChar(220)       @unique(map: "blog_post_slug_key")
+  title               VarChar(200)
+  excerpt             VarChar(400)?
+  contentMd           String             @default("") @map("content_md")
+  coverImageUrl       String?            @map("cover_image_url")
+  coverImageAlt       VarChar(300)?      @map("cover_image_alt")
+  metaTitle           VarChar(200)?      @map("meta_title")
+  metaDescription     VarChar(400)?      @map("meta_description")
+  focusKeyword        VarChar(120)?      @map("focus_keyword")
+  seoKeywords         String[]           @default([]) @map("seo_keywords")
+  canonicalUrl        String?            @map("canonical_url")
+  ogImageUrl          String?            @map("og_image_url")
+  noindex             Boolean            @default(false)
+  keyTakeaways        String[]           @default([]) @map("key_takeaways")
+  faq                 Jsonb              @default(sql`'[]'::jsonb`)
+  relatedProgramSlugs String[]           @default([]) @map("related_program_slugs")
+  tags                String[]           @default([])
+  status              VarChar(16)        @default("draft")
+  categoryId          Int?               @map("category_id")
+  authorId            Int?               @map("author_id")
+  readingMinutes      Int                @default(1) @map("reading_minutes")
+  viewCount           Int                @default(0) @map("view_count")
+  publishedAt         TimestamptzString? @map("published_at")
+  createdAt           TimestamptzString  @default(now()) @map("created_at")
+  updatedAt           TimestamptzString  @default(now()) @map("updated_at")
+  blogSlugRedirects   BlogSlugRedirect[]
+  author              User?              @relation(fields: [authorId], references: [id], onDelete: SetNull, map: "blog_post_author_id_fkey", index: false)
+  category            BlogCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull, map: "blog_post_category_id_fkey")
+
+  @@index([categoryId], map: "idx_blog_post_category")
+  @@index([status, publishedAt], map: "idx_blog_post_published")
+  @@map("blog_post")
+}
+
+model BlogSlugRedirect {
+  id        Int               @id(map: "blog_slug_redirect_pkey") @default(autoincrement())
+  oldSlug   VarChar(220)      @unique(map: "blog_slug_redirect_old_slug_key") @map("old_slug")
+  postId    Int               @map("post_id")
+  createdAt TimestamptzString @default(now()) @map("created_at")
+  post      BlogPost          @relation(fields: [postId], references: [id], onDelete: Cascade, map: "blog_slug_redirect_post_id_fkey")
+
+  @@index([postId], map: "idx_blog_slug_redirect_post")
+  @@map("blog_slug_redirect")
+}
+
+model BlogCategory {
+  id        Int               @id(map: "blog_category_pkey") @default(autoincrement())
+  name      VarChar(80)
+  slug      VarChar(120)      @unique(map: "blog_category_slug_key")
+  createdAt TimestamptzString @default(now()) @map("created_at")
+  blogPosts BlogPost[]
+
+  @@map("blog_category")
 }
