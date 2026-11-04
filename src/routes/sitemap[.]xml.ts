@@ -1,8 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { categories } from '@/data/services';
 import { absoluteUrl, indexablePages } from '@/lib/seo';
+import { listSitemapDataFn } from '@/server/blog/functions';
 
-const paths = [
+type SitemapEntry = { path: string; lastmod?: string };
+
+const staticPaths = [
 	...indexablePages.map((page) => page.path),
 	...categories.map((category) => `/services/${category.slug}`),
 ];
@@ -16,11 +19,38 @@ function escapeXml(value: string) {
 		.replaceAll("'", '&apos;');
 }
 
-function buildSitemap() {
-	const urls = paths
+/** Live blog URLs; a DB hiccup must not take the whole sitemap down. */
+async function getBlogEntries(): Promise<SitemapEntry[]> {
+	try {
+		const { posts, categories: blogCategories } = await listSitemapDataFn({
+			data: { limit: 200 },
+		});
+
+		return [
+			...blogCategories.map((category) => ({
+				path: `/blog/category/${category.slug}`,
+				lastmod: category.latestPostAt?.slice(0, 10),
+			})),
+			...posts.map((post) => ({
+				path: `/blog/${post.slug}`,
+				lastmod: post.updatedAt.slice(0, 10),
+			})),
+		];
+	} catch (error) {
+		console.error('[sitemap] could not load blog entries:', error);
+		return [];
+	}
+}
+
+function buildSitemap(entries: SitemapEntry[]) {
+	const urls = entries
 		.map(
-			(path) =>
-				`\t<url>\n\t\t<loc>${escapeXml(absoluteUrl(path))}</loc>\n\t</url>`,
+			(entry) =>
+				`\t<url>\n\t\t<loc>${escapeXml(absoluteUrl(entry.path))}</loc>${
+					entry.lastmod
+						? `\n\t\t<lastmod>${escapeXml(entry.lastmod)}</lastmod>`
+						: ''
+				}\n\t</url>`,
 		)
 		.join('\n');
 
@@ -30,13 +60,19 @@ function buildSitemap() {
 export const Route = createFileRoute('/sitemap.xml')({
 	server: {
 		handlers: {
-			GET: () =>
-				new Response(buildSitemap(), {
+			GET: async () => {
+				const entries: SitemapEntry[] = [
+					...staticPaths.map((path) => ({ path })),
+					...(await getBlogEntries()),
+				];
+
+				return new Response(buildSitemap(entries), {
 					headers: {
 						'content-type': 'application/xml; charset=utf-8',
 						'cache-control': 'public, max-age=3600',
 					},
-				}),
+				});
+			},
 		},
 	},
 });

@@ -95,6 +95,12 @@ export const Route = createRootRoute({
 				href: appCss,
 			},
 			{
+				rel: 'alternate',
+				type: 'application/rss+xml',
+				title: `${SITE_NAME} blog`,
+				href: absoluteUrl('/feed.xml'),
+			},
+			{
 				rel: 'icon',
 				href: '/favicon.ico',
 				sizes: '48x48',

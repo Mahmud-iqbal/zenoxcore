@@ -1,4 +1,5 @@
 import {
+	IconArticle,
 	IconBook,
 	IconChartPie,
 	IconCommand,
@@ -31,6 +32,26 @@ const data = {
 		avatar: '/avatars/shadcn.jpg',
 	},
 	navMain: [
+		{
+			title: 'Blog',
+			url: '/dashboard/blog',
+			icon: <IconArticle />,
+			isActive: true,
+			items: [
+				{
+					title: 'All posts',
+					url: '/dashboard/blog',
+				},
+				{
+					title: 'New post',
+					url: '/dashboard/blog/new',
+				},
+				{
+					title: 'Categories',
+					url: '/dashboard/blog/categories',
+				},
+			],
+		},
 		{
 			title: 'Playground',
 			url: '#',

@@ -11,12 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as _publicRouteRouteImport } from './routes/__public/route'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as _publicIndexRouteImport } from './routes/__public/index'
 import { Route as _publicAboutRouteImport } from './routes/__public/about'
-import { Route as _publicBlogRouteImport } from './routes/__public/blog'
 import { Route as _publicContactRouteImport } from './routes/__public/contact'
 import { Route as _publicLoginRouteImport } from './routes/__public/login'
 import { Route as _publicPrivacyRouteImport } from './routes/__public/privacy'
@@ -24,9 +24,17 @@ import { Route as _publicServicesRouteRouteImport } from './routes/__public/serv
 import { Route as _publicTermsRouteImport } from './routes/__public/terms'
 import { Route as _publicWorkRouteImport } from './routes/__public/work'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as _publicBlogIndexRouteImport } from './routes/__public/blog/index'
+import { Route as _publicBlogSlugRouteImport } from './routes/__public/blog/$slug'
 import { Route as _publicServicesIndexRouteImport } from './routes/__public/services/index'
 import { Route as _publicServicesSlugRouteImport } from './routes/__public/services/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as DashboardBlogIndexRouteImport } from './routes/dashboard/blog/index'
+import { Route as DashboardBlogCategoriesRouteImport } from './routes/dashboard/blog/categories'
+import { Route as DashboardBlogNewRouteImport } from './routes/dashboard/blog/new'
+import { Route as MdBlogSlugRouteImport } from './routes/md/blog/$slug'
+import { Route as _publicBlogCategorySlugRouteImport } from './routes/__public/blog/category/$slug'
+import { Route as DashboardBlogIdEditRouteImport } from './routes/dashboard/blog/$id/edit'
 
 const _publicRouteRoute = _publicRouteRouteImport.update({
   id: '/__public',
@@ -35,6 +43,11 @@ const _publicRouteRoute = _publicRouteRouteImport.update({
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
+  id: '/feed.xml',
+  path: '/feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
@@ -60,11 +73,6 @@ const _publicIndexRoute = _publicIndexRouteImport.update({
 const _publicAboutRoute = _publicAboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
-const _publicBlogRoute = _publicBlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
   getParentRoute: () => _publicRouteRoute,
 } as any)
 const _publicContactRoute = _publicContactRouteImport.update({
@@ -102,6 +110,16 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const _publicBlogIndexRoute = _publicBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicBlogSlugRoute = _publicBlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
 const _publicServicesIndexRoute = _publicServicesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -117,32 +135,70 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardBlogIndexRoute = DashboardBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardBlogCategoriesRoute = DashboardBlogCategoriesRouteImport.update({
+  id: '/blog/categories',
+  path: '/blog/categories',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardBlogNewRoute = DashboardBlogNewRouteImport.update({
+  id: '/blog/new',
+  path: '/blog/new',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const MdBlogSlugRoute = MdBlogSlugRouteImport.update({
+  id: '/md/blog/$slug',
+  path: '/md/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const _publicBlogCategorySlugRoute = _publicBlogCategorySlugRouteImport.update({
+  id: '/blog/category/$slug',
+  path: '/blog/category/$slug',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const DashboardBlogIdEditRoute = DashboardBlogIdEditRouteImport.update({
+  id: '/blog/$id/edit',
+  path: '/blog/$id/edit',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof _publicIndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/feed.xml': typeof FeedDotxmlRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/services': typeof _publicServicesRouteRouteWithChildren
   '/about': typeof _publicAboutRoute
-  '/blog': typeof _publicBlogRoute
   '/contact': typeof _publicContactRoute
   '/login': typeof _publicLoginRoute
   '/privacy': typeof _publicPrivacyRoute
   '/terms': typeof _publicTermsRoute
   '/work': typeof _publicWorkRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/blog/$slug': typeof _publicBlogSlugRoute
   '/services/$slug': typeof _publicServicesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
+  '/dashboard/blog/new': typeof DashboardBlogNewRoute
+  '/md/blog/$slug': typeof MdBlogSlugRoute
+  '/blog/': typeof _publicBlogIndexRoute
   '/services/': typeof _publicServicesIndexRoute
+  '/dashboard/blog/': typeof DashboardBlogIndexRoute
+  '/blog/category/$slug': typeof _publicBlogCategorySlugRoute
+  '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
 }
 export interface FileRoutesByTo {
+  '/feed.xml': typeof FeedDotxmlRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/about': typeof _publicAboutRoute
-  '/blog': typeof _publicBlogRoute
   '/contact': typeof _publicContactRoute
   '/login': typeof _publicLoginRoute
   '/privacy': typeof _publicPrivacyRoute
@@ -150,20 +206,28 @@ export interface FileRoutesByTo {
   '/work': typeof _publicWorkRoute
   '/': typeof _publicIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/blog/$slug': typeof _publicBlogSlugRoute
   '/services/$slug': typeof _publicServicesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
+  '/dashboard/blog/new': typeof DashboardBlogNewRoute
+  '/md/blog/$slug': typeof MdBlogSlugRoute
+  '/blog': typeof _publicBlogIndexRoute
   '/services': typeof _publicServicesIndexRoute
+  '/dashboard/blog': typeof DashboardBlogIndexRoute
+  '/blog/category/$slug': typeof _publicBlogCategorySlugRoute
+  '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/__public': typeof _publicRouteRouteWithChildren
   '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/feed.xml': typeof FeedDotxmlRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/__public/services': typeof _publicServicesRouteRouteWithChildren
   '/__public/about': typeof _publicAboutRoute
-  '/__public/blog': typeof _publicBlogRoute
   '/__public/contact': typeof _publicContactRoute
   '/__public/login': typeof _publicLoginRoute
   '/__public/privacy': typeof _publicPrivacyRoute
@@ -171,37 +235,53 @@ export interface FileRoutesById {
   '/__public/work': typeof _publicWorkRoute
   '/__public/': typeof _publicIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/__public/blog/$slug': typeof _publicBlogSlugRoute
   '/__public/services/$slug': typeof _publicServicesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
+  '/dashboard/blog/new': typeof DashboardBlogNewRoute
+  '/md/blog/$slug': typeof MdBlogSlugRoute
+  '/__public/blog/': typeof _publicBlogIndexRoute
   '/__public/services/': typeof _publicServicesIndexRoute
+  '/dashboard/blog/': typeof DashboardBlogIndexRoute
+  '/__public/blog/category/$slug': typeof _publicBlogCategorySlugRoute
+  '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/feed.xml'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/services'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/login'
     | '/privacy'
     | '/terms'
     | '/work'
     | '/dashboard/'
+    | '/blog/$slug'
     | '/services/$slug'
     | '/api/auth/$'
+    | '/dashboard/blog/categories'
+    | '/dashboard/blog/new'
+    | '/md/blog/$slug'
+    | '/blog/'
     | '/services/'
+    | '/dashboard/blog/'
+    | '/blog/category/$slug'
+    | '/dashboard/blog/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/feed.xml'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/login'
     | '/privacy'
@@ -209,19 +289,27 @@ export interface FileRouteTypes {
     | '/work'
     | '/'
     | '/dashboard'
+    | '/blog/$slug'
     | '/services/$slug'
     | '/api/auth/$'
+    | '/dashboard/blog/categories'
+    | '/dashboard/blog/new'
+    | '/md/blog/$slug'
+    | '/blog'
     | '/services'
+    | '/dashboard/blog'
+    | '/blog/category/$slug'
+    | '/dashboard/blog/$id/edit'
   id:
     | '__root__'
     | '/__public'
     | '/dashboard'
+    | '/feed.xml'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/__public/services'
     | '/__public/about'
-    | '/__public/blog'
     | '/__public/contact'
     | '/__public/login'
     | '/__public/privacy'
@@ -229,18 +317,28 @@ export interface FileRouteTypes {
     | '/__public/work'
     | '/__public/'
     | '/dashboard/'
+    | '/__public/blog/$slug'
     | '/__public/services/$slug'
     | '/api/auth/$'
+    | '/dashboard/blog/categories'
+    | '/dashboard/blog/new'
+    | '/md/blog/$slug'
+    | '/__public/blog/'
     | '/__public/services/'
+    | '/dashboard/blog/'
+    | '/__public/blog/category/$slug'
+    | '/dashboard/blog/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   _publicRouteRoute: typeof _publicRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  FeedDotxmlRoute: typeof FeedDotxmlRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  MdBlogSlugRoute: typeof MdBlogSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -257,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.xml': {
+      id: '/feed.xml'
+      path: '/feed.xml'
+      fullPath: '/feed.xml'
+      preLoaderRoute: typeof FeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms.txt': {
@@ -292,13 +397,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof _publicAboutRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
-    '/__public/blog': {
-      id: '/__public/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof _publicBlogRouteImport
       parentRoute: typeof _publicRouteRoute
     }
     '/__public/contact': {
@@ -350,6 +448,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/__public/blog/': {
+      id: '/__public/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof _publicBlogIndexRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/blog/$slug': {
+      id: '/__public/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof _publicBlogSlugRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
     '/__public/services/': {
       id: '/__public/services/'
       path: '/'
@@ -371,6 +483,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/blog/': {
+      id: '/dashboard/blog/'
+      path: '/blog'
+      fullPath: '/dashboard/blog/'
+      preLoaderRoute: typeof DashboardBlogIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/blog/categories': {
+      id: '/dashboard/blog/categories'
+      path: '/blog/categories'
+      fullPath: '/dashboard/blog/categories'
+      preLoaderRoute: typeof DashboardBlogCategoriesRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/blog/new': {
+      id: '/dashboard/blog/new'
+      path: '/blog/new'
+      fullPath: '/dashboard/blog/new'
+      preLoaderRoute: typeof DashboardBlogNewRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/md/blog/$slug': {
+      id: '/md/blog/$slug'
+      path: '/md/blog/$slug'
+      fullPath: '/md/blog/$slug'
+      preLoaderRoute: typeof MdBlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/__public/blog/category/$slug': {
+      id: '/__public/blog/category/$slug'
+      path: '/blog/category/$slug'
+      fullPath: '/blog/category/$slug'
+      preLoaderRoute: typeof _publicBlogCategorySlugRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/dashboard/blog/$id/edit': {
+      id: '/dashboard/blog/$id/edit'
+      path: '/blog/$id/edit'
+      fullPath: '/dashboard/blog/$id/edit'
+      preLoaderRoute: typeof DashboardBlogIdEditRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
   }
 }
 
@@ -390,25 +544,29 @@ const _publicServicesRouteRouteWithChildren =
 interface _publicRouteRouteChildren {
   _publicServicesRouteRoute: typeof _publicServicesRouteRouteWithChildren
   _publicAboutRoute: typeof _publicAboutRoute
-  _publicBlogRoute: typeof _publicBlogRoute
   _publicContactRoute: typeof _publicContactRoute
   _publicLoginRoute: typeof _publicLoginRoute
   _publicPrivacyRoute: typeof _publicPrivacyRoute
   _publicTermsRoute: typeof _publicTermsRoute
   _publicWorkRoute: typeof _publicWorkRoute
   _publicIndexRoute: typeof _publicIndexRoute
+  _publicBlogSlugRoute: typeof _publicBlogSlugRoute
+  _publicBlogIndexRoute: typeof _publicBlogIndexRoute
+  _publicBlogCategorySlugRoute: typeof _publicBlogCategorySlugRoute
 }
 
 const _publicRouteRouteChildren: _publicRouteRouteChildren = {
   _publicServicesRouteRoute: _publicServicesRouteRouteWithChildren,
   _publicAboutRoute: _publicAboutRoute,
-  _publicBlogRoute: _publicBlogRoute,
   _publicContactRoute: _publicContactRoute,
   _publicLoginRoute: _publicLoginRoute,
   _publicPrivacyRoute: _publicPrivacyRoute,
   _publicTermsRoute: _publicTermsRoute,
   _publicWorkRoute: _publicWorkRoute,
   _publicIndexRoute: _publicIndexRoute,
+  _publicBlogSlugRoute: _publicBlogSlugRoute,
+  _publicBlogIndexRoute: _publicBlogIndexRoute,
+  _publicBlogCategorySlugRoute: _publicBlogCategorySlugRoute,
 }
 
 const _publicRouteRouteWithChildren = _publicRouteRoute._addFileChildren(
@@ -417,10 +575,18 @@ const _publicRouteRouteWithChildren = _publicRouteRoute._addFileChildren(
 
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardBlogCategoriesRoute: typeof DashboardBlogCategoriesRoute
+  DashboardBlogNewRoute: typeof DashboardBlogNewRoute
+  DashboardBlogIndexRoute: typeof DashboardBlogIndexRoute
+  DashboardBlogIdEditRoute: typeof DashboardBlogIdEditRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardBlogCategoriesRoute: DashboardBlogCategoriesRoute,
+  DashboardBlogNewRoute: DashboardBlogNewRoute,
+  DashboardBlogIndexRoute: DashboardBlogIndexRoute,
+  DashboardBlogIdEditRoute: DashboardBlogIdEditRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
@@ -430,10 +596,12 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   _publicRouteRoute: _publicRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  FeedDotxmlRoute: FeedDotxmlRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  MdBlogSlugRoute: MdBlogSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

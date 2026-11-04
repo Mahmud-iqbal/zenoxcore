@@ -1,20 +1,15 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequestHeaders } from '@tanstack/react-start/server';
-import { auth } from '@/server/auth';
+import { getSessionFromRequest } from '@/server/auth';
 
-export const getSession = createServerFn({ method: 'GET' }).handler(
-	async () => {
-		const headers = getRequestHeaders();
-		const session = await auth.api.getSession({ headers });
-
-		return session;
-	},
+// for client side validation
+export const getSession = createServerFn({ method: 'GET' }).handler(() =>
+	getSessionFromRequest(),
 );
 
+// for server side validation
 export const ensureSession = createServerFn({ method: 'GET' }).handler(
 	async () => {
-		const headers = getRequestHeaders();
-		const session = await auth.api.getSession({ headers });
+		const session = await getSessionFromRequest();
 
 		if (!session) {
 			throw new Error('Unauthorized');
