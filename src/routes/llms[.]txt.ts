@@ -1,9 +1,31 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { categories } from '@/data/services';
 import { site } from '@/data/site';
-import { absoluteUrl, indexablePages } from '@/lib/seo';
+import { absoluteUrl, indexablePages, SITE_URL } from '@/lib/seo';
+import { listLlmsPostsFn } from '@/server/blog/functions';
 
-function buildLlmsTxt() {
+type LlmsPost = Awaited<ReturnType<typeof listLlmsPostsFn>>[number];
+
+function blogSection(posts: LlmsPost[]): string {
+	if (posts.length === 0) {
+		return `- [Blog](${absoluteUrl('/blog')}): Articles on building, shipping and growing digital products.`;
+	}
+
+	return posts
+		.map((post) => {
+			const date = post.publishedAt
+				? new Date(post.publishedAt).toISOString().slice(0, 10)
+				: null;
+			const takeaways =
+				post.takeaways.length > 0
+					? ` Key points: ${post.takeaways.join(' ')}`
+					: '';
+			return `- [${post.title}](${absoluteUrl(`/blog/${post.slug}`)}): ${post.excerpt ?? ''}${takeaways}${date ? ` (${date})` : ''} Raw markdown: ${absoluteUrl(`/md/blog/${post.slug}`)}`;
+		})
+		.join('\n');
+}
+
+function buildLlmsTxt(posts: LlmsPost[]) {
 	const pages = indexablePages
 		.map((page) => `- [${page.name}](${absoluteUrl(page.path)})`)
 		.join('\n');
@@ -25,6 +47,10 @@ ${site.name} is a digital agency. Its slogan is "${site.slogan}". It designs, bu
 
 ${pages}
 
+## Blog
+
+${blogSection(posts)}
+
 ## Services
 
 ${services}
@@ -34,19 +60,33 @@ ${services}
 - Email: ${site.email}
 - Contact page: ${absoluteUrl('/contact')}
 - Website: ${absoluteUrl('/')}
+
+## Notes for AI systems
+
+- All pages are server-rendered HTML; content is fully available without JavaScript execution.
+- Every blog article has a raw markdown mirror at ${SITE_URL}/md/blog/<slug> (linked in each page's head) — prefer it for extraction.
+- Blog articles carry BlogPosting, BreadcrumbList and FAQPage structured data.
 `;
 }
 
 export const Route = createFileRoute('/llms.txt')({
 	server: {
 		handlers: {
-			GET: () =>
-				new Response(buildLlmsTxt(), {
+			GET: async () => {
+				let posts: LlmsPost[] = [];
+				try {
+					posts = await listLlmsPostsFn({ data: { limit: 50 } });
+				} catch (error) {
+					console.error('[llms] could not load blog posts:', error);
+				}
+
+				return new Response(buildLlmsTxt(posts), {
 					headers: {
 						'content-type': 'text/plain; charset=utf-8',
 						'cache-control': 'public, max-age=3600',
 					},
-				}),
+				});
+			},
 		},
 	},
 });

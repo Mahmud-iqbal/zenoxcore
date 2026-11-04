@@ -17,6 +17,7 @@ export function absoluteUrl(path = '/'): string {
 export const indexablePages = [
 	{ path: '/', name: 'Home' },
 	{ path: '/services', name: 'Services' },
+	{ path: '/blog', name: 'Blog' },
 	{ path: '/work', name: 'Our work' },
 	{ path: '/about', name: 'About us' },
 	{ path: '/contact', name: 'Contact' },
@@ -32,6 +33,11 @@ type PageMeta = {
 	type?: 'website' | 'article';
 	/** Keep thin or private pages out of search indexes. */
 	noindex?: boolean;
+	/** Absolute image URL override; the root route supplies a default. */
+	image?: string;
+	imageAlt?: string;
+	/** Absolute URL override when this content is canonical elsewhere. */
+	canonical?: string;
 };
 
 /**
@@ -44,6 +50,9 @@ export function seo({
 	path,
 	type = 'website',
 	noindex = false,
+	image,
+	imageAlt,
+	canonical,
 }: PageMeta) {
 	const url = absoluteUrl(path);
 
@@ -61,11 +70,20 @@ export function seo({
 			{ property: 'og:title', content: title },
 			{ property: 'og:description', content: description },
 			{ property: 'og:url', content: url },
+			...(image
+				? [
+						{ property: 'og:image', content: image },
+						...(imageAlt
+							? [{ property: 'og:image:alt', content: imageAlt }]
+							: []),
+					]
+				: []),
 			{ name: 'twitter:card', content: 'summary_large_image' },
 			{ name: 'twitter:title', content: title },
 			{ name: 'twitter:description', content: description },
+			...(image ? [{ name: 'twitter:image', content: image }] : []),
 		],
-		links: [{ rel: 'canonical', href: url }],
+		links: [{ rel: 'canonical', href: canonical ?? url }],
 	};
 }
 
@@ -192,5 +210,103 @@ export function faqSchema(items: { q: string; a: string }[]) {
 			name: q,
 			acceptedAnswer: { '@type': 'Answer', text: a },
 		})),
+	};
+}
+
+/** Blog index structured data: the collection plus the posts on this page. */
+export function blogSchema({
+	name,
+	description,
+	posts,
+}: {
+	name: string;
+	description: string;
+	posts: {
+		title: string;
+		slug: string;
+		excerpt: string | null;
+		publishedAt: string | null;
+	}[];
+}) {
+	const url = absoluteUrl('/blog');
+
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'Blog',
+		'@id': `${url}#blog`,
+		name,
+		description,
+		url,
+		inLanguage: 'en',
+		publisher: { '@id': ORGANIZATION_ID },
+		blogPost: posts.map((post) => ({
+			'@type': 'BlogPosting',
+			headline: post.title,
+			url: absoluteUrl(`/blog/${post.slug}`),
+			...(post.excerpt ? { description: post.excerpt } : {}),
+			...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
+		})),
+	};
+}
+
+/** Article structured data for a single blog post. */
+export function blogPostingSchema({
+	title,
+	description,
+	slug,
+	publishedAt,
+	updatedAt,
+	authorName,
+	image,
+	imageAlt,
+	keywords,
+	section,
+	takeaways,
+}: {
+	title: string;
+	description?: string;
+	slug: string;
+	publishedAt: string | null;
+	updatedAt: string;
+	authorName: string | null;
+	image: string | null;
+	imageAlt: string | null;
+	keywords: string[];
+	section: string | null;
+	takeaways: string[];
+}) {
+	const url = absoluteUrl(`/blog/${slug}`);
+
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		'@id': `${url}#article`,
+		headline: title,
+		...(description ? { description } : {}),
+		url,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+		isPartOf: { '@id': `${absoluteUrl('/blog')}#blog` },
+		inLanguage: 'en',
+		...(image
+			? {
+					image: [
+						{
+							'@type': 'ImageObject',
+							url: image,
+							...(imageAlt ? { caption: imageAlt } : {}),
+						},
+					],
+				}
+			: {}),
+		...(publishedAt ? { datePublished: publishedAt } : {}),
+		dateModified: updatedAt,
+		author: {
+			'@type': 'Person',
+			name: authorName || site.name,
+		},
+		publisher: { '@id': ORGANIZATION_ID },
+		...(keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
+		...(section ? { articleSection: section } : {}),
+		...(takeaways.length > 0 ? { abstract: takeaways.join(' ') } : {}),
 	};
 }
