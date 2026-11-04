@@ -8,6 +8,18 @@
 			"model": "Account",
 			"namespace": "public"
 		},
+		"blog_category": {
+			"model": "BlogCategory",
+			"namespace": "public"
+		},
+		"blog_post": {
+			"model": "BlogPost",
+			"namespace": "public"
+		},
+		"blog_slug_redirect": {
+			"model": "BlogSlugRedirect",
+			"namespace": "public"
+		},
 		"session": {
 			"model": "Session",
 			"namespace": "public"
@@ -177,6 +189,485 @@
 							},
 							"namespaceId": "public",
 							"table": "account"
+						}
+					},
+					"BlogCategory": {
+						"fields": {
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"name": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 80
+									}
+								}
+							},
+							"slug": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							}
+						},
+						"relations": {
+							"blogPosts": {
+								"cardinality": "1:N",
+								"on": {
+									"localFields": ["id"],
+									"targetFields": ["categoryId"]
+								},
+								"to": {
+									"model": "BlogPost",
+									"namespace": "public"
+								}
+							}
+						},
+						"storage": {
+							"fields": {
+								"createdAt": {
+									"column": "created_at"
+								},
+								"id": {
+									"column": "id"
+								},
+								"name": {
+									"column": "name"
+								},
+								"slug": {
+									"column": "slug"
+								}
+							},
+							"namespaceId": "public",
+							"table": "blog_category"
+						}
+					},
+					"BlogPost": {
+						"fields": {
+							"authorId": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"canonicalUrl": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"categoryId": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"contentMd": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"coverImageAlt": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 300
+									}
+								}
+							},
+							"coverImageUrl": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"excerpt": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 400
+									}
+								}
+							},
+							"faq": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/jsonb@1",
+									"kind": "scalar"
+								}
+							},
+							"focusKeyword": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"keyTakeaways": {
+								"many": {
+									"elementNullable": false
+								},
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"metaDescription": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 400
+									}
+								}
+							},
+							"metaTitle": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 200
+									}
+								}
+							},
+							"noindex": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/bool@1",
+									"kind": "scalar"
+								}
+							},
+							"ogImageUrl": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"publishedAt": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"readingMinutes": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"relatedProgramSlugs": {
+								"many": {
+									"elementNullable": false
+								},
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"seoKeywords": {
+								"many": {
+									"elementNullable": false
+								},
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"slug": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 220
+									}
+								}
+							},
+							"status": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 16
+									}
+								}
+							},
+							"tags": {
+								"many": {
+									"elementNullable": false
+								},
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"title": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 200
+									}
+								}
+							},
+							"updatedAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"viewCount": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							}
+						},
+						"relations": {
+							"author": {
+								"cardinality": "N:1",
+								"nullable": true,
+								"on": {
+									"localFields": ["authorId"],
+									"targetFields": ["id"]
+								},
+								"to": {
+									"model": "User",
+									"namespace": "public"
+								}
+							},
+							"blogSlugRedirects": {
+								"cardinality": "1:N",
+								"on": {
+									"localFields": ["id"],
+									"targetFields": ["postId"]
+								},
+								"to": {
+									"model": "BlogSlugRedirect",
+									"namespace": "public"
+								}
+							},
+							"category": {
+								"cardinality": "N:1",
+								"nullable": true,
+								"on": {
+									"localFields": ["categoryId"],
+									"targetFields": ["id"]
+								},
+								"to": {
+									"model": "BlogCategory",
+									"namespace": "public"
+								}
+							}
+						},
+						"storage": {
+							"fields": {
+								"authorId": {
+									"column": "author_id"
+								},
+								"canonicalUrl": {
+									"column": "canonical_url"
+								},
+								"categoryId": {
+									"column": "category_id"
+								},
+								"contentMd": {
+									"column": "content_md"
+								},
+								"coverImageAlt": {
+									"column": "cover_image_alt"
+								},
+								"coverImageUrl": {
+									"column": "cover_image_url"
+								},
+								"createdAt": {
+									"column": "created_at"
+								},
+								"excerpt": {
+									"column": "excerpt"
+								},
+								"faq": {
+									"column": "faq"
+								},
+								"focusKeyword": {
+									"column": "focus_keyword"
+								},
+								"id": {
+									"column": "id"
+								},
+								"keyTakeaways": {
+									"column": "key_takeaways"
+								},
+								"metaDescription": {
+									"column": "meta_description"
+								},
+								"metaTitle": {
+									"column": "meta_title"
+								},
+								"noindex": {
+									"column": "noindex"
+								},
+								"ogImageUrl": {
+									"column": "og_image_url"
+								},
+								"publishedAt": {
+									"column": "published_at"
+								},
+								"readingMinutes": {
+									"column": "reading_minutes"
+								},
+								"relatedProgramSlugs": {
+									"column": "related_program_slugs"
+								},
+								"seoKeywords": {
+									"column": "seo_keywords"
+								},
+								"slug": {
+									"column": "slug"
+								},
+								"status": {
+									"column": "status"
+								},
+								"tags": {
+									"column": "tags"
+								},
+								"title": {
+									"column": "title"
+								},
+								"updatedAt": {
+									"column": "updated_at"
+								},
+								"viewCount": {
+									"column": "view_count"
+								}
+							},
+							"namespaceId": "public",
+							"table": "blog_post"
+						}
+					},
+					"BlogSlugRedirect": {
+						"fields": {
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"oldSlug": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 220
+									}
+								}
+							},
+							"postId": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							}
+						},
+						"relations": {
+							"post": {
+								"cardinality": "N:1",
+								"nullable": false,
+								"on": {
+									"localFields": ["postId"],
+									"targetFields": ["id"]
+								},
+								"to": {
+									"model": "BlogPost",
+									"namespace": "public"
+								}
+							}
+						},
+						"storage": {
+							"fields": {
+								"createdAt": {
+									"column": "created_at"
+								},
+								"id": {
+									"column": "id"
+								},
+								"oldSlug": {
+									"column": "old_slug"
+								},
+								"postId": {
+									"column": "post_id"
+								}
+							},
+							"namespaceId": "public",
+							"table": "blog_slug_redirect"
 						}
 					},
 					"Session": {
@@ -634,6 +1125,426 @@
 							},
 							"uniques": []
 						},
+						"blog_category": {
+							"columns": {
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"name": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 80
+									}
+								},
+								"slug": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"foreignKeys": [],
+							"indexes": [],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "blog_category_pkey"
+							},
+							"uniques": [
+								{
+									"columns": ["slug"],
+									"name": "blog_category_slug_key"
+								}
+							]
+						},
+						"blog_post": {
+							"checks": [
+								{
+									"expression": "array_position(\"key_takeaways\", NULL) IS NULL",
+									"name": "blog_post_key_takeaways_elem_not_null_8f508317",
+									"prefix": "blog_post_key_takeaways_elem_not_null"
+								},
+								{
+									"expression": "array_position(\"related_program_slugs\", NULL) IS NULL",
+									"name": "blog_post_related_program_slugs_elem_not_null_5b4b48fb",
+									"prefix": "blog_post_related_program_slugs_elem_not_null"
+								},
+								{
+									"expression": "array_position(\"seo_keywords\", NULL) IS NULL",
+									"name": "blog_post_seo_keywords_elem_not_null_399549a4",
+									"prefix": "blog_post_seo_keywords_elem_not_null"
+								},
+								{
+									"expression": "array_position(\"tags\", NULL) IS NULL",
+									"name": "blog_post_tags_elem_not_null_aecbe9e2",
+									"prefix": "blog_post_tags_elem_not_null"
+								}
+							],
+							"columns": {
+								"author_id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"nullable": true
+								},
+								"canonical_url": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"category_id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"nullable": true
+								},
+								"content_md": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": ""
+									},
+									"nullable": false
+								},
+								"cover_image_alt": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 300
+									}
+								},
+								"cover_image_url": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"excerpt": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 400
+									}
+								},
+								"faq": {
+									"codecId": "pg/jsonb@1",
+									"dataType": "pg/jsonb",
+									"default": {
+										"expression": "'[]'::jsonb",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"focus_keyword": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 120
+									}
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"key_takeaways": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": []
+									},
+									"many": {
+										"elementNullable": false
+									},
+									"nullable": false
+								},
+								"meta_description": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 400
+									}
+								},
+								"meta_title": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 200
+									}
+								},
+								"noindex": {
+									"codecId": "pg/bool@1",
+									"dataType": "pg/bool",
+									"default": {
+										"kind": "literal",
+										"value": false
+									},
+									"nullable": false
+								},
+								"og_image_url": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"published_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"nullable": true
+								},
+								"reading_minutes": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"kind": "literal",
+										"value": 1
+									},
+									"nullable": false
+								},
+								"related_program_slugs": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": []
+									},
+									"many": {
+										"elementNullable": false
+									},
+									"nullable": false
+								},
+								"seo_keywords": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": []
+									},
+									"many": {
+										"elementNullable": false
+									},
+									"nullable": false
+								},
+								"slug": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 220
+									}
+								},
+								"status": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"default": {
+										"kind": "literal",
+										"value": "draft"
+									},
+									"nullable": false,
+									"typeParams": {
+										"length": 16
+									}
+								},
+								"tags": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": []
+									},
+									"many": {
+										"elementNullable": false
+									},
+									"nullable": false
+								},
+								"title": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 200
+									}
+								},
+								"updated_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"view_count": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"kind": "literal",
+										"value": 0
+									},
+									"nullable": false
+								}
+							},
+							"foreignKeys": [
+								{
+									"name": "blog_post_author_id_fkey",
+									"onDelete": "setNull",
+									"source": {
+										"columns": ["author_id"],
+										"namespaceId": "public",
+										"tableName": "blog_post"
+									},
+									"target": {
+										"columns": ["id"],
+										"namespaceId": "public",
+										"tableName": "user"
+									}
+								},
+								{
+									"index": {
+										"name": "idx_blog_post_category"
+									},
+									"name": "blog_post_category_id_fkey",
+									"onDelete": "setNull",
+									"source": {
+										"columns": ["category_id"],
+										"namespaceId": "public",
+										"tableName": "blog_post"
+									},
+									"target": {
+										"columns": ["id"],
+										"namespaceId": "public",
+										"tableName": "blog_category"
+									}
+								}
+							],
+							"indexes": [
+								{
+									"columns": ["category_id"],
+									"name": "idx_blog_post_category",
+									"unique": false
+								},
+								{
+									"columns": ["status", "published_at"],
+									"name": "idx_blog_post_published",
+									"unique": false
+								}
+							],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "blog_post_pkey"
+							},
+							"uniques": [
+								{
+									"columns": ["slug"],
+									"name": "blog_post_slug_key"
+								}
+							]
+						},
+						"blog_slug_redirect": {
+							"columns": {
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"old_slug": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 220
+									}
+								},
+								"post_id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"nullable": false
+								}
+							},
+							"foreignKeys": [
+								{
+									"index": {
+										"name": "idx_blog_slug_redirect_post"
+									},
+									"name": "blog_slug_redirect_post_id_fkey",
+									"onDelete": "cascade",
+									"source": {
+										"columns": ["post_id"],
+										"namespaceId": "public",
+										"tableName": "blog_slug_redirect"
+									},
+									"target": {
+										"columns": ["id"],
+										"namespaceId": "public",
+										"tableName": "blog_post"
+									}
+								}
+							],
+							"indexes": [
+								{
+									"columns": ["post_id"],
+									"name": "idx_blog_slug_redirect_post",
+									"unique": false
+								}
+							],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "blog_slug_redirect_pkey"
+							},
+							"uniques": [
+								{
+									"columns": ["old_slug"],
+									"name": "blog_slug_redirect_old_slug_key"
+								}
+							]
+						},
 						"session": {
 							"columns": {
 								"createdAt": {
@@ -880,7 +1791,7 @@
 				"kind": "postgres-schema"
 			}
 		},
-		"storageHash": "0f4afef81d91b2e9b47b83f71c689c54f044ffeec958f9e92a8b57945b1021d0"
+		"storageHash": "80d1799ec296aa2c25654ffec62ce0e4c2aabb56fdb49b71316a3f19d107f315"
 	},
 	"execution": {
 		"executionHash": "3562bdb2438a440aa1c4be0588dab58c52792f36327cba6da8f3857cb71f4f66",
