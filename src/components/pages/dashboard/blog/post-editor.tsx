@@ -5,10 +5,12 @@ import {
 	IconArrowLeft,
 	IconDeviceFloppy,
 	IconEye,
+	IconLoader2,
 	IconTrash,
+	IconUpload,
 } from '@tabler/icons-react';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -49,6 +51,7 @@ import { MarkdownEditor } from './markdown-editor';
 import { SeoPanel } from './seo-panel';
 import { formFromPost, type PostFormState } from './types';
 import { useUnsavedChangesGuard } from './use-editor-guards';
+import { useImageUpload } from './use-image-upload';
 
 type Props = {
 	categories: BlogCategory[];
@@ -68,6 +71,12 @@ export function PostEditorPage({ categories, post }: Props) {
 	const [error, setError] = useState<string | null>(null);
 	const [savedAt, setSavedAt] = useState<string | null>(null);
 	const [confirmDelete, setConfirmDelete] = useState(false);
+	const coverInputRef = useRef<HTMLInputElement>(null);
+	const {
+		upload: uploadCover,
+		uploading: uploadingCover,
+		error: coverUploadError,
+	} = useImageUpload();
 
 	const isDirty = useMemo(
 		() => JSON.stringify(form) !== savedSnapshot,
@@ -78,6 +87,14 @@ export function PostEditorPage({ categories, post }: Props) {
 	const patch = (changes: Partial<PostFormState>) => {
 		setForm((current) => ({ ...current, ...changes }));
 	};
+
+	async function onCoverFile(file: File) {
+		const uploaded = await uploadCover(file);
+		if (!uploaded) return;
+		// The new asset needs new alt text; don't carry the previous image's
+		// description over.
+		patch({ coverImageUrl: uploaded.url, coverImageAlt: '' });
+	}
 
 	const checks = useMemo(
 		() =>
@@ -256,8 +273,9 @@ export function PostEditorPage({ categories, post }: Props) {
 								<AlertDialogHeader>
 									<AlertDialogTitle>Delete this post?</AlertDialogTitle>
 									<AlertDialogDescription>
-										This permanently removes the post and its slug redirects.
-										Public URLs will hard-404. This cannot be undone.
+										This permanently removes the post, its slug redirects and
+										any uploaded Cloudinary images. Public URLs will hard-404.
+										This cannot be undone.
 									</AlertDialogDescription>
 								</AlertDialogHeader>
 								<AlertDialogFooter>
@@ -277,7 +295,7 @@ export function PostEditorPage({ categories, post }: Props) {
 					) : null}
 					<Button
 						onClick={() => void onSave()}
-						disabled={saving || !form.title.trim()}
+						disabled={saving || uploadingCover || !form.title.trim()}
 						className='gap-1.5'
 					>
 						<IconDeviceFloppy className='size-4' />
@@ -396,7 +414,41 @@ export function PostEditorPage({ categories, post }: Props) {
 					</div>
 
 					<div className='space-y-2'>
-						<Label htmlFor='cover-url'>Cover image</Label>
+						<div className='flex flex-wrap items-center justify-between gap-2'>
+							<Label htmlFor='cover-url'>Cover image</Label>
+							<input
+								ref={coverInputRef}
+								type='file'
+								accept='image/jpeg,image/png,image/webp,image/gif,image/avif'
+								className='sr-only'
+								tabIndex={-1}
+								onChange={(event) => {
+									const file = event.target.files?.[0];
+									event.target.value = '';
+									if (file) void onCoverFile(file);
+								}}
+							/>
+							<Button
+								type='button'
+								variant='outline'
+								size='sm'
+								disabled={saving || uploadingCover}
+								onClick={() => coverInputRef.current?.click()}
+								className='gap-1.5'
+							>
+								{uploadingCover ? (
+									<IconLoader2 className='size-3.5 animate-spin' />
+								) : (
+									<IconUpload className='size-3.5' />
+								)}
+								{uploadingCover ? 'Uploading…' : 'Upload'}
+							</Button>
+						</div>
+						{coverUploadError ? (
+							<p role='alert' className='text-xs text-destructive'>
+								{coverUploadError}
+							</p>
+						) : null}
 						{form.coverImageUrl ? (
 							<div className='relative overflow-hidden rounded-lg border border-border'>
 								<img
@@ -420,9 +472,12 @@ export function PostEditorPage({ categories, post }: Props) {
 						<Input
 							id='cover-url'
 							value={form.coverImageUrl}
-							placeholder='https://…'
+							placeholder='https://… or upload an image'
 							onChange={(event) => patch({ coverImageUrl: event.target.value })}
 						/>
+						<p className='text-[11px] text-muted-foreground'>
+							Paste an external image URL or upload to Cloudinary.
+						</p>
 						{form.coverImageUrl ? (
 							<Input
 								aria-label='Cover image alt text'

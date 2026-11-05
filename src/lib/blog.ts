@@ -65,6 +65,14 @@ export type BlogPostFull = BlogPostSummary & {
 	createdAt: string;
 };
 
+/** Result of uploading a blog image to Cloudinary. */
+export type UploadedBlogImage = {
+	url: string;
+	publicId: string;
+	width: number | null;
+	height: number | null;
+};
+
 export type Paginated<T> = {
 	items: T[];
 	total: number;

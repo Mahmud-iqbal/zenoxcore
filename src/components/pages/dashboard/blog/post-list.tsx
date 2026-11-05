@@ -585,8 +585,9 @@ export function PostListPage({
 								: 'Delete this post?'}
 						</AlertDialogTitle>
 						<AlertDialogDescription>
-							This permanently removes the post and its slug redirects. Public
-							URLs will hard-404. This cannot be undone.
+							This permanently removes the post, its slug redirects and any
+							uploaded Cloudinary images. Public URLs will hard-404. This cannot
+							be undone.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
