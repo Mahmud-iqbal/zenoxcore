@@ -736,6 +736,63 @@ export async function updatePost(
 	return getPostById(id);
 }
 
+export type BlogPostImageSource = {
+	id: number;
+	coverImageUrl: string | null;
+	ogImageUrl: string | null;
+	contentMd: string;
+};
+
+/** Image-bearing fields for posts about to be deleted (Cloudinary cleanup). */
+export async function getPostImageSources(
+	ids: number[],
+): Promise<BlogPostImageSource[]> {
+	if (ids.length === 0) return [];
+	const res = await q<{
+		id: number;
+		cover_image_url: string | null;
+		og_image_url: string | null;
+		content_md: string;
+	}>(
+		`SELECT id, cover_image_url, og_image_url, content_md
+		 FROM blog_post WHERE id = ANY($1::int[])`,
+		[ids],
+	);
+	return res.rows.map((row) => ({
+		id: row.id,
+		coverImageUrl: row.cover_image_url,
+		ogImageUrl: row.og_image_url,
+		contentMd: row.content_md,
+	}));
+}
+
+/**
+ * Of the supplied image URLs, return those still used by a post outside the
+ * deletion set. Prevents deleting a Cloudinary asset that was deliberately
+ * reused in another article.
+ */
+export async function findReferencedImageUrls(
+	urls: string[],
+	excludeIds: number[],
+): Promise<Set<string>> {
+	if (urls.length === 0) return new Set();
+	const res = await q<{ url: string }>(
+		`SELECT u.url
+		 FROM unnest($1::text[]) AS u(url)
+		 WHERE EXISTS (
+		   SELECT 1 FROM blog_post p
+		   WHERE p.id <> ALL($2::int[])
+		     AND (
+		       p.cover_image_url = u.url
+		       OR p.og_image_url = u.url
+		       OR strpos(p.content_md, u.url) > 0
+		     )
+		 )`,
+		[urls, excludeIds],
+	);
+	return new Set(res.rows.map((row) => row.url));
+}
+
 export async function deletePost(id: number): Promise<boolean> {
 	const res = await q('DELETE FROM blog_post WHERE id = $1', [id]);
 	return (res.rowCount ?? 0) > 0;

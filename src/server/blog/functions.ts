@@ -13,6 +13,7 @@ import type {
 	BlogPostFull,
 	BlogPostSummary,
 	Paginated,
+	UploadedBlogImage,
 } from '@/lib/blog';
 import {
 	bulkIdsSchema,
@@ -37,6 +38,7 @@ import {
 	getAnyBySlug,
 	getCategoryBySlug,
 	getPostById,
+	getPostImageSources,
 	getPublishedBySlug,
 	getSlugRedirectTarget,
 	listAllPosts,
@@ -54,6 +56,12 @@ import {
 	uniqueSlug,
 	updatePost,
 } from '@/server/blog/db';
+import { deletePostImages } from '@/server/blog/images';
+import {
+	BLOG_IMAGE_MIME_TYPES,
+	MAX_BLOG_IMAGE_BYTES,
+	uploadBlogImage,
+} from '@/server/cloudinary';
 import {
 	clampId,
 	clampPage,
@@ -237,6 +245,39 @@ export const getAdminPostFn = createServerFn({ method: 'GET' })
 		return runSafe(() => getPostById(clampId(data.id)));
 	});
 
+function readImageFile(data: FormData): File {
+	const file = data.get('file');
+	if (!(file instanceof File)) {
+		throw new Error('Choose an image to upload.');
+	}
+	if (!(BLOG_IMAGE_MIME_TYPES as readonly string[]).includes(file.type)) {
+		throw new Error(
+			'Unsupported image type. Use JPEG, PNG, WebP, GIF or AVIF.',
+		);
+	}
+	if (file.size === 0) {
+		throw new Error('The selected image is empty.');
+	}
+	if (file.size > MAX_BLOG_IMAGE_BYTES) {
+		throw new Error('Image must be 10 MB or smaller.');
+	}
+	return file;
+}
+
+export const uploadBlogImageFn = createServerFn({ method: 'POST' })
+	.validator((data: FormData) => {
+		if (!(data instanceof FormData)) {
+			throw new Error('Expected a file upload.');
+		}
+		readImageFile(data);
+		return data;
+	})
+	.handler(async ({ data }): Promise<UploadedBlogImage> => {
+		await requireAdmin();
+		const file = readImageFile(data);
+		return runSafe(() => uploadBlogImage(file));
+	});
+
 export const createPostFn = createServerFn({ method: 'POST' })
 	.validator(postInputSchema)
 	.handler(async ({ data }): Promise<BlogPostFull> => {
@@ -302,9 +343,19 @@ export const deletePostFn = createServerFn({ method: 'POST' })
 	.validator(z.object({ id: z.number().int().positive() }))
 	.handler(async ({ data }): Promise<{ deleted: boolean }> => {
 		await requireAdmin();
-		return runSafe(async () => ({
-			deleted: await deletePost(clampId(data.id)),
-		}));
+		const id = clampId(data.id);
+		return runSafe(async () => {
+			const sources = await getPostImageSources([id]);
+			const deleted = await deletePost(id);
+			if (deleted) {
+				try {
+					await deletePostImages(sources, [id]);
+				} catch (error) {
+					console.error('[blog] image cleanup failed:', error);
+				}
+			}
+			return { deleted };
+		});
 	});
 
 export const bulkSetPostStatusFn = createServerFn({ method: 'POST' })
@@ -320,7 +371,19 @@ export const bulkDeletePostsFn = createServerFn({ method: 'POST' })
 	.handler(async ({ data }): Promise<{ deleted: number }> => {
 		await requireAdmin();
 		const parsed = bulkIdsSchema.parse(data);
-		return runSafe(() => bulkDeletePosts(parsed.ids));
+		const ids = parsed.ids.map(clampId).filter((id) => id > 0);
+		return runSafe(async () => {
+			const sources = await getPostImageSources(ids);
+			const result = await bulkDeletePosts(ids);
+			if (result.deleted > 0) {
+				try {
+					await deletePostImages(sources, ids);
+				} catch (error) {
+					console.error('[blog] image cleanup failed:', error);
+				}
+			}
+			return result;
+		});
 	});
 
 export const createCategoryFn = createServerFn({ method: 'POST' })

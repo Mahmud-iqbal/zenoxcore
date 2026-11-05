@@ -12,12 +12,15 @@ import {
 	IconLink,
 	IconList,
 	IconListNumbers,
+	IconLoader2,
 	IconPencil,
+	IconPhoto,
 	IconQuote,
 } from '@tabler/icons-react';
 import { useId, useRef, useState } from 'react';
 import { renderMarkdownPreview } from '@/lib/preview-markdown';
 import { cn } from '@/lib/utils';
+import { useImageUpload } from './use-image-upload';
 
 type Props = {
 	value: string;
@@ -30,7 +33,13 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 		'write',
 	);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
+	const imageInputRef = useRef<HTMLInputElement>(null);
 	const editorId = useId();
+	const {
+		upload: uploadImage,
+		uploading: uploadingImage,
+		error: uploadError,
+	} = useImageUpload();
 
 	function wrapSelection(before: string, after = before, placeholder = 'text') {
 		const el = textareaRef.current;
@@ -62,6 +71,31 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 		});
 	}
 
+	async function onImageFile(file: File) {
+		const el = textareaRef.current;
+		const start = el?.selectionStart ?? value.length;
+		const end = el?.selectionEnd ?? start;
+		const selected = value.slice(start, end).trim();
+		const fileName = file.name
+			.replace(/\.[^.]+$/, '')
+			.replace(/[-_]+/g, ' ')
+			.trim();
+		const alt = (selected || fileName || 'Image')
+			.replace(/[[\]\n\r]+/g, ' ')
+			.trim();
+
+		const uploaded = await uploadImage(file);
+		if (!uploaded) return;
+
+		const snippet = `![${alt || 'Image'}](${uploaded.url})`;
+		onChange(value.slice(0, start) + snippet + value.slice(end));
+		requestAnimationFrame(() => {
+			el?.focus();
+			const cursor = start + snippet.length;
+			el?.setSelectionRange(cursor, cursor);
+		});
+	}
+
 	const tools = [
 		{ icon: IconH2, title: 'Heading 2', run: () => linePrefix('## ') },
 		{ icon: IconH3, title: 'Heading 3', run: () => linePrefix('### ') },
@@ -84,6 +118,11 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 			title: 'Code block',
 			run: () => wrapSelection('\n```\n', '\n```\n', 'code'),
 		},
+		{
+			icon: IconPhoto,
+			title: 'Upload image',
+			run: () => imageInputRef.current?.click(),
+		},
 	];
 
 	const previewHtml = renderMarkdownPreview(
@@ -92,6 +131,18 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 
 	return (
 		<div className='rounded-lg border border-border bg-background'>
+			<input
+				ref={imageInputRef}
+				type='file'
+				accept='image/jpeg,image/png,image/webp,image/gif,image/avif'
+				className='sr-only'
+				tabIndex={-1}
+				onChange={(event) => {
+					const file = event.target.files?.[0];
+					event.target.value = '';
+					if (file) void onImageFile(file);
+				}}
+			/>
 			<div className='flex flex-wrap items-center gap-1 border-b border-border px-2 py-1.5'>
 				{tools.map((tool) => (
 					<button
@@ -100,10 +151,14 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 						title={tool.title}
 						aria-label={tool.title}
 						onClick={tool.run}
-						disabled={disabled}
+						disabled={disabled || uploadingImage}
 						className='rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50'
 					>
-						<tool.icon className='size-4' stroke={1.75} />
+						{tool.title === 'Upload image' && uploadingImage ? (
+							<IconLoader2 className='size-4 animate-spin' />
+						) : (
+							<tool.icon className='size-4' stroke={1.75} />
+						)}
 					</button>
 				))}
 
@@ -134,6 +189,15 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 				</div>
 			</div>
 
+			{uploadError ? (
+				<p
+					role='alert'
+					className='border-b border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive'
+				>
+					{uploadError}
+				</p>
+			) : null}
+
 			{viewMode === 'split' ? (
 				<div className='flex min-h-[420px]'>
 					<textarea
@@ -141,7 +205,7 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 						ref={textareaRef}
 						value={value}
 						onChange={(event) => onChange(event.target.value)}
-						disabled={disabled}
+						disabled={disabled || uploadingImage}
 						aria-label='Article body (markdown)'
 						placeholder={'## Section heading\n\nWrite in markdown…'}
 						spellCheck
@@ -165,7 +229,7 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 					ref={textareaRef}
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
-					disabled={disabled}
+					disabled={disabled || uploadingImage}
 					aria-label='Article body (markdown)'
 					placeholder={'## Section heading\n\nWrite in markdown…'}
 					spellCheck
