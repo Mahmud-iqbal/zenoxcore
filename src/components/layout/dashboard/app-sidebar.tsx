@@ -174,9 +174,13 @@ export function AppSidebar({
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<SidebarMenuButton size='lg' render={<Link to='/dashboard' />}>
-							<div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary font-heading text-sm font-semibold text-sidebar-primary-foreground'>
-								{site.name.charAt(0)}
-							</div>
+							<img
+								src='/logo.png'
+								alt=''
+								width={32}
+								height={32}
+								className='size-8 shrink-0'
+							/>
 							<div className='grid flex-1 text-left text-sm leading-tight'>
 								<span className='truncate font-medium'>{site.name}</span>
 								<span className='truncate text-xs'>Admin dashboard</span>
