@@ -3,8 +3,10 @@ import {
 	Link,
 	Outlet,
 	redirect,
+	useLocation,
 } from '@tanstack/react-router';
 import { AppSidebar } from '@/components/layout/dashboard/app-sidebar';
+import { getDashboardPageTitle } from '@/components/layout/dashboard/nav-data';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import {
@@ -65,10 +67,14 @@ function DashboardError() {
 }
 
 function DashboardLayoutComponent() {
+	const { user } = Route.useRouteContext();
+	const pathname = useLocation({ select: (location) => location.pathname });
+	const pageTitle = getDashboardPageTitle(pathname);
+
 	return (
 		<main>
 			<SidebarProvider>
-				<AppSidebar />
+				<AppSidebar user={user} />
 				<SidebarInset>
 					<Header />
 					<header className='flex h-16 shrink-0 items-center gap-2'>
@@ -81,13 +87,13 @@ function DashboardLayoutComponent() {
 							<Breadcrumb>
 								<BreadcrumbList>
 									<BreadcrumbItem className='hidden md:block'>
-										<BreadcrumbLink href='#'>
-											Build Your Application
+										<BreadcrumbLink render={<Link to='/dashboard' />}>
+											Dashboard
 										</BreadcrumbLink>
 									</BreadcrumbItem>
 									<BreadcrumbSeparator className='hidden md:block' />
 									<BreadcrumbItem>
-										<BreadcrumbPage>Data Fetching</BreadcrumbPage>
+										<BreadcrumbPage>{pageTitle}</BreadcrumbPage>
 									</BreadcrumbItem>
 								</BreadcrumbList>
 							</Breadcrumb>

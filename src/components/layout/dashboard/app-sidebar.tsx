@@ -1,16 +1,5 @@
-import {
-	IconArticle,
-	IconBook,
-	IconChartPie,
-	IconCommand,
-	IconFrame,
-	IconLifebuoy,
-	IconMap,
-	IconRobot,
-	IconSend,
-	IconSettings,
-	IconTerminal2,
-} from '@tabler/icons-react';
+import { IconWorld } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import {
 	Sidebar,
 	SidebarContent,
@@ -20,179 +9,47 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { site } from '@/data/site';
+import { type DashboardNavLink, dashboardNav } from './nav-data';
 import { NavMain } from './nav-main';
-import { NavProjects } from './nav-projects';
 import { NavSecondary } from './nav-secondary';
-import { NavUser } from './nav-user';
+import { type DashboardUser, NavUser } from './nav-user';
 
-const data = {
-	user: {
-		name: 'shadcn',
-		email: 'm@example.com',
-		avatar: '/avatars/shadcn.jpg',
-	},
-	navMain: [
-		{
-			title: 'Blog',
-			url: '/dashboard/blog',
-			icon: <IconArticle />,
-			isActive: true,
-			items: [
-				{
-					title: 'All posts',
-					url: '/dashboard/blog',
-				},
-				{
-					title: 'New post',
-					url: '/dashboard/blog/new',
-				},
-				{
-					title: 'Categories',
-					url: '/dashboard/blog/categories',
-				},
-			],
-		},
-		{
-			title: 'Playground',
-			url: '#',
-			icon: <IconTerminal2 />,
-			isActive: true,
-			items: [
-				{
-					title: 'History',
-					url: '#',
-				},
-				{
-					title: 'Starred',
-					url: '#',
-				},
-				{
-					title: 'Settings',
-					url: '#',
-				},
-			],
-		},
-		{
-			title: 'Models',
-			url: '#',
-			icon: <IconRobot />,
-			items: [
-				{
-					title: 'Genesis',
-					url: '#',
-				},
-				{
-					title: 'Explorer',
-					url: '#',
-				},
-				{
-					title: 'Quantum',
-					url: '#',
-				},
-			],
-		},
-		{
-			title: 'Documentation',
-			url: '#',
-			icon: <IconBook />,
-			items: [
-				{
-					title: 'Introduction',
-					url: '#',
-				},
-				{
-					title: 'Get Started',
-					url: '#',
-				},
-				{
-					title: 'Tutorials',
-					url: '#',
-				},
-				{
-					title: 'Changelog',
-					url: '#',
-				},
-			],
-		},
-		{
-			title: 'Settings',
-			url: '#',
-			icon: <IconSettings />,
-			items: [
-				{
-					title: 'General',
-					url: '#',
-				},
-				{
-					title: 'Team',
-					url: '#',
-				},
-				{
-					title: 'Billing',
-					url: '#',
-				},
-				{
-					title: 'Limits',
-					url: '#',
-				},
-			],
-		},
-	],
-	navSecondary: [
-		{
-			title: 'Support',
-			url: '#',
-			icon: <IconLifebuoy />,
-		},
-		{
-			title: 'Feedback',
-			url: '#',
-			icon: <IconSend />,
-		},
-	],
-	projects: [
-		{
-			name: 'Design Engineering',
-			url: '#',
-			icon: <IconFrame />,
-		},
-		{
-			name: 'Sales & Marketing',
-			url: '#',
-			icon: <IconChartPie />,
-		},
-		{
-			name: 'Travel',
-			url: '#',
-			icon: <IconMap />,
-		},
-	],
-};
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+const secondaryNav: DashboardNavLink[] = [
+	{ title: 'View website', to: '/', icon: IconWorld },
+];
+
+export function AppSidebar({
+	user,
+	...props
+}: React.ComponentProps<typeof Sidebar> & { user: DashboardUser }) {
 	return (
 		<Sidebar variant='inset' {...props}>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton size='lg'>
-							<div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground'>
-								<IconCommand className='size-4' />
-							</div>
+						<SidebarMenuButton size='lg' render={<Link to='/dashboard' />}>
+							<img
+								src='/logo.png'
+								alt=''
+								width={32}
+								height={32}
+								className='size-8 shrink-0'
+							/>
 							<div className='grid flex-1 text-left text-sm leading-tight'>
-								<span className='truncate font-medium'>Acme Inc</span>
-								<span className='truncate text-xs'>Enterprise</span>
+								<span className='truncate font-medium'>{site.name}</span>
+								<span className='truncate text-xs'>Admin dashboard</span>
 							</div>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavMain items={data.navMain} />
-				<NavProjects projects={data.projects} />
-				<NavSecondary items={data.navSecondary} className='mt-auto' />
+				<NavMain groups={dashboardNav} />
+				<NavSecondary items={secondaryNav} className='mt-auto' />
 			</SidebarContent>
 			<SidebarFooter>
-				<NavUser user={data.user} />
+				<NavUser user={user} />
 			</SidebarFooter>
 		</Sidebar>
 	);
