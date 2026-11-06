@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import {
 	SidebarGroup,
 	SidebarGroupContent,
@@ -5,30 +6,30 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import type { DashboardNavLink } from './nav-data';
 
 export function NavSecondary({
 	items,
 	...props
 }: {
-	items: {
-		title: string;
-		url: string;
-		icon: React.ReactNode;
-	}[];
+	items: DashboardNavLink[];
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
 	return (
 		<SidebarGroup {...props}>
 			<SidebarGroupContent>
 				<SidebarMenu>
-					{items.map((item) => (
-						<SidebarMenuItem key={item.title}>
-							{/** biome-ignore lint/a11y/useAnchorContent: this is fine */}
-							<SidebarMenuButton size='sm' render={<a href={item.url} />}>
-								{item.icon}
-								<span>{item.title}</span>
-							</SidebarMenuButton>
-						</SidebarMenuItem>
-					))}
+					{items.map((item) => {
+						const Icon = item.icon;
+
+						return (
+							<SidebarMenuItem key={item.title}>
+								<SidebarMenuButton size='sm' render={<Link to={item.to} />}>
+									<Icon />
+									<span>{item.title}</span>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						);
+					})}
 				</SidebarMenu>
 			</SidebarGroupContent>
 		</SidebarGroup>

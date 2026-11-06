@@ -3,8 +3,10 @@ import {
 	Link,
 	Outlet,
 	redirect,
+	useLocation,
 } from '@tanstack/react-router';
 import { AppSidebar } from '@/components/layout/dashboard/app-sidebar';
+import { getDashboardPageTitle } from '@/components/layout/dashboard/nav-data';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import {
@@ -66,6 +68,8 @@ function DashboardError() {
 
 function DashboardLayoutComponent() {
 	const { user } = Route.useRouteContext();
+	const pathname = useLocation({ select: (location) => location.pathname });
+	const pageTitle = getDashboardPageTitle(pathname);
 
 	return (
 		<main>
@@ -89,7 +93,7 @@ function DashboardLayoutComponent() {
 									</BreadcrumbItem>
 									<BreadcrumbSeparator className='hidden md:block' />
 									<BreadcrumbItem>
-										<BreadcrumbPage>Overview</BreadcrumbPage>
+										<BreadcrumbPage>{pageTitle}</BreadcrumbPage>
 									</BreadcrumbItem>
 								</BreadcrumbList>
 							</Breadcrumb>
