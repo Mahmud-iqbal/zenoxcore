@@ -55,6 +55,7 @@ function NavMainItem({
 		Boolean(activeSubItem) || isDashboardPathActive(pathname, item.to);
 	const [open, setOpen] = useState(active);
 	const Icon = item.icon;
+	const hasChildren = Boolean(item.items?.length);
 
 	useEffect(() => {
 		if (active) setOpen(true);
@@ -66,14 +67,26 @@ function NavMainItem({
 			onOpenChange={setOpen}
 			render={<SidebarMenuItem />}
 		>
-			<SidebarMenuButton
-				tooltip={item.title}
-				isActive={active && !activeSubItem}
-				render={<Link to={item.to} />}
-			>
-				<Icon />
-				<span>{item.title}</span>
-			</SidebarMenuButton>
+			{hasChildren ? (
+				<SidebarMenuButton
+					tooltip={item.title}
+					isActive={active && !activeSubItem}
+					aria-expanded={open}
+					onClick={() => setOpen((value) => !value)}
+				>
+					<Icon />
+					<span>{item.title}</span>
+				</SidebarMenuButton>
+			) : (
+				<SidebarMenuButton
+					tooltip={item.title}
+					isActive={active}
+					render={<Link to={item.to} />}
+				>
+					<Icon />
+					<span>{item.title}</span>
+				</SidebarMenuButton>
+			)}
 			{item.items?.length ? (
 				<>
 					<CollapsibleTrigger
