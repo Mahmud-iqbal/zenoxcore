@@ -65,10 +65,12 @@ function DashboardError() {
 }
 
 function DashboardLayoutComponent() {
+	const { user } = Route.useRouteContext();
+
 	return (
 		<main>
 			<SidebarProvider>
-				<AppSidebar />
+				<AppSidebar user={user} />
 				<SidebarInset>
 					<Header />
 					<header className='flex h-16 shrink-0 items-center gap-2'>
@@ -81,13 +83,13 @@ function DashboardLayoutComponent() {
 							<Breadcrumb>
 								<BreadcrumbList>
 									<BreadcrumbItem className='hidden md:block'>
-										<BreadcrumbLink href='#'>
-											Build Your Application
+										<BreadcrumbLink render={<Link to='/dashboard' />}>
+											Dashboard
 										</BreadcrumbLink>
 									</BreadcrumbItem>
 									<BreadcrumbSeparator className='hidden md:block' />
 									<BreadcrumbItem>
-										<BreadcrumbPage>Data Fetching</BreadcrumbPage>
+										<BreadcrumbPage>Overview</BreadcrumbPage>
 									</BreadcrumbItem>
 								</BreadcrumbList>
 							</Breadcrumb>

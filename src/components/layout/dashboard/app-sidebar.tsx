@@ -2,7 +2,6 @@ import {
 	IconArticle,
 	IconBook,
 	IconChartPie,
-	IconCommand,
 	IconFrame,
 	IconLifebuoy,
 	IconMap,
@@ -11,6 +10,7 @@ import {
 	IconSettings,
 	IconTerminal2,
 } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import {
 	Sidebar,
 	SidebarContent,
@@ -20,17 +20,13 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { site } from '@/data/site';
 import { NavMain } from './nav-main';
 import { NavProjects } from './nav-projects';
 import { NavSecondary } from './nav-secondary';
-import { NavUser } from './nav-user';
+import { type DashboardUser, NavUser } from './nav-user';
 
 const data = {
-	user: {
-		name: 'shadcn',
-		email: 'm@example.com',
-		avatar: '/avatars/shadcn.jpg',
-	},
 	navMain: [
 		{
 			title: 'Blog',
@@ -168,19 +164,22 @@ const data = {
 		},
 	],
 };
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+	user,
+	...props
+}: React.ComponentProps<typeof Sidebar> & { user: DashboardUser }) {
 	return (
 		<Sidebar variant='inset' {...props}>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton size='lg'>
-							<div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground'>
-								<IconCommand className='size-4' />
+						<SidebarMenuButton size='lg' render={<Link to='/dashboard' />}>
+							<div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary font-heading text-sm font-semibold text-sidebar-primary-foreground'>
+								{site.name.charAt(0)}
 							</div>
 							<div className='grid flex-1 text-left text-sm leading-tight'>
-								<span className='truncate font-medium'>Acme Inc</span>
-								<span className='truncate text-xs'>Enterprise</span>
+								<span className='truncate font-medium'>{site.name}</span>
+								<span className='truncate text-xs'>Admin dashboard</span>
 							</div>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
@@ -192,7 +191,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 				<NavSecondary items={data.navSecondary} className='mt-auto' />
 			</SidebarContent>
 			<SidebarFooter>
-				<NavUser user={data.user} />
+				<NavUser user={user} />
 			</SidebarFooter>
 		</Sidebar>
 	);

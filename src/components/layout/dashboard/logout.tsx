@@ -1,5 +1,6 @@
 import { IconLogout } from '@tabler/icons-react';
 import { useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,16 +10,22 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-	AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
-import { cn } from '@/lib/utils';
 
-export function SignOut({ className }: { className?: string }) {
+export function SignOut({
+	open,
+	onOpenChange,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
 	const router = useRouter();
+	const [pending, setPending] = useState(false);
 
 	const handleSignOut = async () => {
+		setPending(true);
+
 		try {
 			await authClient.signOut();
 			// Re-run loaders (including __root) so the session is reflected, then go home.
@@ -26,22 +33,12 @@ export function SignOut({ className }: { className?: string }) {
 			await router.navigate({ to: '/', replace: true });
 		} catch (error) {
 			console.error('Failed to sign out:', error);
+			setPending(false);
 		}
 	};
 
 	return (
-		<AlertDialog>
-			<AlertDialogTrigger>
-				<div
-					className={cn(
-						'w-full flex items-center gap-2 px-2 py-1.5 text-sm group cursor-pointer hover:bg-destructive hover:text-white rounded-sm transition-colors',
-						className,
-					)}
-				>
-					<IconLogout className='mr-2 h-4 w-4 text-destructive group-hover:text-white' />
-					Sign Out
-				</div>
-			</AlertDialogTrigger>
+		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -50,12 +47,14 @@ export function SignOut({ className }: { className?: string }) {
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>Cancel</AlertDialogCancel>
-					<AlertDialogAction>
-						<Button variant='destructive' onClick={handleSignOut}>
-							<IconLogout />
-							Sign Out
-						</Button>
+					<AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+					<AlertDialogAction
+						variant='destructive'
+						onClick={handleSignOut}
+						disabled={pending}
+					>
+						<IconLogout />
+						{pending ? 'Signing out…' : 'Sign Out'}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
