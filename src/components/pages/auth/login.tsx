@@ -21,7 +21,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
 		try {
 			const result = await authClient.signIn.social({
 				provider: 'google',
-				callbackURL: redirectTo ?? '/',
+				callbackURL: redirectTo ?? '/dashboard',
 			});
 			if (result.error) {
 				setError(result.error.message ?? 'Unable to start sign-in.');
