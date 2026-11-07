@@ -19,19 +19,21 @@ export function Thumb({
 			/>
 		);
 	}
+	const hue = p.hue ?? 285;
+	const kind = p.kind ?? 'site';
 	return (
 		<div
 			aria-hidden
 			className={cn('relative overflow-hidden rounded-xl p-5', className)}
 			style={{
-				background: `linear-gradient(150deg, oklch(0.4 0.16 ${p.hue}), oklch(0.19 0.05 ${p.hue}))`,
+				background: `linear-gradient(150deg, oklch(0.4 0.16 ${hue}), oklch(0.19 0.05 ${hue}))`,
 			}}
 		>
 			<div
 				className='pointer-events-none absolute -top-10 -right-10 size-40 rounded-full blur-3xl'
-				style={{ background: `oklch(0.7 0.15 ${p.hue} / 0.35)` }}
+				style={{ background: `oklch(0.7 0.15 ${hue} / 0.35)` }}
 			/>
-			{p.kind === 'site' && (
+			{kind === 'site' && (
 				<div className='relative space-y-3'>
 					<div className='flex gap-1.5'>
 						<span className='size-2 rounded-full bg-white/40' />
@@ -48,7 +50,7 @@ export function Thumb({
 					</div>
 				</div>
 			)}
-			{p.kind === 'dashboard' && (
+			{kind === 'dashboard' && (
 				<div className='relative space-y-3'>
 					<div className='grid grid-cols-3 gap-2'>
 						<div className='h-10 rounded-lg bg-white/15' />
@@ -71,7 +73,7 @@ export function Thumb({
 					<div className='h-2 w-1/2 rounded-full bg-white/20' />
 				</div>
 			)}
-			{p.kind === 'chat' && (
+			{kind === 'chat' && (
 				<div className='relative space-y-2.5'>
 					<div className='h-8 w-3/5 rounded-2xl rounded-bl-sm bg-white/20' />
 					<div className='ml-auto h-8 w-1/2 rounded-2xl rounded-br-sm bg-chart-1/60' />

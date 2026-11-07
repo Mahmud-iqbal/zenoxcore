@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e57a81b7001d468cbd628beac5a723b1535ec12aa3c2dbf1da12becd81a6ddca'>;
+  StorageHashBase<'897563c7e985435a0394a6482e95cd6c0f6491dd7b6df5b7ab64ac64c6c21768'>;
 export type ExecutionHash =
   ExecutionHashBase<'35dcdd40f855c7d916ca057b91c350d7318ca583933eaf95864eb343b1045ebd'>;
 export type ProfileHash =
@@ -428,15 +428,12 @@ export namespace Models {
     category: FieldOutputTypes['public']['WorkProject']['category'];
     challenge: FieldOutputTypes['public']['WorkProject']['challenge'];
     createdAt: FieldOutputTypes['public']['WorkProject']['createdAt'];
-    hue: FieldOutputTypes['public']['WorkProject']['hue'];
+    featured: FieldOutputTypes['public']['WorkProject']['featured'];
     id: FieldOutputTypes['public']['WorkProject']['id'];
     image: FieldOutputTypes['public']['WorkProject']['image'];
-    kind: FieldOutputTypes['public']['WorkProject']['kind'];
-    ratio: FieldOutputTypes['public']['WorkProject']['ratio'];
     result: FieldOutputTypes['public']['WorkProject']['result'];
     serviceSlug: FieldOutputTypes['public']['WorkProject']['serviceSlug'];
     solution: FieldOutputTypes['public']['WorkProject']['solution'];
-    sortOrder: FieldOutputTypes['public']['WorkProject']['sortOrder'];
     summary: FieldOutputTypes['public']['WorkProject']['summary'];
     tags: FieldOutputTypes['public']['WorkProject']['tags'];
     title: FieldOutputTypes['public']['WorkProject']['title'];
@@ -1348,13 +1345,13 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
-                readonly hue: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                readonly featured: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 285>;
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                   readonly many: false;
                 };
@@ -1374,28 +1371,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly kind: {
-                  readonly dataType: 'pg/varchar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'site'>;
-                  };
-                  readonly typeParams: { readonly length: 16 };
-                  readonly many: false;
-                };
-                readonly ratio: {
-                  readonly dataType: 'pg/varchar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'wide'>;
-                  };
-                  readonly typeParams: { readonly length: 16 };
-                  readonly many: false;
-                };
                 readonly result: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1413,16 +1388,6 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly sort_order: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
                   readonly many: false;
                 };
                 readonly summary: {
@@ -1460,8 +1425,8 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'idx_work_project_sort';
-                  readonly columns: readonly ['sort_order'];
+                  readonly name: 'idx_work_project_featured';
+                  readonly columns: readonly ['featured'];
                   readonly unique: false;
                 },
               ];
@@ -2299,9 +2264,9 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
               };
-              readonly hue: {
+              readonly featured: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -2310,22 +2275,6 @@ type ContractBase = Omit<
               readonly image: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly kind: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 16 };
-                };
-              };
-              readonly ratio: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 16 };
-                };
               };
               readonly result: {
                 readonly nullable: false;
@@ -2342,10 +2291,6 @@ type ContractBase = Omit<
               readonly solution: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly sortOrder: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly summary: {
                 readonly nullable: false;
@@ -2384,15 +2329,12 @@ type ContractBase = Omit<
                 readonly category: { readonly column: 'category' };
                 readonly challenge: { readonly column: 'challenge' };
                 readonly createdAt: { readonly column: 'created_at' };
-                readonly hue: { readonly column: 'hue' };
+                readonly featured: { readonly column: 'featured' };
                 readonly id: { readonly column: 'id' };
                 readonly image: { readonly column: 'image' };
-                readonly kind: { readonly column: 'kind' };
-                readonly ratio: { readonly column: 'ratio' };
                 readonly result: { readonly column: 'result' };
                 readonly serviceSlug: { readonly column: 'service_slug' };
                 readonly solution: { readonly column: 'solution' };
-                readonly sortOrder: { readonly column: 'sort_order' };
                 readonly summary: { readonly column: 'summary' };
                 readonly tags: { readonly column: 'tags' };
                 readonly title: { readonly column: 'title' };

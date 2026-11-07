@@ -7,9 +7,10 @@ import {
 	IconLoader2,
 	IconPlus,
 	IconTrash,
+	IconUpload,
 } from '@tabler/icons-react';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
 	AlertDialog,
@@ -23,6 +24,7 @@ import {
 	AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -33,16 +35,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { categories as serviceCategories } from '@/data/services';
 import { cn } from '@/lib/utils';
 import {
-	parseWorkKind,
-	parseWorkRatio,
-	WORK_KIND_LABELS,
-	WORK_KINDS,
-	WORK_RATIO_LABELS,
-	WORK_RATIOS,
-	type WorkKind,
 	type WorkProject,
 	type WorkProjectInput,
-	type WorkRatio,
 	workProjectInputSchema,
 	workProjectUpdateSchema,
 } from '@/lib/work';
@@ -51,6 +45,7 @@ import {
 	deleteWorkProjectFn,
 	updateWorkProjectFn,
 } from '@/server/work/functions';
+import { useImageUpload } from './use-image-upload';
 
 type WorkFormState = {
 	title: string;
@@ -61,11 +56,8 @@ type WorkFormState = {
 	solution: string;
 	result: string;
 	tags: string;
-	hue: string;
-	kind: WorkKind;
-	ratio: WorkRatio;
+	featured: boolean;
 	image: string;
-	sortOrder: string;
 };
 
 const EMPTY_WORK_FORM: WorkFormState = {
@@ -77,11 +69,8 @@ const EMPTY_WORK_FORM: WorkFormState = {
 	solution: '',
 	result: '',
 	tags: '',
-	hue: '285',
-	kind: 'site',
-	ratio: 'wide',
+	featured: false,
 	image: '',
-	sortOrder: '0',
 };
 
 function workToForm(project?: WorkProject): WorkFormState {
@@ -95,11 +84,8 @@ function workToForm(project?: WorkProject): WorkFormState {
 		solution: project.solution,
 		result: project.result,
 		tags: project.tags.join(', '),
-		hue: String(project.hue),
-		kind: project.kind,
-		ratio: project.ratio,
+		featured: Boolean(project.featured),
 		image: project.image ?? '',
-		sortOrder: String(project.sortOrder),
 	};
 }
 
@@ -122,11 +108,8 @@ function formToInput(form: WorkFormState): WorkProjectInput {
 		solution: form.solution.trim(),
 		result: form.result.trim(),
 		tags,
-		hue: Number.parseInt(form.hue, 10),
-		kind: form.kind,
-		ratio: form.ratio,
+		featured: form.featured,
 		image: form.image.trim() || null,
-		sortOrder: Number.parseInt(form.sortOrder, 10),
 	};
 }
 
@@ -139,6 +122,9 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 	const [error, setError] = useState<string | null>(null);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 
+	const fileInputRef = useRef<HTMLInputElement>(null);
+	const { upload, uploading, error: uploadError } = useImageUpload();
+
 	const dirty = JSON.stringify(form) !== baseline;
 
 	function update<K extends keyof WorkFormState>(
@@ -148,13 +134,19 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 		setForm((current) => ({ ...current, [key]: value }));
 	}
 
+	async function onImageFile(file: File) {
+		const uploaded = await upload(file);
+		if (!uploaded) return;
+		update('image', uploaded.url);
+	}
+
 	function showError(issues: Array<{ message?: string }>) {
 		setError(issues[0]?.message ?? 'Check the form and try again.');
 	}
 
 	async function onSave(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (saving) return;
+		if (saving || uploading) return;
 
 		if (project) {
 			const parsed = workProjectUpdateSchema.safeParse({
@@ -247,7 +239,7 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 						<p className='text-xs text-muted-foreground'>
 							{project
 								? 'Changes appear on the public Work page immediately.'
-								: 'The first project by order is featured on the Work page.'}
+								: 'Add a portfolio project to showcase on the Work page.'}
 						</p>
 					</div>
 				</div>
@@ -297,7 +289,7 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 						form='work-form'
 						size='sm'
 						className='gap-1.5'
-						disabled={saving || !dirty}
+						disabled={saving || uploading || !dirty}
 					>
 						{saving ? (
 							<IconLoader2 className='size-4 animate-spin' />
@@ -432,85 +424,92 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 					/>
 				</WorkField>
 
-				<div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-					<WorkField
-						label='Accent hue'
-						htmlFor='work-hue'
-						hint='0–360, used for the generated preview.'
-					>
-						<Input
-							id='work-hue'
-							type='number'
-							min={0}
-							max={360}
-							value={form.hue}
-							onChange={(event) => update('hue', event.target.value)}
-						/>
-					</WorkField>
-					<WorkField label='Preview style' htmlFor='work-kind'>
-						<NativeSelect
-							id='work-kind'
-							className='w-full'
-							value={form.kind}
-							onChange={(event) => {
-								const kind = parseWorkKind(event.target.value);
-								if (kind) update('kind', kind);
-							}}
+				<div className='flex items-center justify-between rounded-xl border border-border bg-muted/20 p-4'>
+					<div className='space-y-0.5'>
+						<Label
+							htmlFor='work-featured'
+							className='cursor-pointer text-sm font-medium'
 						>
-							{WORK_KINDS.map((kind) => (
-								<NativeSelectOption key={kind} value={kind}>
-									{WORK_KIND_LABELS[kind]}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
-					</WorkField>
-					<WorkField label='Card ratio' htmlFor='work-ratio'>
-						<NativeSelect
-							id='work-ratio'
-							className='w-full'
-							value={form.ratio}
-							onChange={(event) => {
-								const ratio = parseWorkRatio(event.target.value);
-								if (ratio) update('ratio', ratio);
-							}}
-						>
-							{WORK_RATIOS.map((ratio) => (
-								<NativeSelectOption key={ratio} value={ratio}>
-									{WORK_RATIO_LABELS[ratio]}
-								</NativeSelectOption>
-							))}
-						</NativeSelect>
-					</WorkField>
-					<WorkField
-						label='Order'
-						htmlFor='work-order'
-						hint='Lower numbers appear first.'
-					>
-						<Input
-							id='work-order'
-							type='number'
-							min={0}
-							max={9_999}
-							value={form.sortOrder}
-							onChange={(event) => update('sortOrder', event.target.value)}
-						/>
-					</WorkField>
+							Featured project
+						</Label>
+						<p className='text-xs text-muted-foreground'>
+							Feature this project at the top of the public Work page. Only one
+							project can be featured at a time.
+						</p>
+					</div>
+					<Checkbox
+						id='work-featured'
+						checked={form.featured}
+						onCheckedChange={(checked) => update('featured', Boolean(checked))}
+					/>
 				</div>
 
-				<WorkField
-					label='Image URL'
-					htmlFor='work-image'
-					hint='Leave blank to use the generated preview.'
-				>
+				<div className='space-y-2'>
+					<div className='flex flex-wrap items-center justify-between gap-2'>
+						<Label htmlFor='work-image'>Project image</Label>
+						<input
+							ref={fileInputRef}
+							type='file'
+							accept='image/jpeg,image/png,image/webp,image/gif,image/avif'
+							className='sr-only'
+							tabIndex={-1}
+							onChange={(event) => {
+								const file = event.target.files?.[0];
+								event.target.value = '';
+								if (file) void onImageFile(file);
+							}}
+						/>
+						<Button
+							type='button'
+							variant='outline'
+							size='sm'
+							disabled={saving || uploading}
+							onClick={() => fileInputRef.current?.click()}
+							className='gap-1.5'
+						>
+							{uploading ? (
+								<IconLoader2 className='size-3.5 animate-spin' />
+							) : (
+								<IconUpload className='size-3.5' />
+							)}
+							{uploading ? 'Uploading…' : 'Upload'}
+						</Button>
+					</div>
+					{uploadError ? (
+						<p role='alert' className='text-xs text-destructive'>
+							{uploadError}
+						</p>
+					) : null}
+					{form.image ? (
+						<div className='relative overflow-hidden rounded-lg border border-border'>
+							<img
+								src={form.image}
+								alt={form.title || 'Project preview'}
+								loading='lazy'
+								className='max-h-64 w-full object-cover'
+							/>
+							<button
+								type='button'
+								aria-label='Remove image'
+								className='absolute top-2 right-2 rounded-full bg-background/90 p-1 text-destructive shadow transition-colors hover:bg-background'
+								onClick={() => update('image', '')}
+							>
+								<IconTrash className='size-4' />
+							</button>
+						</div>
+					) : null}
 					<Input
 						id='work-image'
 						type='url'
 						value={form.image}
 						maxLength={2048}
-						placeholder='https://…'
+						placeholder='https://… or upload an image'
 						onChange={(event) => update('image', event.target.value)}
 					/>
-				</WorkField>
+					<p className='text-xs text-muted-foreground'>
+						Paste an external image URL or upload to Cloudinary.
+					</p>
+				</div>
 			</form>
 		</div>
 	);
