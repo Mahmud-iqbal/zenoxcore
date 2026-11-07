@@ -22,7 +22,6 @@ import { Route as _publicLoginRouteImport } from './routes/__public/login'
 import { Route as _publicPrivacyRouteImport } from './routes/__public/privacy'
 import { Route as _publicServicesRouteRouteImport } from './routes/__public/services/route'
 import { Route as _publicTermsRouteImport } from './routes/__public/terms'
-import { Route as _publicWorkRouteImport } from './routes/__public/work'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
 import { Route as DashboardMediaRouteImport } from './routes/dashboard/media'
@@ -34,6 +33,8 @@ import { Route as _publicBlogIndexRouteImport } from './routes/__public/blog/ind
 import { Route as _publicBlogSlugRouteImport } from './routes/__public/blog/$slug'
 import { Route as _publicServicesIndexRouteImport } from './routes/__public/services/index'
 import { Route as _publicServicesSlugRouteImport } from './routes/__public/services/$slug'
+import { Route as _publicWorkIndexRouteImport } from './routes/__public/work/index'
+import { Route as _publicWorkIdRouteImport } from './routes/__public/work/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardBlogIndexRouteImport } from './routes/dashboard/blog/index'
 import { Route as DashboardBlogCategoriesRouteImport } from './routes/dashboard/blog/categories'
@@ -118,11 +119,6 @@ const _publicTermsRoute = _publicTermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => _publicRouteRoute,
 } as any)
-const _publicWorkRoute = _publicWorkRouteImport.update({
-  id: '/work',
-  path: '/work',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -177,6 +173,16 @@ const _publicServicesSlugRoute = _publicServicesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => _publicServicesRouteRoute,
+} as any)
+const _publicWorkIndexRoute = _publicWorkIndexRouteImport.update({
+  id: '/work/',
+  path: '/work/',
+  getParentRoute: () => _publicRouteRoute,
+} as any)
+const _publicWorkIdRoute = _publicWorkIdRouteImport.update({
+  id: '/work/$id',
+  path: '/work/$id',
+  getParentRoute: () => _publicRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -287,7 +293,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof _publicLoginRoute
   '/privacy': typeof _publicPrivacyRoute
   '/terms': typeof _publicTermsRoute
-  '/work': typeof _publicWorkRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -297,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DashboardIndexRoute
   '/blog/$slug': typeof _publicBlogSlugRoute
   '/services/$slug': typeof _publicServicesSlugRoute
+  '/work/$id': typeof _publicWorkIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
   '/dashboard/blog/new': typeof DashboardBlogNewRoute
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/md/blog/$slug': typeof MdBlogSlugRoute
   '/blog/': typeof _publicBlogIndexRoute
   '/services/': typeof _publicServicesIndexRoute
+  '/work/': typeof _publicWorkIndexRoute
   '/dashboard/blog/': typeof DashboardBlogIndexRoute
   '/dashboard/leads/': typeof DashboardLeadsIndexRoute
   '/dashboard/pages/': typeof DashboardPagesIndexRoute
@@ -329,7 +336,6 @@ export interface FileRoutesByTo {
   '/login': typeof _publicLoginRoute
   '/privacy': typeof _publicPrivacyRoute
   '/terms': typeof _publicTermsRoute
-  '/work': typeof _publicWorkRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -340,6 +346,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardIndexRoute
   '/blog/$slug': typeof _publicBlogSlugRoute
   '/services/$slug': typeof _publicServicesSlugRoute
+  '/work/$id': typeof _publicWorkIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
   '/dashboard/blog/new': typeof DashboardBlogNewRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/md/blog/$slug': typeof MdBlogSlugRoute
   '/blog': typeof _publicBlogIndexRoute
   '/services': typeof _publicServicesIndexRoute
+  '/work': typeof _publicWorkIndexRoute
   '/dashboard/blog': typeof DashboardBlogIndexRoute
   '/dashboard/leads': typeof DashboardLeadsIndexRoute
   '/dashboard/pages': typeof DashboardPagesIndexRoute
@@ -376,7 +384,6 @@ export interface FileRoutesById {
   '/__public/login': typeof _publicLoginRoute
   '/__public/privacy': typeof _publicPrivacyRoute
   '/__public/terms': typeof _publicTermsRoute
-  '/__public/work': typeof _publicWorkRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -387,6 +394,7 @@ export interface FileRoutesById {
   '/dashboard/': typeof DashboardIndexRoute
   '/__public/blog/$slug': typeof _publicBlogSlugRoute
   '/__public/services/$slug': typeof _publicServicesSlugRoute
+  '/__public/work/$id': typeof _publicWorkIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
   '/dashboard/blog/new': typeof DashboardBlogNewRoute
@@ -400,6 +408,7 @@ export interface FileRoutesById {
   '/md/blog/$slug': typeof MdBlogSlugRoute
   '/__public/blog/': typeof _publicBlogIndexRoute
   '/__public/services/': typeof _publicServicesIndexRoute
+  '/__public/work/': typeof _publicWorkIndexRoute
   '/dashboard/blog/': typeof DashboardBlogIndexRoute
   '/dashboard/leads/': typeof DashboardLeadsIndexRoute
   '/dashboard/pages/': typeof DashboardPagesIndexRoute
@@ -424,7 +433,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/terms'
-    | '/work'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -434,6 +442,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/blog/$slug'
     | '/services/$slug'
+    | '/work/$id'
     | '/api/auth/$'
     | '/dashboard/blog/categories'
     | '/dashboard/blog/new'
@@ -447,6 +456,7 @@ export interface FileRouteTypes {
     | '/md/blog/$slug'
     | '/blog/'
     | '/services/'
+    | '/work/'
     | '/dashboard/blog/'
     | '/dashboard/leads/'
     | '/dashboard/pages/'
@@ -466,7 +476,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/terms'
-    | '/work'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -477,6 +486,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/blog/$slug'
     | '/services/$slug'
+    | '/work/$id'
     | '/api/auth/$'
     | '/dashboard/blog/categories'
     | '/dashboard/blog/new'
@@ -490,6 +500,7 @@ export interface FileRouteTypes {
     | '/md/blog/$slug'
     | '/blog'
     | '/services'
+    | '/work'
     | '/dashboard/blog'
     | '/dashboard/leads'
     | '/dashboard/pages'
@@ -512,7 +523,6 @@ export interface FileRouteTypes {
     | '/__public/login'
     | '/__public/privacy'
     | '/__public/terms'
-    | '/__public/work'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -523,6 +533,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/__public/blog/$slug'
     | '/__public/services/$slug'
+    | '/__public/work/$id'
     | '/api/auth/$'
     | '/dashboard/blog/categories'
     | '/dashboard/blog/new'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/md/blog/$slug'
     | '/__public/blog/'
     | '/__public/services/'
+    | '/__public/work/'
     | '/dashboard/blog/'
     | '/dashboard/leads/'
     | '/dashboard/pages/'
@@ -650,13 +662,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _publicTermsRouteImport
       parentRoute: typeof _publicRouteRoute
     }
-    '/__public/work': {
-      id: '/__public/work'
-      path: '/work'
-      fullPath: '/work'
-      preLoaderRoute: typeof _publicWorkRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
@@ -733,6 +738,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/services/$slug'
       preLoaderRoute: typeof _publicServicesSlugRouteImport
       parentRoute: typeof _publicServicesRouteRoute
+    }
+    '/__public/work/': {
+      id: '/__public/work/'
+      path: '/work'
+      fullPath: '/work/'
+      preLoaderRoute: typeof _publicWorkIndexRouteImport
+      parentRoute: typeof _publicRouteRoute
+    }
+    '/__public/work/$id': {
+      id: '/__public/work/$id'
+      path: '/work/$id'
+      fullPath: '/work/$id'
+      preLoaderRoute: typeof _publicWorkIdRouteImport
+      parentRoute: typeof _publicRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -890,10 +909,11 @@ interface _publicRouteRouteChildren {
   _publicLoginRoute: typeof _publicLoginRoute
   _publicPrivacyRoute: typeof _publicPrivacyRoute
   _publicTermsRoute: typeof _publicTermsRoute
-  _publicWorkRoute: typeof _publicWorkRoute
   _publicIndexRoute: typeof _publicIndexRoute
   _publicBlogSlugRoute: typeof _publicBlogSlugRoute
+  _publicWorkIdRoute: typeof _publicWorkIdRoute
   _publicBlogIndexRoute: typeof _publicBlogIndexRoute
+  _publicWorkIndexRoute: typeof _publicWorkIndexRoute
   _publicBlogCategorySlugRoute: typeof _publicBlogCategorySlugRoute
 }
 
@@ -904,10 +924,11 @@ const _publicRouteRouteChildren: _publicRouteRouteChildren = {
   _publicLoginRoute: _publicLoginRoute,
   _publicPrivacyRoute: _publicPrivacyRoute,
   _publicTermsRoute: _publicTermsRoute,
-  _publicWorkRoute: _publicWorkRoute,
   _publicIndexRoute: _publicIndexRoute,
   _publicBlogSlugRoute: _publicBlogSlugRoute,
+  _publicWorkIdRoute: _publicWorkIdRoute,
   _publicBlogIndexRoute: _publicBlogIndexRoute,
+  _publicWorkIndexRoute: _publicWorkIndexRoute,
   _publicBlogCategorySlugRoute: _publicBlogCategorySlugRoute,
 }
 

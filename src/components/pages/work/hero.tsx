@@ -50,8 +50,7 @@ export function WorkHero({
 						)}
 					>
 						A selection of websites, software, automations and campaigns we have
-						built with our clients. Open any project to see the challenge, the
-						solution and the result.
+						built with our clients. Open any project for the full case study.
 					</p>
 				</div>
 				{stack.length > 0 && (

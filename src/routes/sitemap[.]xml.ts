@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { categories } from '@/data/services';
 import { absoluteUrl, indexablePages } from '@/lib/seo';
 import { listSitemapDataFn } from '@/server/blog/functions';
+import { listPublicWorkProjectsFn } from '@/server/work/functions';
 
 type SitemapEntry = { path: string; lastmod?: string };
 
@@ -42,6 +43,20 @@ async function getBlogEntries(): Promise<SitemapEntry[]> {
 	}
 }
 
+/** Live case-study URLs; a DB hiccup must not take the whole sitemap down. */
+async function getWorkEntries(): Promise<SitemapEntry[]> {
+	try {
+		const projects = await listPublicWorkProjectsFn();
+		return projects.map((project) => ({
+			path: `/work/${project.id}`,
+			lastmod: project.updatedAt.slice(0, 10),
+		}));
+	} catch (error) {
+		console.error('[sitemap] could not load work projects:', error);
+		return [];
+	}
+}
+
 function buildSitemap(entries: SitemapEntry[]) {
 	const urls = entries
 		.map(
@@ -61,9 +76,14 @@ export const Route = createFileRoute('/sitemap.xml')({
 	server: {
 		handlers: {
 			GET: async () => {
+				const [blogEntries, workEntries] = await Promise.all([
+					getBlogEntries(),
+					getWorkEntries(),
+				]);
 				const entries: SitemapEntry[] = [
 					...staticPaths.map((path) => ({ path })),
-					...(await getBlogEntries()),
+					...blogEntries,
+					...workEntries,
 				];
 
 				return new Response(buildSitemap(entries), {

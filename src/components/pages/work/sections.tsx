@@ -1,9 +1,10 @@
 import { IconArrowRight, IconArrowUpRight } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { WorkProjectContent } from '@/lib/work';
+import type { WorkProject } from '@/lib/work';
 import { Thumb } from './thumb';
 
 const SECTION = 'container mx-auto px-4 py-20 lg:py-28';
@@ -13,22 +14,17 @@ const RATIO = {
 	square: 'aspect-square',
 };
 
-export function FeaturedProject({
-	project,
-	onOpen,
-}: {
-	project?: WorkProjectContent | null;
-	onOpen: () => void;
-}) {
+export function FeaturedProject({ project }: { project?: WorkProject | null }) {
 	if (!project) return null;
 	return (
 		<section
 			className='container mx-auto px-4 pt-20 lg:pt-28'
 			aria-label='Featured project'
 		>
-			<button
-				type='button'
-				onClick={onOpen}
+			<Link
+				to='/work/$id'
+				params={{ id: String(project.id) }}
+				preload='intent'
 				className='group block w-full text-left focus-visible:outline-none'
 			>
 				<Card className='overflow-hidden bg-linear-to-br from-primary/20 via-card to-card transition-colors group-hover:ring-primary group-focus-visible:ring-primary'>
@@ -62,7 +58,7 @@ export function FeaturedProject({
 						</div>
 					</CardContent>
 				</Card>
-			</button>
+			</Link>
 		</section>
 	);
 }
@@ -72,13 +68,11 @@ export function ProjectsGrid({
 	categories,
 	filter,
 	onFilterChange,
-	onOpen,
 }: {
-	projects: WorkProjectContent[];
+	projects: WorkProject[];
 	categories: string[];
 	filter: string;
 	onFilterChange: (value: string) => void;
-	onOpen: (project: WorkProjectContent) => void;
 }) {
 	return (
 		<section className={SECTION} aria-labelledby='work-all'>
@@ -111,10 +105,11 @@ export function ProjectsGrid({
 			) : (
 				<ul className='mt-12 columns-1 gap-4 md:columns-2 lg:columns-3'>
 					{projects.map((p) => (
-						<li key={p.title} className='mb-4 break-inside-avoid'>
-							<button
-								type='button'
-								onClick={() => onOpen(p)}
+						<li key={p.id} className='mb-4 break-inside-avoid'>
+							<Link
+								to='/work/$id'
+								params={{ id: String(p.id) }}
+								preload='intent'
 								className='group relative block w-full text-left focus-visible:outline-none'
 							>
 								<Card className='transition-colors group-hover:ring-primary group-focus-visible:ring-primary'>
@@ -142,7 +137,7 @@ export function ProjectsGrid({
 										</div>
 									</CardContent>
 								</Card>
-							</button>
+							</Link>
 						</li>
 					))}
 				</ul>
