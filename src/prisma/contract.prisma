@@ -129,3 +129,26 @@ model BlogCategory {
 
   @@map("blog_category")
 }
+
+
+model Lead {
+  id          Int               @id(map: "lead_pkey") @default(autoincrement())
+  name        VarChar(200)?
+  occupation  VarChar(150)?
+  companyName VarChar(200)?     @map("company_name")
+  websiteUrl  String?           @map("website_url")
+  socials     Jsonb             @default(sql`'{}'::jsonb`)
+  phone       VarChar(40)?
+  email       VarChar(320)?
+  whatsapp    VarChar(40)?
+  address     String?
+  notes       String?
+  source      VarChar(40)?
+  status      VarChar(16)       @default("new")
+  createdAt   TimestamptzString @default(now()) @map("created_at")
+  updatedAt   TimestamptzString @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  @@index([email], map: "idx_lead_email")
+  @@index([status, createdAt], map: "idx_lead_status_created")
+  @@map("lead")
+}

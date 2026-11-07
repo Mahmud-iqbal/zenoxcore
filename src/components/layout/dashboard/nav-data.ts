@@ -8,6 +8,7 @@ import {
 	IconPhoto,
 	IconSettings,
 	IconSitemap,
+	IconUserSearch,
 	IconUsers,
 	IconWorld,
 } from '@tabler/icons-react';
@@ -71,6 +72,10 @@ export const dashboardNav: DashboardNavGroup[] = [
 			{ title: 'Services', to: '/dashboard/services', icon: IconWorld },
 			{ title: 'Media', to: '/dashboard/media', icon: IconPhoto },
 		],
+	},
+	{
+		label: 'Sales',
+		items: [{ title: 'Leads', to: '/dashboard/leads', icon: IconUserSearch }],
 	},
 	{
 		label: 'Inbox',

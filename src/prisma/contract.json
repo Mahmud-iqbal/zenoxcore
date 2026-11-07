@@ -20,6 +20,10 @@
 			"model": "BlogSlugRedirect",
 			"namespace": "public"
 		},
+		"lead": {
+			"model": "Lead",
+			"namespace": "public"
+		},
 		"session": {
 			"model": "Session",
 			"namespace": "public"
@@ -668,6 +672,191 @@
 							},
 							"namespaceId": "public",
 							"table": "blog_slug_redirect"
+						}
+					},
+					"Lead": {
+						"fields": {
+							"address": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"companyName": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 200
+									}
+								}
+							},
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"email": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 320
+									}
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"name": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 200
+									}
+								}
+							},
+							"notes": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"occupation": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 150
+									}
+								}
+							},
+							"phone": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 40
+									}
+								}
+							},
+							"socials": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/jsonb@1",
+									"kind": "scalar"
+								}
+							},
+							"source": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 40
+									}
+								}
+							},
+							"status": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 16
+									}
+								}
+							},
+							"updatedAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"websiteUrl": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"whatsapp": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 40
+									}
+								}
+							}
+						},
+						"relations": {},
+						"storage": {
+							"fields": {
+								"address": {
+									"column": "address"
+								},
+								"companyName": {
+									"column": "company_name"
+								},
+								"createdAt": {
+									"column": "created_at"
+								},
+								"email": {
+									"column": "email"
+								},
+								"id": {
+									"column": "id"
+								},
+								"name": {
+									"column": "name"
+								},
+								"notes": {
+									"column": "notes"
+								},
+								"occupation": {
+									"column": "occupation"
+								},
+								"phone": {
+									"column": "phone"
+								},
+								"socials": {
+									"column": "socials"
+								},
+								"source": {
+									"column": "source"
+								},
+								"status": {
+									"column": "status"
+								},
+								"updatedAt": {
+									"column": "updated_at"
+								},
+								"websiteUrl": {
+									"column": "website_url"
+								},
+								"whatsapp": {
+									"column": "whatsapp"
+								}
+							},
+							"namespaceId": "public",
+							"table": "lead"
 						}
 					},
 					"Session": {
@@ -1545,6 +1734,143 @@
 								}
 							]
 						},
+						"lead": {
+							"columns": {
+								"address": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"company_name": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 200
+									}
+								},
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"email": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 320
+									}
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"name": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 200
+									}
+								},
+								"notes": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"occupation": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 150
+									}
+								},
+								"phone": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 40
+									}
+								},
+								"socials": {
+									"codecId": "pg/jsonb@1",
+									"dataType": "pg/jsonb",
+									"default": {
+										"expression": "'{}'::jsonb",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"source": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 40
+									}
+								},
+								"status": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"default": {
+										"kind": "literal",
+										"value": "new"
+									},
+									"nullable": false,
+									"typeParams": {
+										"length": 16
+									}
+								},
+								"updated_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"nullable": false
+								},
+								"website_url": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"whatsapp": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 40
+									}
+								}
+							},
+							"foreignKeys": [],
+							"indexes": [
+								{
+									"columns": ["email"],
+									"name": "idx_lead_email",
+									"unique": false
+								},
+								{
+									"columns": ["status", "created_at"],
+									"name": "idx_lead_status_created",
+									"unique": false
+								}
+							],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "lead_pkey"
+							},
+							"uniques": []
+						},
 						"session": {
 							"columns": {
 								"createdAt": {
@@ -1791,10 +2117,10 @@
 				"kind": "postgres-schema"
 			}
 		},
-		"storageHash": "80d1799ec296aa2c25654ffec62ce0e4c2aabb56fdb49b71316a3f19d107f315"
+		"storageHash": "46ce25b8fbf8a64fa1ec9b873b06418f6a7a7cacef3942e88591dfb09fd342bc"
 	},
 	"execution": {
-		"executionHash": "3562bdb2438a440aa1c4be0588dab58c52792f36327cba6da8f3857cb71f4f66",
+		"executionHash": "ce0d1f9f2873a62c2e5b6b172c961f31844aaa9c9378247e618147cf026a660a",
 		"mutations": {
 			"defaults": [
 				{
@@ -1809,6 +2135,21 @@
 					"ref": {
 						"entry": "account",
 						"field": "updatedAt",
+						"namespace": "public"
+					}
+				},
+				{
+					"onCreate": {
+						"id": "timestamptzStringNow",
+						"kind": "generator"
+					},
+					"onUpdate": {
+						"id": "timestamptzStringNow",
+						"kind": "generator"
+					},
+					"ref": {
+						"entry": "lead",
+						"field": "updated_at",
 						"namespace": "public"
 					}
 				},
