@@ -8,8 +8,11 @@ import {
 	Values,
 } from '@/components/pages/about/sections';
 import { SITE_NAME, seo } from '@/lib/seo';
+import { toServiceCategory } from '@/lib/services';
+import { listPublicServiceCategoriesFn } from '@/server/services/functions';
 
 export const Route = createFileRoute('/__public/about')({
+	loader: () => listPublicServiceCategoriesFn(),
 	head: () =>
 		seo({
 			title: `About us | ${SITE_NAME}`,
@@ -21,6 +24,7 @@ export const Route = createFileRoute('/__public/about')({
 });
 
 function About() {
+	const categories = Route.useLoaderData().map(toServiceCategory);
 	return (
 		<>
 			<Hero />
@@ -28,7 +32,7 @@ function About() {
 			<Values />
 			<Story />
 			<Team />
-			<Expertise />
+			<Expertise categories={categories} />
 		</>
 	);
 }

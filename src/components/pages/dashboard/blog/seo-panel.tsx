@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { categories as serviceCategories } from '@/data/services';
 import type { SeoCheck } from '@/lib/blog';
+import type { ServiceCategoryRecord } from '@/lib/services';
 import { cn } from '@/lib/utils';
 import { type PostFormState, uid } from './types';
 
@@ -22,9 +22,15 @@ type Props = {
 	value: PostFormState;
 	onChange: (patch: Partial<PostFormState>) => void;
 	checks: SeoCheck[];
+	serviceCategories: ServiceCategoryRecord[];
 };
 
-export function SeoPanel({ value, onChange, checks }: Props) {
+export function SeoPanel({
+	value,
+	onChange,
+	checks,
+	serviceCategories,
+}: Props) {
 	const [keywordInput, setKeywordInput] = useState('');
 	const [tagInput, setTagInput] = useState('');
 	const [takeawayInput, setTakeawayInput] = useState('');

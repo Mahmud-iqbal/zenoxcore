@@ -53,11 +53,12 @@ export const createWorkProjectFn = createServerFn({ method: 'POST' })
 	.handler(async ({ data }): Promise<WorkProject> => {
 		await requireAdmin();
 		const parsed = workProjectInputSchema.parse(data);
-		return runSafe(async () => {
-			const created = await createWorkProject(parsed);
-			if (!created) throw new Error('Could not create project');
-			return created;
-		});
+		const result = await runSafe(() => createWorkProject(parsed));
+		if (result.reason === 'service-not-found') {
+			throw new Error('Select an existing service for this project.');
+		}
+		if (!result.project) throw new Error('Could not create project');
+		return result.project;
 	});
 
 export const updateWorkProjectFn = createServerFn({ method: 'POST' })
@@ -65,11 +66,12 @@ export const updateWorkProjectFn = createServerFn({ method: 'POST' })
 	.handler(async ({ data }): Promise<WorkProject> => {
 		await requireAdmin();
 		const { id, ...fields } = workProjectUpdateSchema.parse(data);
-		return runSafe(async () => {
-			const updated = await updateWorkProject(clampId(id), fields);
-			if (!updated) throw new Error('Project not found');
-			return updated;
-		});
+		const result = await runSafe(() => updateWorkProject(clampId(id), fields));
+		if (result.reason === 'service-not-found') {
+			throw new Error('Select an existing service for this project.');
+		}
+		if (!result.project) throw new Error('Project not found');
+		return result.project;
 	});
 
 export const uploadWorkImageFn = createServerFn({ method: 'POST' })

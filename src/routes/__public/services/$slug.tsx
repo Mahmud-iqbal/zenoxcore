@@ -1,7 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { ServiceDetail } from '@/components/pages/services/detail';
 import { buttonVariants } from '@/components/ui/button';
-import { flatItems, getCategory } from '@/data/services';
 import {
 	breadcrumbSchema,
 	jsonLd,
@@ -9,14 +8,24 @@ import {
 	seo,
 	serviceSchema,
 } from '@/lib/seo';
+import { flatServiceItems, toServiceCategory } from '@/lib/services';
+import { listPublicServiceCategoriesFn } from '@/server/services/functions';
 
 export const Route = createFileRoute('/__public/services/$slug')({
-	loader: ({ params }) => {
-		if (!getCategory(params.slug)) throw notFound();
-		return { slug: params.slug };
+	loader: async ({ params }) => {
+		const categories = await listPublicServiceCategoriesFn();
+		const index = categories.findIndex(
+			(category) => category.slug === params.slug,
+		);
+		if (index < 0) throw notFound();
+		return {
+			category: categories[index],
+			prev: categories[index - 1] ?? null,
+			next: categories[index + 1] ?? null,
+		};
 	},
-	head: ({ params }) => {
-		const category = getCategory(params.slug);
+	head: ({ loaderData, params }) => {
+		const category = loaderData?.category;
 
 		if (!category) {
 			return seo({
@@ -42,7 +51,7 @@ export const Route = createFileRoute('/__public/services/$slug')({
 						name: category.name,
 						slug: category.slug,
 						description: category.blurb,
-						offerings: flatItems(category),
+						offerings: flatServiceItems(category),
 					}),
 				),
 				jsonLd(
@@ -72,6 +81,12 @@ export const Route = createFileRoute('/__public/services/$slug')({
 });
 
 function RouteComponent() {
-	const { slug } = Route.useParams();
-	return <ServiceDetail slug={slug} />;
+	const { category, prev, next } = Route.useLoaderData();
+	return (
+		<ServiceDetail
+			category={toServiceCategory(category)}
+			prev={prev ? toServiceCategory(prev) : null}
+			next={next ? toServiceCategory(next) : null}
+		/>
+	);
 }

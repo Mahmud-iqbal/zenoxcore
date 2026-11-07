@@ -1,5 +1,5 @@
 import { buttonVariants } from '@/components/ui/button';
-import { categories, type ServiceCategory } from '@/data/services';
+import type { ServiceCategory } from '@/data/services';
 
 /* ---------------- Orbit hero visual ---------------- */
 
@@ -52,8 +52,7 @@ function Ring({
 	);
 }
 
-function Orbit() {
-	const pick = (ids: number[]) => ids.map((i) => categories[i]);
+function Orbit({ categories }: { categories: ServiceCategory[] }) {
 	return (
 		<div
 			aria-hidden
@@ -62,22 +61,34 @@ function Orbit() {
 			<div className='absolute inset-[34%] rounded-full bg-primary/60 blur-3xl' />
 			<Ring
 				inset='inset-0'
-				items={pick([0, 1, 2, 4, 6, 8])}
+				items={categories.slice(0, 6)}
 				ring={OUTER}
 				counter={OUTER_COUNTER}
 			/>
 			<Ring
 				inset='inset-[19%]'
-				items={pick([3, 5, 7, 9, 10])}
+				items={categories.slice(6, 11)}
 				ring={INNER}
 				counter={INNER_COUNTER}
 			/>
-			<div className='absolute inset-[39%] rounded-full bg-linear-to-br from-primary to-brand-accent shadow-[0_0_60px] shadow-primary/70 ring-4 ring-chart-1/50' />
+			<div className='absolute inset-[39%] flex items-center justify-center rounded-full shadow-[0_0_60px] shadow-primary/70 ring-4 ring-chart-1/50'>
+				<img
+					src='/logo.png'
+					alt=''
+					width={128}
+					height={128}
+					className='size-12 object-contain md:size-16'
+				/>
+			</div>
 		</div>
 	);
 }
 
-export function ServicesHero() {
+export function ServicesHero({
+	categories,
+}: {
+	categories: ServiceCategory[];
+}) {
 	return (
 		<section className='relative overflow-hidden'>
 			<div
@@ -110,7 +121,7 @@ export function ServicesHero() {
 					</div>
 				</div>
 				<div className='hidden lg:block'>
-					<Orbit />
+					<Orbit categories={categories} />
 				</div>
 			</div>
 		</section>

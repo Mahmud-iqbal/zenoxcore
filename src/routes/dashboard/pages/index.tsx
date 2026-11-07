@@ -17,7 +17,7 @@ function PagesRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Pages'
-			description='Manage the content of the public pages. Editing page sections is coming soon.'
+			description='Page-section editing is not enabled. Use the Blog, Work, and Services areas for the content they manage.'
 		/>
 	);
 }

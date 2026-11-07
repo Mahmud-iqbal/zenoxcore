@@ -10,6 +10,7 @@ import {
 	seo,
 } from '@/lib/seo';
 import { getPostForPublicHtmlFn } from '@/server/blog/functions';
+import { listPublicServiceCategoriesFn } from '@/server/services/functions';
 
 /** Keep SERP snippets inside the usual 155–160 character window. */
 function clampDescription(value: string | null | undefined): string {
@@ -37,10 +38,12 @@ export const Route = createFileRoute('/__public/blog/$slug')({
 		}
 		if (result.kind === 'missing') throw notFound();
 
-		return result;
+		const serviceCategories = await listPublicServiceCategoriesFn();
+		return { result, serviceCategories };
 	},
 	head: ({ loaderData }) => {
-		if (!loaderData) {
+		const result = loaderData?.result;
+		if (!result || result.kind !== 'post') {
 			return seo({
 				title: `Article not found | ${SITE_NAME}`,
 				description:
@@ -50,7 +53,7 @@ export const Route = createFileRoute('/__public/blog/$slug')({
 			});
 		}
 
-		const { post, isPreview } = loaderData;
+		const { post, isPreview } = result;
 		const plainTitle = post.metaTitle || post.title;
 		const title = `${plainTitle} | ${SITE_NAME}`;
 		const description =
@@ -143,6 +146,6 @@ export const Route = createFileRoute('/__public/blog/$slug')({
 });
 
 function PostRoute() {
-	const data = Route.useLoaderData();
-	return <PostDetail data={data} />;
+	const { result, serviceCategories } = Route.useLoaderData();
+	return <PostDetail data={result} serviceCategories={serviceCategories} />;
 }

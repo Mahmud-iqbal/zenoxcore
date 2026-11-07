@@ -1,8 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { DashboardPlaceholder } from '@/components/pages/dashboard/placeholder';
+import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
+import { ServiceListPage } from '@/components/pages/dashboard/services/service-list';
 import { SITE_NAME, seo } from '@/lib/seo';
+import { listServiceCategoriesFn } from '@/server/services/functions';
 
 export const Route = createFileRoute('/dashboard/services')({
+	loader: () => listServiceCategoriesFn(),
 	head: () =>
 		seo({
 			title: `Services | Dashboard | ${SITE_NAME}`,
@@ -14,10 +16,13 @@ export const Route = createFileRoute('/dashboard/services')({
 });
 
 function ServicesRoute() {
+	const categories = Route.useLoaderData();
+	const pathname = useLocation({ select: (location) => location.pathname });
+	if (pathname !== '/dashboard/services') return <Outlet />;
+
 	return (
-		<DashboardPlaceholder
-			title='Services'
-			description='Manage service categories, groups and individual offerings.'
-		/>
+		<div className='flex flex-1 flex-col p-4 pt-0'>
+			<ServiceListPage categories={categories} />
+		</div>
 	);
 }

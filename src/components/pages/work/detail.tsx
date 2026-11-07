@@ -11,6 +11,7 @@ import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { brand } from '@/data/brand';
+import type { ServiceCategoryRecord } from '@/lib/services';
 import type { WorkProject } from '@/lib/work';
 import { Thumb } from './thumb';
 
@@ -38,16 +39,18 @@ const BEATS = [
 export function WorkDetail({
 	project,
 	related,
+	service,
 }: {
 	project: WorkProject;
 	related: WorkProject[];
+	service: Pick<ServiceCategoryRecord, 'slug' | 'name'> | null;
 }) {
 	return (
 		<article>
 			<Header project={project} />
 			<Story project={project} />
 			{related.length > 0 ? <Related projects={related} /> : null}
-			<Close project={project} />
+			<Close service={service} />
 		</article>
 	);
 }
@@ -249,7 +252,11 @@ function Related({ projects }: { projects: WorkProject[] }) {
 	);
 }
 
-function Close({ project }: { project: WorkProject }) {
+function Close({
+	service,
+}: {
+	service: Pick<ServiceCategoryRecord, 'slug' | 'name'> | null;
+}) {
 	return (
 		<section className='border-t border-border'>
 			<div className='container mx-auto flex flex-col items-start justify-between gap-8 px-4 py-16 lg:flex-row lg:items-center lg:py-20'>
@@ -274,14 +281,16 @@ function Close({ project }: { project: WorkProject }) {
 						Start a similar project
 						<IconArrowRight className='size-4' aria-hidden />
 					</Link>
-					<Link
-						to='/services/$slug'
-						params={{ slug: project.serviceSlug }}
-						preload='intent'
-						className={buttonVariants({ variant: 'outline', size: 'lg' })}
-					>
-						About {project.category}
-					</Link>
+					{service ? (
+						<Link
+							to='/services/$slug'
+							params={{ slug: service.slug }}
+							preload='intent'
+							className={buttonVariants({ variant: 'outline', size: 'lg' })}
+						>
+							About {service.name}
+						</Link>
+					) : null}
 				</div>
 			</div>
 		</section>

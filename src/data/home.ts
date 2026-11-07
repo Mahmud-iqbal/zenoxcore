@@ -23,43 +23,6 @@ import {
 	IconRocket,
 } from '@tabler/icons-react';
 
-/*
- * PLACEHOLDER CONTENT: stats, featured work and testimonials below are
- * examples only. Replace them with real numbers, projects and quotes
- * before launch.
- */
-
-export const stats = [
-	{ value: '50+', label: 'Projects shipped' },
-	{ value: '30+', label: 'Clients served' },
-	{ value: '5+', label: 'Years in business' },
-	{ value: '1 day', label: 'Typical reply time' },
-];
-
-export const featuredWork = [
-	{
-		title: 'Retail store rebuild',
-		category: 'Web Development',
-		summary: 'A faster Shopify storefront with a checkout built to convert.',
-		tags: ['Shopify', 'Design', 'SEO'],
-		hue: 305,
-	},
-	{
-		title: 'Client portal for a logistics team',
-		category: 'Custom Software',
-		summary: 'One place for customers to track orders and raise requests.',
-		tags: ['React', 'API', 'Dashboards'],
-		hue: 285,
-	},
-	{
-		title: 'AI support agent',
-		category: 'AI Services',
-		summary: 'Answers common questions and hands the rest to your team.',
-		tags: ['AI Agent', 'Automation'],
-		hue: 325,
-	},
-];
-
 export const process: { title: string; body: string; icon: Icon }[] = [
 	{
 		title: 'Discover',
@@ -134,31 +97,6 @@ export const tech: { name: string; icon: Icon }[] = [
 	{ name: 'Vercel', icon: IconBrandVercel },
 	{ name: 'Notion', icon: IconBrandNotion },
 	{ name: 'Slack', icon: IconBrandSlack },
-];
-
-export const testimonials = [
-	{
-		quote:
-			'Replace this with a real client quote about the results of working with you.',
-		name: 'Client Name',
-		role: 'Role, Company',
-	},
-	{
-		quote:
-			'Replace this with a real client quote about communication and delivery.',
-		name: 'Client Name',
-		role: 'Role, Company',
-	},
-	{
-		quote: 'Replace this with a real client quote about the finished product.',
-		name: 'Client Name',
-		role: 'Role, Company',
-	},
-	{
-		quote: 'Replace this with a real client quote about support after launch.',
-		name: 'Client Name',
-		role: 'Role, Company',
-	},
 ];
 
 export const faqs = [

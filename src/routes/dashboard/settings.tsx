@@ -17,7 +17,7 @@ function SettingsRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Settings'
-			description='Manage site identity, contact details, social links and SEO defaults.'
+			description='Dashboard-managed site settings are not enabled. Site identity and contact defaults are maintained in the project source.'
 		/>
 	);
 }

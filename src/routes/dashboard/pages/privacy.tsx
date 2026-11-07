@@ -17,7 +17,7 @@ function PrivacyPageRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Privacy policy'
-			description='Edit the privacy policy document shown on the public site.'
+			description='Legal pages are intentionally static. Update their content through the project source after appropriate review.'
 		/>
 	);
 }

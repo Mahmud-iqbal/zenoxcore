@@ -1,6 +1,10 @@
 import MarqueeImport from 'react-fast-marquee';
 import { Badge } from '@/components/ui/badge';
-import { categories, flatItems, MOST_REQUESTED } from '@/data/services';
+import {
+	flatItems,
+	MOST_REQUESTED,
+	type ServiceCategory,
+} from '@/data/services';
 
 // react-fast-marquee ships CommonJS; under Vite SSR the default import can arrive
 // wrapped as { default: Component }. Unwrap it so it works on server and client.
@@ -12,8 +16,13 @@ const Marquee = ((
 const FADE =
 	'[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]';
 
-export default function ServiceMarquee() {
-	const popular = [...MOST_REQUESTED];
+export default function ServiceMarquee({
+	categories,
+}: {
+	categories: ServiceCategory[];
+}) {
+	const items = categories.flatMap(flatItems);
+	const popular = items.filter((item) => MOST_REQUESTED.has(item));
 	const more = categories
 		.flatMap(flatItems)
 		.filter((i) => !MOST_REQUESTED.has(i))

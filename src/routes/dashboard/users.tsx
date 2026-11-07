@@ -17,7 +17,7 @@ function UsersRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Users'
-			description='Manage dashboard administrators and their access.'
+			description='User administration is not enabled. Dashboard access continues to use the existing server-side admin authorization.'
 		/>
 	);
 }

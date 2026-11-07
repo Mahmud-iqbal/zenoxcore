@@ -1,11 +1,7 @@
 import { IconArrowLeft, IconArrowRight, IconCheck } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { buttonVariants } from '@/components/ui/button';
-import {
-	categories,
-	MOST_REQUESTED,
-	type ServiceCategory,
-} from '@/data/services';
+import { MOST_REQUESTED, type ServiceCategory } from '@/data/services';
 import { CtaBand } from './cta-brand';
 
 const STEPS = [
@@ -27,19 +23,23 @@ const STEPS = [
 	},
 ];
 
-export function ServiceDetail({ slug }: { slug: string }) {
-	const index = categories.findIndex((c) => c.slug === slug);
-	const c = categories[index];
-	const prev = categories[(index - 1 + categories.length) % categories.length];
-	const next = categories[(index + 1) % categories.length];
-	const contactHref = `/contact?service=${encodeURIComponent(c.name)}`;
+export function ServiceDetail({
+	category: c,
+	prev,
+	next,
+}: {
+	category: ServiceCategory;
+	prev: ServiceCategory | null;
+	next: ServiceCategory | null;
+}) {
+	const contactHref = `/contact?service=${encodeURIComponent(c.slug)}`;
 
 	return (
 		<div>
 			<Header category={c} contactHref={contactHref} />
 			<Included category={c} />
 			<Steps />
-			<Pagination prev={prev} next={next} />
+			{prev || next ? <Pagination prev={prev} next={next} /> : null}
 			<CtaBand />
 		</div>
 	);
@@ -219,32 +219,37 @@ function Pagination({
 	prev,
 	next,
 }: {
-	prev: ServiceCategory;
-	next: ServiceCategory;
+	prev: ServiceCategory | null;
+	next: ServiceCategory | null;
 }) {
 	return (
 		<section className='container mx-auto grid gap-4 px-4 py-16 sm:grid-cols-2'>
 			{[
 				{ t: prev, label: 'Previous', Arrow: IconArrowLeft, end: false },
 				{ t: next, label: 'Next', Arrow: IconArrowRight, end: true },
-			].map(({ t, label, Arrow, end }) => (
-				<Link
-					key={label}
-					to='/services/$slug'
-					params={{ slug: t.slug }}
-					className={`group flex items-center justify-between gap-4 rounded-3xl border border-border bg-card p-6 transition-colors hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-						end ? 'flex-row-reverse text-right' : ''
-					}`}
-				>
-					<span className='flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground'>
-						<Arrow className='size-5' aria-hidden />
-					</span>
-					<div>
-						<p className='text-sm text-muted-foreground'>{label}</p>
-						<p className='mt-1 text-lg font-semibold'>{t.name}</p>
-					</div>
-				</Link>
-			))}
+			]
+				.filter((item) => item.t)
+				.map(
+					({ t, label, Arrow, end }) =>
+						t && (
+							<Link
+								key={t.slug}
+								to='/services/$slug'
+								params={{ slug: t.slug }}
+								className={`group flex items-center justify-between gap-4 rounded-3xl border border-border bg-card p-6 transition-colors hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+									end ? 'flex-row-reverse text-right' : ''
+								}`}
+							>
+								<span className='flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground'>
+									<Arrow className='size-5' aria-hidden />
+								</span>
+								<div>
+									<p className='text-sm text-muted-foreground'>{label}</p>
+									<p className='mt-1 text-lg font-semibold'>{t.name}</p>
+								</div>
+							</Link>
+						),
+				)}
 		</section>
 	);
 }

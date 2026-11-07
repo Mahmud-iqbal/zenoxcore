@@ -4,7 +4,6 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { NotFound } from '@/components/not-found';
 import { Toaster } from '@/components/ui/sonner';
 import { SmoothScroll } from '@/context/smooth-scroll';
-import { categories } from '@/data/services';
 import { site } from '@/data/site';
 import { getSession } from '@/lib/auth.functions';
 import {
@@ -85,10 +84,7 @@ export const Route = createRootRoute({
 				content: `${SITE_NAME} — ${SITE_SLOGAN}`,
 			},
 		],
-		scripts: [
-			jsonLd(organizationSchema(categories.map((category) => category.name))),
-			jsonLd(websiteSchema()),
-		],
+		scripts: [jsonLd(organizationSchema()), jsonLd(websiteSchema())],
 		links: [
 			{
 				rel: 'stylesheet',

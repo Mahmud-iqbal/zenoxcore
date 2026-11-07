@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { contact } from '@/components/layout/footer/content';
 import { Button } from '@/components/ui/button';
 import {
 	Card,
@@ -42,16 +43,24 @@ const defaultValues: ContactFormValues = {
 	email: '',
 	company: '',
 	projectType: undefined,
+	serviceSlug: '',
 	budget: undefined,
 	message: '',
 	consent: false,
 };
 
-export function ContactForm() {
+export function ContactForm({
+	service,
+}: {
+	service?: { slug: string; name: string };
+}) {
 	const [submitted, setSubmitted] = useState(false);
 
 	const form = useForm({
-		defaultValues,
+		defaultValues: {
+			...defaultValues,
+			serviceSlug: service?.slug ?? '',
+		},
 		validators: {
 			onBlur: contactSchema,
 			onSubmit: contactSchema,
@@ -84,7 +93,7 @@ export function ContactForm() {
 						Thanks, your message is in.
 					</h2>
 					<p className='mt-2 max-w-sm leading-relaxed text-muted-foreground'>
-						We will get back to you, usually within one working day.
+						Your message has been received.
 					</p>
 					<Button
 						type='button'
@@ -108,6 +117,11 @@ export function ContactForm() {
 				<CardTitle>Tell us about your project</CardTitle>
 				<CardDescription>
 					Share a few details and we will come back with next steps.
+					{service ? (
+						<span className='mt-2 block font-medium text-foreground'>
+							Service selected: {service.name}
+						</span>
+					) : null}
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
@@ -400,11 +414,19 @@ export function ContactForm() {
 												I agree to ZenoxCore contacting me about this enquiry.
 											</FieldLabel>
 											<FieldDescription>
-												Read our{' '}
+												We store this message in our admin inbox to respond. For
+												deletion requests or retention details, email{' '}
+												<a
+													className='underline'
+													href={`mailto:${contact.email}`}
+												>
+													{contact.email}
+												</a>
+												. See the{' '}
 												<Link to='/privacy' className='underline'>
 													Privacy Policy
-												</Link>
-												.
+												</Link>{' '}
+												for retention and data-rights information.
 											</FieldDescription>
 											{isInvalid && (
 												<FieldError

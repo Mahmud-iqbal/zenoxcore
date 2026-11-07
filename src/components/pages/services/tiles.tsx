@@ -1,12 +1,7 @@
 import { IconArrowUpRight, IconFlame } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { MouseEvent } from 'react';
-import {
-	categories,
-	flatItems,
-	hasPopular,
-	type ServiceCategory,
-} from '@/data/services';
+import { flatItems, hasPopular, type ServiceCategory } from '@/data/services';
 
 /* ---------------- Tile with cursor spotlight ---------------- */
 
@@ -93,7 +88,11 @@ function Tile({ c }: { c: ServiceCategory }) {
 	);
 }
 
-export function ServicesGrid() {
+export function ServicesGrid({
+	categories,
+}: {
+	categories: ServiceCategory[];
+}) {
 	return (
 		<section
 			id='all-services'

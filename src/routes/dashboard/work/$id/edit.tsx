@@ -3,6 +3,7 @@ import { WorkEditorPage } from '@/components/pages/dashboard/work/work-editor';
 import { buttonVariants } from '@/components/ui/button';
 import { SITE_NAME, seo } from '@/lib/seo';
 import { cn } from '@/lib/utils';
+import { listServiceCategoriesFn } from '@/server/services/functions';
 import { getWorkProjectFn } from '@/server/work/functions';
 
 export const Route = createFileRoute('/dashboard/work/$id/edit')({
@@ -10,10 +11,13 @@ export const Route = createFileRoute('/dashboard/work/$id/edit')({
 		const id = Number.parseInt(params.id, 10);
 		if (!Number.isInteger(id) || id < 1) throw notFound();
 
-		const project = await getWorkProjectFn({ data: { id } });
+		const [project, serviceCategories] = await Promise.all([
+			getWorkProjectFn({ data: { id } }),
+			listServiceCategoriesFn(),
+		]);
 		if (!project) throw notFound();
 
-		return { project };
+		return { project, serviceCategories };
 	},
 	head: ({ loaderData }) =>
 		seo({
@@ -27,10 +31,10 @@ export const Route = createFileRoute('/dashboard/work/$id/edit')({
 });
 
 function EditWorkRoute() {
-	const { project } = Route.useLoaderData();
+	const { project, serviceCategories } = Route.useLoaderData();
 	return (
 		<div className='flex flex-1 flex-col p-4 pt-0'>
-			<WorkEditorPage project={project} />
+			<WorkEditorPage project={project} serviceCategories={serviceCategories} />
 		</div>
 	);
 }

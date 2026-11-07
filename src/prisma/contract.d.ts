@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'897563c7e985435a0394a6482e95cd6c0f6491dd7b6df5b7ab64ac64c6c21768'>;
+  StorageHashBase<'7d63d45f70706b9e727f26d6a71c3dff275885a6dbd893edec38e9052ccbd79c'>;
 export type ExecutionHash =
   ExecutionHashBase<'35dcdd40f855c7d916ca057b91c350d7318ca583933eaf95864eb343b1045ebd'>;
 export type ProfileHash =
@@ -367,6 +367,22 @@ export namespace Models {
     post: public_BlogPost;
     readonly [RelationKeys]?: 'post';
   };
+  export type public_ContactEnquiry = {
+    budget: FieldOutputTypes['public']['ContactEnquiry']['budget'];
+    company: FieldOutputTypes['public']['ContactEnquiry']['company'];
+    consent: FieldOutputTypes['public']['ContactEnquiry']['consent'];
+    consentAt: FieldOutputTypes['public']['ContactEnquiry']['consentAt'];
+    createdAt: FieldOutputTypes['public']['ContactEnquiry']['createdAt'];
+    email: FieldOutputTypes['public']['ContactEnquiry']['email'];
+    id: FieldOutputTypes['public']['ContactEnquiry']['id'];
+    message: FieldOutputTypes['public']['ContactEnquiry']['message'];
+    name: FieldOutputTypes['public']['ContactEnquiry']['name'];
+    projectType: FieldOutputTypes['public']['ContactEnquiry']['projectType'];
+    serviceName: FieldOutputTypes['public']['ContactEnquiry']['serviceName'];
+    serviceSlug: FieldOutputTypes['public']['ContactEnquiry']['serviceSlug'];
+    status: FieldOutputTypes['public']['ContactEnquiry']['status'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Lead = {
     address: FieldOutputTypes['public']['Lead']['address'];
     companyName: FieldOutputTypes['public']['Lead']['companyName'];
@@ -383,6 +399,28 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Lead']['updatedAt'];
     websiteUrl: FieldOutputTypes['public']['Lead']['websiteUrl'];
     whatsapp: FieldOutputTypes['public']['Lead']['whatsapp'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_NewsletterSubscriber = {
+    consentAt: FieldOutputTypes['public']['NewsletterSubscriber']['consentAt'];
+    createdAt: FieldOutputTypes['public']['NewsletterSubscriber']['createdAt'];
+    email: FieldOutputTypes['public']['NewsletterSubscriber']['email'];
+    id: FieldOutputTypes['public']['NewsletterSubscriber']['id'];
+    status: FieldOutputTypes['public']['NewsletterSubscriber']['status'];
+    updatedAt: FieldOutputTypes['public']['NewsletterSubscriber']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_ServiceCategory = {
+    blurb: FieldOutputTypes['public']['ServiceCategory']['blurb'];
+    createdAt: FieldOutputTypes['public']['ServiceCategory']['createdAt'];
+    groups: FieldOutputTypes['public']['ServiceCategory']['groups'];
+    iconKey: FieldOutputTypes['public']['ServiceCategory']['iconKey'];
+    id: FieldOutputTypes['public']['ServiceCategory']['id'];
+    name: FieldOutputTypes['public']['ServiceCategory']['name'];
+    outcomes: FieldOutputTypes['public']['ServiceCategory']['outcomes'];
+    slug: FieldOutputTypes['public']['ServiceCategory']['slug'];
+    sortOrder: FieldOutputTypes['public']['ServiceCategory']['sortOrder'];
+    updatedAt: FieldOutputTypes['public']['ServiceCategory']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
   export type public_Session = {
@@ -448,7 +486,10 @@ export declare const models: {
     BlogCategory: Models.public_BlogCategory;
     BlogPost: Models.public_BlogPost;
     BlogSlugRedirect: Models.public_BlogSlugRedirect;
+    ContactEnquiry: Models.public_ContactEnquiry;
     Lead: Models.public_Lead;
+    NewsletterSubscriber: Models.public_NewsletterSubscriber;
+    ServiceCategory: Models.public_ServiceCategory;
     Session: Models.public_Session;
     User: Models.public_User;
     Verification: Models.public_Verification;
@@ -953,6 +994,119 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly contact_enquiry: {
+              columns: {
+                readonly budget: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
+                readonly company: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 120 };
+                  readonly many: false;
+                };
+                readonly consent: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly consent_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 320 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 100 };
+                  readonly many: false;
+                };
+                readonly project_type: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly service_name: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 160 };
+                  readonly many: false;
+                };
+                readonly service_slug: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 120 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'new'>;
+                  };
+                  readonly typeParams: { readonly length: 16 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'contact_enquiry_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_contact_enquiry_created';
+                  readonly columns: readonly ['created_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly lead: {
               columns: {
                 readonly address: {
@@ -1081,6 +1235,166 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
+              foreignKeys: readonly [];
+            };
+            readonly newsletter_subscriber: {
+              columns: {
+                readonly consent_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 320 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/varchar@1', 'active'>;
+                  };
+                  readonly typeParams: { readonly length: 16 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'newsletter_subscriber_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['email'];
+                  readonly name: 'newsletter_subscriber_email_key';
+                },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly service_category: {
+              columns: {
+                readonly blurb: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 400 };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly icon_key: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 160 };
+                  readonly many: false;
+                };
+                readonly outcomes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly service_groups: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "'[]'::jsonb";
+                  };
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 120 };
+                  readonly many: false;
+                };
+                readonly sort_order: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'service_category_pkey';
+              };
+              uniques: readonly [
+                { readonly columns: readonly ['slug']; readonly name: 'service_category_slug_key' },
+              ];
+              indexes: readonly [];
               foreignKeys: readonly [];
             };
             readonly session: {
@@ -1453,7 +1767,19 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BlogSlugRedirect';
     };
+    readonly contact_enquiry: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ContactEnquiry';
+    };
     readonly lead: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
+    readonly newsletter_subscriber: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NewsletterSubscriber';
+    };
+    readonly service_category: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ServiceCategory';
+    };
     readonly session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly user: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly verification: {
@@ -1891,6 +2217,120 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ContactEnquiry: {
+            readonly fields: {
+              readonly budget: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
+              readonly company: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 120 };
+                };
+              };
+              readonly consent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly consentAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 320 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 100 };
+                };
+              };
+              readonly projectType: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly serviceName: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 160 };
+                };
+              };
+              readonly serviceSlug: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 120 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 16 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'contact_enquiry';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly budget: { readonly column: 'budget' };
+                readonly company: { readonly column: 'company' };
+                readonly consent: { readonly column: 'consent' };
+                readonly consentAt: { readonly column: 'consent_at' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly message: { readonly column: 'message' };
+                readonly name: { readonly column: 'name' };
+                readonly projectType: { readonly column: 'project_type' };
+                readonly serviceName: { readonly column: 'service_name' };
+                readonly serviceSlug: { readonly column: 'service_slug' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
           readonly Lead: {
             readonly fields: {
               readonly address: {
@@ -2012,6 +2452,148 @@ type ContractBase = Omit<
                 readonly updatedAt: { readonly column: 'updated_at' };
                 readonly websiteUrl: { readonly column: 'website_url' };
                 readonly whatsapp: { readonly column: 'whatsapp' };
+              };
+            };
+          };
+          readonly NewsletterSubscriber: {
+            readonly fields: {
+              readonly consentAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 320 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 16 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'newsletter_subscriber';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly consentAt: { readonly column: 'consent_at' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly ServiceCategory: {
+            readonly fields: {
+              readonly blurb: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 400 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly groups: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly iconKey: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 160 };
+                };
+              };
+              readonly outcomes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 120 };
+                };
+              };
+              readonly sortOrder: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'service_category';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly blurb: { readonly column: 'blurb' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly groups: { readonly column: 'service_groups' };
+                readonly iconKey: { readonly column: 'icon_key' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly outcomes: { readonly column: 'outcomes' };
+                readonly slug: { readonly column: 'slug' };
+                readonly sortOrder: { readonly column: 'sort_order' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };

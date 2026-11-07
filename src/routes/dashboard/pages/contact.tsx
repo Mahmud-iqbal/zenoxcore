@@ -17,7 +17,7 @@ function ContactPageRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Contact page'
-			description='Edit the contact page copy and form settings.'
+			description='Contact-page editing is not enabled. Contact submissions are managed separately in Enquiries.'
 		/>
 	);
 }
