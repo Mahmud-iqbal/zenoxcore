@@ -1,9 +1,9 @@
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
-import { projects } from '@/data/work';
+import type { WorkProjectContent } from '@/lib/work';
 import { Thumb } from './thumb';
 
-export function WorkHero() {
+export function WorkHero({ projects }: { projects: WorkProjectContent[] }) {
 	const stack = projects.slice(0, 3);
 	const pos = [
 		'left-0 top-0 -rotate-6',

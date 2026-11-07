@@ -1,0 +1,70 @@
+// src/server/work/functions.ts
+// Server-function boundary for the portfolio. Public reads power the Work
+// page; every admin handler re-checks the session because server functions
+// are public RPC endpoints regardless of the dashboard route guard.
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import type { WorkProject } from '@/lib/work';
+import { workProjectInputSchema, workProjectUpdateSchema } from '@/lib/work';
+import { requireAdmin } from '@/server/auth';
+import { clampId, runSafe } from '@/server/fn-utils';
+import {
+	createWorkProject,
+	deleteWorkProject,
+	getWorkProjectById,
+	listWorkProjects,
+	updateWorkProject,
+} from '@/server/work/db';
+
+export const listPublicWorkProjectsFn = createServerFn({
+	method: 'GET',
+}).handler(async (): Promise<WorkProject[]> => {
+	return runSafe(() => listWorkProjects());
+});
+
+export const listWorkProjectsFn = createServerFn({ method: 'GET' }).handler(
+	async (): Promise<WorkProject[]> => {
+		await requireAdmin();
+		return runSafe(() => listWorkProjects());
+	},
+);
+
+export const getWorkProjectFn = createServerFn({ method: 'GET' })
+	.validator(z.object({ id: z.number().int().positive() }))
+	.handler(async ({ data }): Promise<WorkProject | null> => {
+		await requireAdmin();
+		return runSafe(() => getWorkProjectById(clampId(data.id)));
+	});
+
+export const createWorkProjectFn = createServerFn({ method: 'POST' })
+	.validator(workProjectInputSchema)
+	.handler(async ({ data }): Promise<WorkProject> => {
+		await requireAdmin();
+		const parsed = workProjectInputSchema.parse(data);
+		return runSafe(async () => {
+			const created = await createWorkProject(parsed);
+			if (!created) throw new Error('Could not create project');
+			return created;
+		});
+	});
+
+export const updateWorkProjectFn = createServerFn({ method: 'POST' })
+	.validator(workProjectUpdateSchema)
+	.handler(async ({ data }): Promise<WorkProject> => {
+		await requireAdmin();
+		const { id, ...fields } = workProjectUpdateSchema.parse(data);
+		return runSafe(async () => {
+			const updated = await updateWorkProject(clampId(id), fields);
+			if (!updated) throw new Error('Project not found');
+			return updated;
+		});
+	});
+
+export const deleteWorkProjectFn = createServerFn({ method: 'POST' })
+	.validator(z.object({ id: z.number().int().positive() }))
+	.handler(async ({ data }): Promise<{ deleted: boolean }> => {
+		await requireAdmin();
+		return runSafe(async () => ({
+			deleted: await deleteWorkProject(clampId(data.id)),
+		}));
+	});

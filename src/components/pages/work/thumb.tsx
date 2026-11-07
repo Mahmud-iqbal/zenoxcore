@@ -1,9 +1,15 @@
 import { cn } from 'cn';
-import type { Project } from '@/data/work';
+import type { WorkProjectContent } from '@/lib/work';
 
 /* -------- Thumbnail: real image if provided, else a generated mock-up -------- */
 
-export function Thumb({ p, className }: { p: Project; className?: string }) {
+export function Thumb({
+	p,
+	className,
+}: {
+	p: WorkProjectContent;
+	className?: string;
+}) {
 	if (p.image) {
 		return (
 			<img

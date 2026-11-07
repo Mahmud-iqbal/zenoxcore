@@ -10,14 +10,14 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { brand } from '@/data/brand';
-import type { Project } from '@/data/work';
+import type { WorkProjectContent } from '@/lib/work';
 import { Thumb } from './thumb';
 
 export function CaseStudyDialog({
 	project,
 	onClose,
 }: {
-	project: Project | null;
+	project: WorkProjectContent | null;
 	onClose: () => void;
 }) {
 	return (
