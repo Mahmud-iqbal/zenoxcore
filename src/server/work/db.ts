@@ -1,0 +1,141 @@
+// src/server/work/db.ts
+// Server-only data access for the `work_project` table. DDL is owned by
+// src/prisma/contract.prisma; this module only runs queries and mutations.
+//
+// snake_case rows map onto the client-safe types in src/lib/work.ts, so SQL
+// never leaks into routes or components and dates cross the boundary as ISO
+// strings.
+import type { WorkProject, WorkProjectInput } from '@/lib/work';
+import { parseWorkKind, parseWorkRatio } from '@/lib/work';
+import { q } from '@/server/db';
+
+type WorkProjectRow = {
+	id: number;
+	title: string;
+	category: string;
+	service_slug: string;
+	summary: string;
+	challenge: string;
+	solution: string;
+	result: string;
+	tags: string[] | null;
+	hue: number;
+	kind: string;
+	ratio: string;
+	image: string | null;
+	sort_order: number;
+	created_at: Date;
+	updated_at: Date;
+};
+
+const WORK_COLUMNS = `
+	id, title, category, service_slug, summary, challenge, solution, result,
+	tags, hue, kind, ratio, image, sort_order, created_at, updated_at`;
+
+function rowToProject(row: WorkProjectRow): WorkProject {
+	return {
+		id: row.id,
+		title: row.title,
+		category: row.category,
+		serviceSlug: row.service_slug,
+		summary: row.summary,
+		challenge: row.challenge,
+		solution: row.solution,
+		result: row.result,
+		tags: row.tags ?? [],
+		hue: row.hue,
+		kind: parseWorkKind(row.kind) ?? 'site',
+		ratio: parseWorkRatio(row.ratio) ?? 'wide',
+		image: row.image,
+		sortOrder: row.sort_order,
+		createdAt: new Date(row.created_at).toISOString(),
+		updatedAt: new Date(row.updated_at).toISOString(),
+	};
+}
+
+export async function listWorkProjects(): Promise<WorkProject[]> {
+	const res = await q<WorkProjectRow>(
+		`SELECT ${WORK_COLUMNS}
+		 FROM work_project
+		 ORDER BY sort_order ASC, created_at DESC, id DESC`,
+	);
+	return res.rows.map(rowToProject);
+}
+
+export async function getWorkProjectById(
+	id: number,
+): Promise<WorkProject | null> {
+	const res = await q<WorkProjectRow>(
+		`SELECT ${WORK_COLUMNS} FROM work_project WHERE id = $1 LIMIT 1`,
+		[id],
+	);
+	return res.rows[0] ? rowToProject(res.rows[0]) : null;
+}
+
+export async function createWorkProject(
+	input: WorkProjectInput,
+): Promise<WorkProject | null> {
+	const res = await q<WorkProjectRow>(
+		`INSERT INTO work_project (
+			title, category, service_slug, summary, challenge, solution, result,
+			tags, hue, kind, ratio, image, sort_order, updated_at
+		) VALUES (
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, now()
+		) RETURNING ${WORK_COLUMNS}`,
+		[
+			input.title,
+			input.category,
+			input.serviceSlug,
+			input.summary,
+			input.challenge,
+			input.solution,
+			input.result,
+			input.tags,
+			input.hue,
+			input.kind,
+			input.ratio,
+			input.image ?? null,
+			input.sortOrder,
+		],
+	);
+	return res.rows[0] ? rowToProject(res.rows[0]) : null;
+}
+
+export async function updateWorkProject(
+	id: number,
+	input: WorkProjectInput,
+): Promise<WorkProject | null> {
+	// `@onUpdate(now())` is Prisma-client behaviour, not a database trigger,
+	// so raw SQL has to stamp the timestamp itself.
+	const res = await q<WorkProjectRow>(
+		`UPDATE work_project SET
+			title = $2, category = $3, service_slug = $4, summary = $5,
+			challenge = $6, solution = $7, result = $8, tags = $9, hue = $10,
+			kind = $11, ratio = $12, image = $13, sort_order = $14,
+			updated_at = now()
+		 WHERE id = $1
+		 RETURNING ${WORK_COLUMNS}`,
+		[
+			id,
+			input.title,
+			input.category,
+			input.serviceSlug,
+			input.summary,
+			input.challenge,
+			input.solution,
+			input.result,
+			input.tags,
+			input.hue,
+			input.kind,
+			input.ratio,
+			input.image ?? null,
+			input.sortOrder,
+		],
+	);
+	return res.rows[0] ? rowToProject(res.rows[0]) : null;
+}
+
+export async function deleteWorkProject(id: number): Promise<boolean> {
+	const res = await q('DELETE FROM work_project WHERE id = $1', [id]);
+	return (res.rowCount ?? 0) > 0;
+}

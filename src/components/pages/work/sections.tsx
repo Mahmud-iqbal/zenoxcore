@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { Project } from '@/data/work';
+import type { WorkProjectContent } from '@/lib/work';
 import { Thumb } from './thumb';
 
 const SECTION = 'container mx-auto px-4 py-20 lg:py-28';
@@ -17,7 +17,7 @@ export function FeaturedProject({
 	project,
 	onOpen,
 }: {
-	project: Project;
+	project: WorkProjectContent;
 	onOpen: () => void;
 }) {
 	return (
@@ -73,11 +73,11 @@ export function ProjectsGrid({
 	onFilterChange,
 	onOpen,
 }: {
-	projects: Project[];
+	projects: WorkProjectContent[];
 	categories: string[];
 	filter: string;
 	onFilterChange: (value: string) => void;
-	onOpen: (project: Project) => void;
+	onOpen: (project: WorkProjectContent) => void;
 }) {
 	return (
 		<section className={SECTION} aria-labelledby='work-all'>

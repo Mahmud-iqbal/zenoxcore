@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { type Project, projects } from '@/data/work';
+import type { WorkProjectContent } from '@/lib/work';
 import { CaseStudyDialog } from './case-study-dialog';
 import { WorkHero } from './hero';
 import { FeaturedProject, ProjectsGrid } from './sections';
 
-export default function WorkPage() {
-	const [active, setActive] = useState<Project | null>(null);
+export default function WorkPage({
+	projects,
+}: {
+	projects: WorkProjectContent[];
+}) {
+	const [active, setActive] = useState<WorkProjectContent | null>(null);
 	const [filter, setFilter] = useState('All');
 
 	const [featured, ...rest] = projects;
@@ -15,7 +19,7 @@ export default function WorkPage() {
 
 	return (
 		<>
-			<WorkHero />
+			<WorkHero projects={projects} />
 			<FeaturedProject project={featured} onOpen={() => setActive(featured)} />
 			<ProjectsGrid
 				projects={shown}

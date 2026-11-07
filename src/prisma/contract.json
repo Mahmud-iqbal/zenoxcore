@@ -35,6 +35,10 @@
 		"verification": {
 			"model": "Verification",
 			"namespace": "public"
+		},
+		"work_project": {
+			"model": "WorkProject",
+			"namespace": "public"
 		}
 	},
 	"domain": {
@@ -1197,6 +1201,198 @@
 							"namespaceId": "public",
 							"table": "verification"
 						}
+					},
+					"WorkProject": {
+						"fields": {
+							"category": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"challenge": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"hue": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"image": {
+								"nullable": true,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"kind": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 16
+									}
+								}
+							},
+							"ratio": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 16
+									}
+								}
+							},
+							"result": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"serviceSlug": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"solution": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"sortOrder": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"summary": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 400
+									}
+								}
+							},
+							"tags": {
+								"many": {
+									"elementNullable": false
+								},
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"title": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 200
+									}
+								}
+							},
+							"updatedAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							}
+						},
+						"relations": {},
+						"storage": {
+							"fields": {
+								"category": {
+									"column": "category"
+								},
+								"challenge": {
+									"column": "challenge"
+								},
+								"createdAt": {
+									"column": "created_at"
+								},
+								"hue": {
+									"column": "hue"
+								},
+								"id": {
+									"column": "id"
+								},
+								"image": {
+									"column": "image"
+								},
+								"kind": {
+									"column": "kind"
+								},
+								"ratio": {
+									"column": "ratio"
+								},
+								"result": {
+									"column": "result"
+								},
+								"serviceSlug": {
+									"column": "service_slug"
+								},
+								"solution": {
+									"column": "solution"
+								},
+								"sortOrder": {
+									"column": "sort_order"
+								},
+								"summary": {
+									"column": "summary"
+								},
+								"tags": {
+									"column": "tags"
+								},
+								"title": {
+									"column": "title"
+								},
+								"updatedAt": {
+									"column": "updated_at"
+								}
+							},
+							"namespaceId": "public",
+							"table": "work_project"
+						}
 					}
 				}
 			}
@@ -2110,6 +2306,159 @@
 								"columns": ["id"]
 							},
 							"uniques": []
+						},
+						"work_project": {
+							"checks": [
+								{
+									"expression": "array_position(\"tags\", NULL) IS NULL",
+									"name": "work_project_tags_elem_not_null_aecbe9e2",
+									"prefix": "work_project_tags_elem_not_null"
+								}
+							],
+							"columns": {
+								"category": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 120
+									}
+								},
+								"challenge": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": false
+								},
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"hue": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"kind": "literal",
+										"value": 285
+									},
+									"nullable": false
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"image": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": true
+								},
+								"kind": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"default": {
+										"kind": "literal",
+										"value": "site"
+									},
+									"nullable": false,
+									"typeParams": {
+										"length": 16
+									}
+								},
+								"ratio": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"default": {
+										"kind": "literal",
+										"value": "wide"
+									},
+									"nullable": false,
+									"typeParams": {
+										"length": 16
+									}
+								},
+								"result": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": false
+								},
+								"service_slug": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 120
+									}
+								},
+								"solution": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": false
+								},
+								"sort_order": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"kind": "literal",
+										"value": 0
+									},
+									"nullable": false
+								},
+								"summary": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 400
+									}
+								},
+								"tags": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": []
+									},
+									"many": {
+										"elementNullable": false
+									},
+									"nullable": false
+								},
+								"title": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 200
+									}
+								},
+								"updated_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"nullable": false
+								}
+							},
+							"foreignKeys": [],
+							"indexes": [
+								{
+									"columns": ["sort_order"],
+									"name": "idx_work_project_sort",
+									"unique": false
+								}
+							],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "work_project_pkey"
+							},
+							"uniques": []
 						}
 					}
 				},
@@ -2117,10 +2466,10 @@
 				"kind": "postgres-schema"
 			}
 		},
-		"storageHash": "46ce25b8fbf8a64fa1ec9b873b06418f6a7a7cacef3942e88591dfb09fd342bc"
+		"storageHash": "e57a81b7001d468cbd628beac5a723b1535ec12aa3c2dbf1da12becd81a6ddca"
 	},
 	"execution": {
-		"executionHash": "ce0d1f9f2873a62c2e5b6b172c961f31844aaa9c9378247e618147cf026a660a",
+		"executionHash": "35dcdd40f855c7d916ca057b91c350d7318ca583933eaf95864eb343b1045ebd",
 		"mutations": {
 			"defaults": [
 				{
@@ -2195,6 +2544,21 @@
 					"ref": {
 						"entry": "verification",
 						"field": "updatedAt",
+						"namespace": "public"
+					}
+				},
+				{
+					"onCreate": {
+						"id": "timestamptzStringNow",
+						"kind": "generator"
+					},
+					"onUpdate": {
+						"id": "timestamptzStringNow",
+						"kind": "generator"
+					},
+					"ref": {
+						"entry": "work_project",
+						"field": "updated_at",
 						"namespace": "public"
 					}
 				}

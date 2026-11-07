@@ -4,20 +4,9 @@
  * `image` to its URL (otherwise a generated mock-up is shown).
  */
 
-export type Project = {
-	title: string;
-	category: string;
-	serviceSlug: string;
-	summary: string;
-	challenge: string;
-	solution: string;
-	result: string;
-	tags: string[];
-	hue: number;
-	kind: 'site' | 'dashboard' | 'chat';
-	ratio: 'wide' | 'tall' | 'square';
-	image?: string;
-};
+import type { WorkProjectContent } from '@/lib/work';
+
+export type Project = WorkProjectContent;
 
 const CHALLENGE = 'Replace with the problem this client came to you with.';
 const SOLUTION = 'Replace with what you designed and built to solve it.';
