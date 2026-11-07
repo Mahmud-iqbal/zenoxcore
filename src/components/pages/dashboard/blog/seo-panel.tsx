@@ -131,6 +131,7 @@ export function SeoPanel({ value, onChange, checks }: Props) {
 						value={value.metaDescription}
 						maxLength={400}
 						placeholder='Defaults to the excerpt'
+						data-lenis-prevent
 						onChange={(event) =>
 							onChange({ metaDescription: event.target.value })
 						}
@@ -334,6 +335,7 @@ export function SeoPanel({ value, onChange, checks }: Props) {
 									value={item.a}
 									aria-label={`FAQ ${index + 1} answer`}
 									placeholder='Answer'
+									data-lenis-prevent
 									onChange={(event) =>
 										onChange({
 											faq: value.faq.map((entry) =>
@@ -362,6 +364,7 @@ export function SeoPanel({ value, onChange, checks }: Props) {
 						value={faqDraft.a}
 						placeholder='Answer'
 						aria-label='New FAQ answer'
+						data-lenis-prevent
 						onChange={(event) =>
 							setFaqDraft({ ...faqDraft, a: event.target.value })
 						}
@@ -383,7 +386,10 @@ export function SeoPanel({ value, onChange, checks }: Props) {
 				<p className='text-xs text-muted-foreground'>
 					Cross-link the article to service pages to build topical clusters.
 				</p>
-				<ul className='max-h-44 space-y-1 overflow-y-auto rounded-md border border-border p-2'>
+				<ul
+					data-lenis-prevent
+					className='max-h-44 space-y-1 overflow-y-auto rounded-md border border-border p-2'
+				>
 					{serviceCategories.map((service) => {
 						const checked = value.relatedServiceSlugs.includes(service.slug);
 						return (

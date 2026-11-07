@@ -409,6 +409,9 @@ export function PostEditorPage({ categories, post }: Props) {
 							rows={2}
 							value={form.excerpt}
 							placeholder='Auto-derived from the article when left blank'
+							// Keep wheel scrolling inside the textarea instead of the
+							// page-level Lenis smooth scroller.
+							data-lenis-prevent
 							onChange={(event) => patch({ excerpt: event.target.value })}
 						/>
 					</div>
@@ -503,7 +506,12 @@ export function PostEditorPage({ categories, post }: Props) {
 					</div>
 				</div>
 
-				<aside className='lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto lg:pr-1'>
+				<aside
+					// The SEO panel is its own scroll area on large screens; opt out of
+					// Lenis so the wheel scrolls it directly.
+					data-lenis-prevent
+					className='lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto lg:pr-1'
+				>
 					<SeoPanel value={form} onChange={patch} checks={checks} />
 				</aside>
 			</div>
