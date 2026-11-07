@@ -9,8 +9,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { UploadedBlogImage } from '@/lib/blog';
 
 const CLOUDINARY_FOLDER = 'zenox-core/blog';
+const CLOUDINARY_WORK_FOLDER = 'zenox-core/work';
 
 export const MAX_BLOG_IMAGE_BYTES = 10 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = MAX_BLOG_IMAGE_BYTES;
 
 export const BLOG_IMAGE_MIME_TYPES = [
 	'image/jpeg',
@@ -19,6 +21,26 @@ export const BLOG_IMAGE_MIME_TYPES = [
 	'image/gif',
 	'image/avif',
 ] as const;
+export const IMAGE_MIME_TYPES = BLOG_IMAGE_MIME_TYPES;
+
+export function readImageFile(data: FormData): File {
+	const file = data.get('file');
+	if (!(file instanceof File)) {
+		throw new Error('Choose an image to upload.');
+	}
+	if (!(IMAGE_MIME_TYPES as readonly string[]).includes(file.type)) {
+		throw new Error(
+			'Unsupported image type. Use JPEG, PNG, WebP, GIF or AVIF.',
+		);
+	}
+	if (file.size === 0) {
+		throw new Error('The selected image is empty.');
+	}
+	if (file.size > MAX_IMAGE_BYTES) {
+		throw new Error('Image must be 10 MB or smaller.');
+	}
+	return file;
+}
 
 type CloudinaryConfig = {
 	cloudName: string;
@@ -55,11 +77,14 @@ function endpoint(cloudName: string, action: 'upload' | 'destroy'): string {
 	return `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/${action}`;
 }
 
-export async function uploadBlogImage(file: File): Promise<UploadedBlogImage> {
+async function uploadImageToCloudinary(
+	file: File,
+	folder: string,
+): Promise<UploadedBlogImage> {
 	const config = readConfig();
 	const timestamp = String(Math.floor(Date.now() / 1000));
 	const params = {
-		folder: CLOUDINARY_FOLDER,
+		folder,
 		public_id: randomUUID(),
 		timestamp,
 	};
@@ -98,6 +123,14 @@ export async function uploadBlogImage(file: File): Promise<UploadedBlogImage> {
 		width: typeof payload.width === 'number' ? payload.width : null,
 		height: typeof payload.height === 'number' ? payload.height : null,
 	};
+}
+
+export async function uploadBlogImage(file: File): Promise<UploadedBlogImage> {
+	return uploadImageToCloudinary(file, CLOUDINARY_FOLDER);
+}
+
+export async function uploadWorkImage(file: File): Promise<UploadedBlogImage> {
+	return uploadImageToCloudinary(file, CLOUDINARY_WORK_FOLDER);
 }
 
 /**
@@ -157,6 +190,34 @@ export function blogImagePublicIdFromUrl(
 	const versioned = path.match(/(?:^|\/)v\d+\/(.+)$/);
 	const publicIdWithFormat = versioned?.[1] ?? path;
 	if (!publicIdWithFormat.startsWith(`${CLOUDINARY_FOLDER}/`)) return null;
+
+	const publicId = publicIdWithFormat.replace(/\.[a-z0-9]+$/i, '');
+	return publicId || null;
+}
+
+/**
+ * Recover the public id for a portfolio project image this app uploaded.
+ * Only URLs from our Cloudinary cloud and CLOUDINARY_WORK_FOLDER qualify.
+ */
+export function workImagePublicIdFromUrl(
+	url: string | null | undefined,
+): string | null {
+	if (!url) return null;
+
+	const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+	if (!cloudName) return null;
+
+	const match = url.match(
+		/^https?:\/\/res\.cloudinary\.com\/([^/]+)\/image\/upload\/(.+)$/,
+	);
+	if (!match || match[1] !== cloudName) return null;
+
+	const path = (match[2] ?? '').split(/[?#]/, 1)[0];
+	if (!path) return null;
+
+	const versioned = path.match(/(?:^|\/)v\d+\/(.+)$/);
+	const publicIdWithFormat = versioned?.[1] ?? path;
+	if (!publicIdWithFormat.startsWith(`${CLOUDINARY_WORK_FOLDER}/`)) return null;
 
 	const publicId = publicIdWithFormat.replace(/\.[a-z0-9]+$/i, '');
 	return publicId || null;

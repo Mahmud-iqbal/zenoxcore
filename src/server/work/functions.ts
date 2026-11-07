@@ -4,9 +4,15 @@
 // are public RPC endpoints regardless of the dashboard route guard.
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import type { WorkProject } from '@/lib/work';
+import type { UploadedWorkImage, WorkProject } from '@/lib/work';
 import { workProjectInputSchema, workProjectUpdateSchema } from '@/lib/work';
 import { requireAdmin } from '@/server/auth';
+import {
+	destroyBlogImage,
+	readImageFile,
+	uploadWorkImage,
+	workImagePublicIdFromUrl,
+} from '@/server/cloudinary';
 import { clampId, runSafe } from '@/server/fn-utils';
 import {
 	createWorkProject,
@@ -60,11 +66,38 @@ export const updateWorkProjectFn = createServerFn({ method: 'POST' })
 		});
 	});
 
+export const uploadWorkImageFn = createServerFn({ method: 'POST' })
+	.validator((data: FormData) => {
+		if (!(data instanceof FormData)) {
+			throw new Error('Expected a file upload.');
+		}
+		readImageFile(data);
+		return data;
+	})
+	.handler(async ({ data }): Promise<UploadedWorkImage> => {
+		await requireAdmin();
+		const file = readImageFile(data);
+		return runSafe(() => uploadWorkImage(file));
+	});
+
 export const deleteWorkProjectFn = createServerFn({ method: 'POST' })
 	.validator(z.object({ id: z.number().int().positive() }))
 	.handler(async ({ data }): Promise<{ deleted: boolean }> => {
 		await requireAdmin();
-		return runSafe(async () => ({
-			deleted: await deleteWorkProject(clampId(data.id)),
-		}));
+		const id = clampId(data.id);
+		return runSafe(async () => {
+			const project = await getWorkProjectById(id);
+			const deleted = await deleteWorkProject(id);
+			if (deleted && project?.image) {
+				const publicId = workImagePublicIdFromUrl(project.image);
+				if (publicId) {
+					try {
+						await destroyBlogImage(publicId);
+					} catch (error) {
+						console.error('[work] Cloudinary image cleanup failed:', error);
+					}
+				}
+			}
+			return { deleted };
+		});
 	});

@@ -17,9 +17,10 @@ export function FeaturedProject({
 	project,
 	onOpen,
 }: {
-	project: WorkProjectContent;
+	project?: WorkProjectContent | null;
 	onOpen: () => void;
 }) {
+	if (!project) return null;
 	return (
 		<section
 			className='container mx-auto px-4 pt-20 lg:pt-28'
@@ -103,43 +104,49 @@ export function ProjectsGrid({
 				</Tabs>
 			</div>
 
-			<ul className='mt-12 columns-1 gap-4 md:columns-2 lg:columns-3'>
-				{projects.map((p) => (
-					<li key={p.title} className='mb-4 break-inside-avoid'>
-						<button
-							type='button'
-							onClick={() => onOpen(p)}
-							className='group relative block w-full text-left focus-visible:outline-none'
-						>
-							<Card className='transition-colors group-hover:ring-primary group-focus-visible:ring-primary'>
-								<CardContent className='space-y-4'>
-									<div className='relative overflow-hidden rounded-xl'>
-										<Thumb
-											p={p}
-											className={cn(
-												RATIO[p.ratio],
-												'transition-transform duration-500 group-hover:scale-105',
-											)}
-										/>
-										<span className='absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-background/80 text-foreground opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'>
-											<IconArrowUpRight className='size-5' aria-hidden />
-										</span>
-									</div>
-									<div>
-										<Badge variant='secondary'>{p.category}</Badge>
-										<h3 className='mt-3 text-xl font-semibold tracking-tight'>
-											{p.title}
-										</h3>
-										<p className='mt-1.5 text-sm text-muted-foreground'>
-											{p.summary}
-										</p>
-									</div>
-								</CardContent>
-							</Card>
-						</button>
-					</li>
-				))}
-			</ul>
+			{projects.length === 0 ? (
+				<div className='mt-12 rounded-xl border border-border bg-card/40 p-8 text-center text-sm text-muted-foreground'>
+					No projects found in this category.
+				</div>
+			) : (
+				<ul className='mt-12 columns-1 gap-4 md:columns-2 lg:columns-3'>
+					{projects.map((p) => (
+						<li key={p.title} className='mb-4 break-inside-avoid'>
+							<button
+								type='button'
+								onClick={() => onOpen(p)}
+								className='group relative block w-full text-left focus-visible:outline-none'
+							>
+								<Card className='transition-colors group-hover:ring-primary group-focus-visible:ring-primary'>
+									<CardContent className='space-y-4'>
+										<div className='relative overflow-hidden rounded-xl'>
+											<Thumb
+												p={p}
+												className={cn(
+													p.ratio ? RATIO[p.ratio] : 'aspect-[16/10]',
+													'transition-transform duration-500 group-hover:scale-105',
+												)}
+											/>
+											<span className='absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-background/80 text-foreground opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'>
+												<IconArrowUpRight className='size-5' aria-hidden />
+											</span>
+										</div>
+										<div>
+											<Badge variant='secondary'>{p.category}</Badge>
+											<h3 className='mt-3 text-xl font-semibold tracking-tight'>
+												{p.title}
+											</h3>
+											<p className='mt-1.5 text-sm text-muted-foreground'>
+												{p.summary}
+											</p>
+										</div>
+									</CardContent>
+								</Card>
+							</button>
+						</li>
+					))}
+				</ul>
+			)}
 		</section>
 	);
 }

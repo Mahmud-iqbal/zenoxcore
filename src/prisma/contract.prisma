@@ -163,14 +163,11 @@ model WorkProject {
   solution    String
   result      String
   tags        String[]          @default([])
-  hue         Int               @default(285)
-  kind        VarChar(16)       @default("site")
-  ratio       VarChar(16)       @default("wide")
+  featured    Boolean           @default(false)
   image       String?
-  sortOrder   Int               @default(0) @map("sort_order")
   createdAt   TimestamptzString @default(now()) @map("created_at")
   updatedAt   TimestamptzString @onCreate(now()) @onUpdate(now()) @map("updated_at")
 
-  @@index([sortOrder], map: "idx_work_project_sort")
+  @@index([featured], map: "idx_work_project_featured")
   @@map("work_project")
 }

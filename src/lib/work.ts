@@ -45,18 +45,27 @@ export type WorkProjectContent = {
 	solution: string;
 	result: string;
 	tags: string[];
-	hue: number;
-	kind: WorkKind;
-	ratio: WorkRatio;
+	featured?: boolean;
 	image?: string | null;
+	hue?: number;
+	kind?: WorkKind;
+	ratio?: WorkRatio;
 };
 
 export type WorkProject = WorkProjectContent & {
 	id: number;
+	featured: boolean;
 	image: string | null;
-	sortOrder: number;
 	createdAt: string;
 	updatedAt: string;
+};
+
+/** Result of uploading a work project image to Cloudinary. */
+export type UploadedWorkImage = {
+	url: string;
+	publicId: string;
+	width: number | null;
+	height: number | null;
 };
 
 /* ----------------------------- validation ------------------------------ */
@@ -93,11 +102,8 @@ export const workProjectInputSchema = z.object({
 	solution: text(5_000),
 	result: text(5_000),
 	tags: z.array(text(40)).max(20),
-	hue: z.number().int().min(0).max(360),
-	kind: z.enum(WORK_KINDS),
-	ratio: z.enum(WORK_RATIOS),
+	featured: z.boolean().default(false),
 	image: optionalHttpUrl,
-	sortOrder: z.number().int().min(0).max(9_999),
 });
 
 export type WorkProjectInput = z.infer<typeof workProjectInputSchema>;

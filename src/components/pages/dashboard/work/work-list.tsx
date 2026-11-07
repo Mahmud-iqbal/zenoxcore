@@ -32,11 +32,7 @@ import {
 } from '@/components/ui/table';
 import { formatMediumDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
-import {
-	WORK_KIND_LABELS,
-	WORK_RATIO_LABELS,
-	type WorkProject,
-} from '@/lib/work';
+import type { WorkProject } from '@/lib/work';
 import { deleteWorkProjectFn } from '@/server/work/functions';
 
 export function WorkListPage({ projects }: { projects: WorkProject[] }) {
@@ -109,9 +105,8 @@ export function WorkListPage({ projects }: { projects: WorkProject[] }) {
 						<TableHeader>
 							<TableRow className='bg-muted/30 hover:bg-muted/30'>
 								<TableHead>Project</TableHead>
-								<TableHead className='hidden md:table-cell'>Type</TableHead>
-								<TableHead className='hidden lg:table-cell'>Order</TableHead>
-								<TableHead className='hidden lg:table-cell'>Updated</TableHead>
+								<TableHead className='w-32'>Status</TableHead>
+								<TableHead className='hidden sm:table-cell'>Updated</TableHead>
 								<TableHead className='w-24 text-right'>Actions</TableHead>
 							</TableRow>
 						</TableHeader>
@@ -124,22 +119,16 @@ export function WorkListPage({ projects }: { projects: WorkProject[] }) {
 											{project.category}
 										</p>
 									</TableCell>
-									<TableCell className='hidden md:table-cell'>
-										<div className='flex flex-wrap items-center gap-1.5'>
-											<Badge variant='secondary'>
-												{WORK_KIND_LABELS[project.kind]}
+									<TableCell>
+										{project.featured ? (
+											<Badge variant='default' className='text-xs'>
+												Featured
 											</Badge>
-											<span className='text-xs text-muted-foreground'>
-												{WORK_RATIO_LABELS[project.ratio]}
-											</span>
-										</div>
+										) : (
+											<span className='text-xs text-muted-foreground'>—</span>
+										)}
 									</TableCell>
-									<TableCell className='hidden lg:table-cell'>
-										<span className='text-xs tabular-nums text-muted-foreground'>
-											{project.sortOrder}
-										</span>
-									</TableCell>
-									<TableCell className='hidden lg:table-cell'>
+									<TableCell className='hidden sm:table-cell'>
 										<span className='text-xs text-muted-foreground'>
 											{formatMediumDate(project.updatedAt)}
 										</span>
