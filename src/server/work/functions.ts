@@ -28,6 +28,12 @@ export const listPublicWorkProjectsFn = createServerFn({
 	return runSafe(() => listWorkProjects());
 });
 
+export const getPublicWorkProjectFn = createServerFn({ method: 'GET' })
+	.validator(z.object({ id: z.number().int().positive() }))
+	.handler(async ({ data }): Promise<WorkProject | null> => {
+		return runSafe(() => getWorkProjectById(clampId(data.id)));
+	});
+
 export const listWorkProjectsFn = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<WorkProject[]> => {
 		await requireAdmin();

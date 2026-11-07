@@ -4,17 +4,15 @@ import { useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { brand } from '@/data/brand';
 import { cn } from '@/lib/utils';
-import type { WorkProjectContent } from '@/lib/work';
-import { CaseStudyDialog } from './case-study-dialog';
+import type { WorkProject } from '@/lib/work';
 import { WorkHero } from './hero';
 import { FeaturedProject, ProjectsGrid } from './sections';
 
 export default function WorkPage({
 	projects = [],
 }: {
-	projects: WorkProjectContent[];
+	projects: WorkProject[];
 }) {
-	const [active, setActive] = useState<WorkProjectContent | null>(null);
 	const [filter, setFilter] = useState('All');
 
 	if (!projects || projects.length === 0) {
@@ -61,22 +59,15 @@ export default function WorkPage({
 	return (
 		<>
 			<WorkHero projects={projects} />
-			{featured ? (
-				<FeaturedProject
-					project={featured}
-					onOpen={() => setActive(featured)}
-				/>
-			) : null}
+			{featured ? <FeaturedProject project={featured} /> : null}
 			{rest.length > 0 ? (
 				<ProjectsGrid
 					projects={shown}
 					categories={categories}
 					filter={filter}
 					onFilterChange={setFilter}
-					onOpen={setActive}
 				/>
 			) : null}
-			<CaseStudyDialog project={active} onClose={() => setActive(null)} />
 		</>
 	);
 }

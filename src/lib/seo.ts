@@ -174,6 +174,44 @@ export function serviceSchema({
 	};
 }
 
+/** Case-study structured data for a public work project. */
+export function creativeWorkSchema({
+	id,
+	title,
+	description,
+	image,
+	category,
+	datePublished,
+	dateModified,
+}: {
+	id: number;
+	title: string;
+	description?: string;
+	image?: string | null;
+	category?: string;
+	datePublished: string;
+	dateModified: string;
+}) {
+	const url = absoluteUrl(`/work/${id}`);
+
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'CreativeWork',
+		'@id': `${url}#work`,
+		name: title,
+		...(description ? { description } : {}),
+		url,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+		inLanguage: 'en',
+		...(image ? { image } : {}),
+		...(category ? { about: category, genre: category } : {}),
+		datePublished,
+		dateModified,
+		creator: { '@id': ORGANIZATION_ID },
+		publisher: { '@id': ORGANIZATION_ID },
+	};
+}
+
 export function breadcrumbSchema(trail: { name: string; path: string }[]) {
 	return {
 		'@context': 'https://schema.org',

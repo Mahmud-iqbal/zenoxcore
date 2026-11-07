@@ -3,7 +3,7 @@ import WorkPage from '@/components/pages/work/page';
 import { SITE_NAME, seo } from '@/lib/seo';
 import { listPublicWorkProjectsFn } from '@/server/work/functions';
 
-export const Route = createFileRoute('/__public/work')({
+export const Route = createFileRoute('/__public/work/')({
 	loader: async () => {
 		const projects = await listPublicWorkProjectsFn();
 		return { projects };
@@ -12,7 +12,7 @@ export const Route = createFileRoute('/__public/work')({
 		seo({
 			title: `Our work | ${SITE_NAME}`,
 			description:
-				'See websites, software, AI, automation and marketing projects built by ZenoxCore. Open any project to see the challenge, the solution and the result.',
+				'See websites, software, AI, automation and marketing projects built by ZenoxCore. Open any project for the full case study.',
 			path: '/work',
 		}),
 	component: WorkRoute,
