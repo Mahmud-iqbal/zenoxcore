@@ -209,9 +209,14 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 						aria-label='Article body (markdown)'
 						placeholder={'## Section heading\n\nWrite in markdown…'}
 						spellCheck
+						// Let the textarea scroll natively instead of the page-level
+						// Lenis smooth scroller swallowing wheel events.
+						data-lenis-prevent
 						className='w-1/2 resize-y border-r border-border bg-transparent px-4 py-3 font-mono text-sm leading-relaxed outline-none placeholder:text-muted-foreground/60'
 					/>
 					<div
+						// Same reason: allow wheel scrolling inside the preview pane.
+						data-lenis-prevent
 						className='article-body w-1/2 overflow-y-auto px-4 py-4'
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: admin-only preview; public output is sanitized server-side
 						dangerouslySetInnerHTML={{ __html: previewHtml }}
@@ -233,6 +238,9 @@ export function MarkdownEditor({ value, onChange, disabled }: Props) {
 					aria-label='Article body (markdown)'
 					placeholder={'## Section heading\n\nWrite in markdown…'}
 					spellCheck
+					// Let the textarea scroll natively instead of the page-level
+					// Lenis smooth scroller swallowing wheel events.
+					data-lenis-prevent
 					className='min-h-[420px] w-full resize-y bg-transparent px-4 py-3 font-mono text-sm leading-relaxed outline-none placeholder:text-muted-foreground/60'
 				/>
 			)}
