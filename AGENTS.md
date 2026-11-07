@@ -23,7 +23,7 @@ Agent instructions for zenox-core. [CONTRIBUTING.md](CONTRIBUTING.md) is the sou
 
 - `src/routes/*` are thin `createFileRoute` wrappers. Page UI lives in `src/components/pages/<area>/`, shared layout in `src/components/layout/`, copy/content in `src/data/*`. Put content changes in `src/data/*`, not routes.
 - `src/routes/__root.tsx` is the HTML shell and mounts Header/Footer/Toaster for every page (there is no `index.html`); don't add them per route.
-- `/services/$slug` is generated from `categories` in `src/data/services.ts`. Add a service by adding a category there (the slug becomes the URL); there is no per-service route file. Update nav/footer links if it should appear there.
+- `/services/$slug` loads service categories from `service_category`; manage categories, outcomes and offerings in the dashboard. `src/data/services.ts` supplies the initial catalog used to seed an empty table.
 - `src/routes/blog.tsx` is still an inline placeholder page; other page routes delegate to `src/components/pages/`.
 - Navigation links live in `src/components/layout/nav.ts`; footer contact/social details in `src/components/layout/footer/content.ts`.
 
@@ -34,7 +34,7 @@ Agent instructions for zenox-core. [CONTRIBUTING.md](CONTRIBUTING.md) is the sou
 - shadcn here uses the Base UI (`@base-ui/react`) "base-vega" style and Tabler icons (`@tabler/icons-react`); don't replace them with Radix/lucide.
 - `cn` comes from the `cn` package: `import { cn } from 'cn'` (`@/lib/utils` re-exports it). Don't add clsx/tailwind-merge.
 - Server logic uses TanStack Start `createServerFn`. `submitContact` in `src/lib/contact.ts` validates with Zod but only returns `{ ok: true }`; the home newsletter has a TODO — no email/CRM delivery exists.
-- `src/data/home.ts`, `about.ts`, `work.ts`, `legal.ts`, `brand.ts`, and social links in `footer/content.ts` contain explicitly marked placeholder/TODO content. Don't treat it as real or rewrite it unless the task is about that content. `services.ts` is the real service catalog.
+- `src/data/home.ts`, `about.ts`, `work.ts`, `legal.ts`, `brand.ts`, and social links in `footer/content.ts` contain explicitly marked placeholder/TODO content. Don't treat it as real or rewrite it unless the task is about that content. `services.ts` contains the initial service catalog.
 
 ## Scope and safety
 

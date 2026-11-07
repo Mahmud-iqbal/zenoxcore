@@ -11,20 +11,28 @@ import {
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
-import { categories } from '@/data/services';
 import { formatMediumDate } from '@/lib/date';
 import { absoluteUrl } from '@/lib/seo';
+import type { ServiceCategoryRecord } from '@/lib/services';
 import { cn } from '@/lib/utils';
 import type { PublicPostResult } from '@/server/blog/functions';
 
 type PostData = Extract<PublicPostResult, { kind: 'post' }>;
 
-export function PostDetail({ data }: { data: PostData }) {
+export function PostDetail({
+	data,
+	serviceCategories,
+}: {
+	data: PostData;
+	serviceCategories: ServiceCategoryRecord[];
+}) {
 	const { post, isPreview, relatedPosts, adjacent } = data;
 	const url = absoluteUrl(`/blog/${post.slug}`);
 	const showToc = post.toc.length >= 3;
 	const relatedServices = post.relatedServiceSlugs.flatMap((slug) => {
-		const service = categories.find((category) => category.slug === slug);
+		const service = serviceCategories.find(
+			(category) => category.slug === slug,
+		);
 		return service ? [service] : [];
 	});
 	const publishedDay = post.publishedAt?.slice(0, 10);

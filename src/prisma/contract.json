@@ -20,8 +20,20 @@
 			"model": "BlogSlugRedirect",
 			"namespace": "public"
 		},
+		"contact_enquiry": {
+			"model": "ContactEnquiry",
+			"namespace": "public"
+		},
 		"lead": {
 			"model": "Lead",
+			"namespace": "public"
+		},
+		"newsletter_subscriber": {
+			"model": "NewsletterSubscriber",
+			"namespace": "public"
+		},
+		"service_category": {
+			"model": "ServiceCategory",
 			"namespace": "public"
 		},
 		"session": {
@@ -678,6 +690,171 @@
 							"table": "blog_slug_redirect"
 						}
 					},
+					"ContactEnquiry": {
+						"fields": {
+							"budget": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 40
+									}
+								}
+							},
+							"company": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"consent": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/bool@1",
+									"kind": "scalar"
+								}
+							},
+							"consentAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"email": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 320
+									}
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"message": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"name": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 100
+									}
+								}
+							},
+							"projectType": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 80
+									}
+								}
+							},
+							"serviceName": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 160
+									}
+								}
+							},
+							"serviceSlug": {
+								"nullable": true,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"status": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 16
+									}
+								}
+							}
+						},
+						"relations": {},
+						"storage": {
+							"fields": {
+								"budget": {
+									"column": "budget"
+								},
+								"company": {
+									"column": "company"
+								},
+								"consent": {
+									"column": "consent"
+								},
+								"consentAt": {
+									"column": "consent_at"
+								},
+								"createdAt": {
+									"column": "created_at"
+								},
+								"email": {
+									"column": "email"
+								},
+								"id": {
+									"column": "id"
+								},
+								"message": {
+									"column": "message"
+								},
+								"name": {
+									"column": "name"
+								},
+								"projectType": {
+									"column": "project_type"
+								},
+								"serviceName": {
+									"column": "service_name"
+								},
+								"serviceSlug": {
+									"column": "service_slug"
+								},
+								"status": {
+									"column": "status"
+								}
+							},
+							"namespaceId": "public",
+							"table": "contact_enquiry"
+						}
+					},
 					"Lead": {
 						"fields": {
 							"address": {
@@ -861,6 +1038,209 @@
 							},
 							"namespaceId": "public",
 							"table": "lead"
+						}
+					},
+					"NewsletterSubscriber": {
+						"fields": {
+							"consentAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"email": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 320
+									}
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"status": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 16
+									}
+								}
+							},
+							"updatedAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							}
+						},
+						"relations": {},
+						"storage": {
+							"fields": {
+								"consentAt": {
+									"column": "consent_at"
+								},
+								"createdAt": {
+									"column": "created_at"
+								},
+								"email": {
+									"column": "email"
+								},
+								"id": {
+									"column": "id"
+								},
+								"status": {
+									"column": "status"
+								},
+								"updatedAt": {
+									"column": "updated_at"
+								}
+							},
+							"namespaceId": "public",
+							"table": "newsletter_subscriber"
+						}
+					},
+					"ServiceCategory": {
+						"fields": {
+							"blurb": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 400
+									}
+								}
+							},
+							"createdAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							},
+							"groups": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/jsonb@1",
+									"kind": "scalar"
+								}
+							},
+							"iconKey": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 40
+									}
+								}
+							},
+							"id": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"name": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 160
+									}
+								}
+							},
+							"outcomes": {
+								"many": {
+									"elementNullable": false
+								},
+								"nullable": false,
+								"type": {
+									"codecId": "pg/text@1",
+									"kind": "scalar"
+								}
+							},
+							"slug": {
+								"nullable": false,
+								"type": {
+									"codecId": "sql/varchar@1",
+									"kind": "scalar",
+									"typeParams": {
+										"length": 120
+									}
+								}
+							},
+							"sortOrder": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/int4@1",
+									"kind": "scalar"
+								}
+							},
+							"updatedAt": {
+								"nullable": false,
+								"type": {
+									"codecId": "pg/timestamptz-string@1",
+									"kind": "scalar"
+								}
+							}
+						},
+						"relations": {},
+						"storage": {
+							"fields": {
+								"blurb": {
+									"column": "blurb"
+								},
+								"createdAt": {
+									"column": "created_at"
+								},
+								"groups": {
+									"column": "service_groups"
+								},
+								"iconKey": {
+									"column": "icon_key"
+								},
+								"id": {
+									"column": "id"
+								},
+								"name": {
+									"column": "name"
+								},
+								"outcomes": {
+									"column": "outcomes"
+								},
+								"slug": {
+									"column": "slug"
+								},
+								"sortOrder": {
+									"column": "sort_order"
+								},
+								"updatedAt": {
+									"column": "updated_at"
+								}
+							},
+							"namespaceId": "public",
+							"table": "service_category"
 						}
 					},
 					"Session": {
@@ -1894,6 +2274,128 @@
 								}
 							]
 						},
+						"contact_enquiry": {
+							"columns": {
+								"budget": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 40
+									}
+								},
+								"company": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 120
+									}
+								},
+								"consent": {
+									"codecId": "pg/bool@1",
+									"dataType": "pg/bool",
+									"nullable": false
+								},
+								"consent_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"email": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 320
+									}
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"message": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"nullable": false
+								},
+								"name": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 100
+									}
+								},
+								"project_type": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 80
+									}
+								},
+								"service_name": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 160
+									}
+								},
+								"service_slug": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": true,
+									"typeParams": {
+										"length": 120
+									}
+								},
+								"status": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"default": {
+										"kind": "literal",
+										"value": "new"
+									},
+									"nullable": false,
+									"typeParams": {
+										"length": 16
+									}
+								}
+							},
+							"foreignKeys": [],
+							"indexes": [
+								{
+									"columns": ["created_at"],
+									"name": "idx_contact_enquiry_created",
+									"unique": false
+								}
+							],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "contact_enquiry_pkey"
+							},
+							"uniques": []
+						},
 						"lead": {
 							"columns": {
 								"address": {
@@ -2030,6 +2532,190 @@
 								"name": "lead_pkey"
 							},
 							"uniques": []
+						},
+						"newsletter_subscriber": {
+							"columns": {
+								"consent_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"email": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 320
+									}
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"status": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"default": {
+										"kind": "literal",
+										"value": "active"
+									},
+									"nullable": false,
+									"typeParams": {
+										"length": 16
+									}
+								},
+								"updated_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								}
+							},
+							"foreignKeys": [],
+							"indexes": [],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "newsletter_subscriber_pkey"
+							},
+							"uniques": [
+								{
+									"columns": ["email"],
+									"name": "newsletter_subscriber_email_key"
+								}
+							]
+						},
+						"service_category": {
+							"checks": [
+								{
+									"expression": "array_position(\"outcomes\", NULL) IS NULL",
+									"name": "service_category_outcomes_elem_not_null_f6da8c1f",
+									"prefix": "service_category_outcomes_elem_not_null"
+								}
+							],
+							"columns": {
+								"blurb": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 400
+									}
+								},
+								"created_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"icon_key": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 40
+									}
+								},
+								"id": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"expression": "autoincrement()",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"name": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 160
+									}
+								},
+								"outcomes": {
+									"codecId": "pg/text@1",
+									"dataType": "pg/text",
+									"default": {
+										"kind": "literal",
+										"value": []
+									},
+									"many": {
+										"elementNullable": false
+									},
+									"nullable": false
+								},
+								"service_groups": {
+									"codecId": "pg/jsonb@1",
+									"dataType": "pg/jsonb",
+									"default": {
+										"expression": "'[]'::jsonb",
+										"kind": "function"
+									},
+									"nullable": false
+								},
+								"slug": {
+									"codecId": "sql/varchar@1",
+									"dataType": "pg/varchar",
+									"nullable": false,
+									"typeParams": {
+										"length": 120
+									}
+								},
+								"sort_order": {
+									"codecId": "pg/int4@1",
+									"dataType": "pg/int4",
+									"default": {
+										"kind": "literal",
+										"value": 0
+									},
+									"nullable": false
+								},
+								"updated_at": {
+									"codecId": "pg/timestamptz-string@1",
+									"dataType": "pg/timestamptz",
+									"default": {
+										"expression": "now()",
+										"kind": "function"
+									},
+									"nullable": false
+								}
+							},
+							"foreignKeys": [],
+							"indexes": [],
+							"primaryKey": {
+								"columns": ["id"],
+								"name": "service_category_pkey"
+							},
+							"uniques": [
+								{
+									"columns": ["slug"],
+									"name": "service_category_slug_key"
+								}
+							]
 						},
 						"session": {
 							"columns": {
@@ -2397,7 +3083,7 @@
 				"kind": "postgres-schema"
 			}
 		},
-		"storageHash": "897563c7e985435a0394a6482e95cd6c0f6491dd7b6df5b7ab64ac64c6c21768"
+		"storageHash": "7d63d45f70706b9e727f26d6a71c3dff275885a6dbd893edec38e9052ccbd79c"
 	},
 	"execution": {
 		"executionHash": "35dcdd40f855c7d916ca057b91c350d7318ca583933eaf95864eb343b1045ebd",

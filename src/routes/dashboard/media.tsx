@@ -17,7 +17,7 @@ function MediaRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Media'
-			description='Browse and manage the images uploaded to Cloudinary.'
+			description='A shared media library is not enabled. Images are managed through the existing Blog and Work upload flows.'
 		/>
 	);
 }

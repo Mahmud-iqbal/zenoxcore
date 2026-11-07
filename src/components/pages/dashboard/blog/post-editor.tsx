@@ -41,6 +41,7 @@ import {
 	seoChecks,
 	slugify,
 } from '@/lib/blog';
+import type { ServiceCategoryRecord } from '@/lib/services';
 import { cn } from '@/lib/utils';
 import {
 	createPostFn,
@@ -55,10 +56,11 @@ import { useImageUpload } from './use-image-upload';
 
 type Props = {
 	categories: BlogCategory[];
+	serviceCategories: ServiceCategoryRecord[];
 	post?: BlogPostFull;
 };
 
-export function PostEditorPage({ categories, post }: Props) {
+export function PostEditorPage({ categories, serviceCategories, post }: Props) {
 	const navigate = useNavigate();
 	const router = useRouter();
 	const [form, setForm] = useState<PostFormState>(() => formFromPost(post));
@@ -512,7 +514,12 @@ export function PostEditorPage({ categories, post }: Props) {
 					data-lenis-prevent
 					className='lg:max-h-[calc(100svh-8rem)] lg:overflow-y-auto lg:pr-1'
 				>
-					<SeoPanel value={form} onChange={patch} checks={checks} />
+					<SeoPanel
+						value={form}
+						onChange={patch}
+						checks={checks}
+						serviceCategories={serviceCategories}
+					/>
 				</aside>
 			</div>
 		</div>

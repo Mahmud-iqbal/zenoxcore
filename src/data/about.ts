@@ -6,11 +6,6 @@ import {
 	IconUsersGroup,
 } from '@tabler/icons-react';
 
-/*
- * PLACEHOLDER CONTENT: the timeline and team below are examples only.
- * Replace them with your real milestones and people before launch.
- */
-
 export const values: { title: string; body: string; icon: Icon }[] = [
 	{
 		title: 'We ship, not just show',
@@ -34,44 +29,6 @@ export const values: { title: string; body: string; icon: Icon }[] = [
 	},
 ];
 
-export const timeline = [
-	{
-		year: '20XX',
-		title: 'The beginning',
-		body: 'Replace with how and why ZenoxCore started.',
-	},
-	{
-		year: '20XX',
-		title: 'First big project',
-		body: 'Replace with an early milestone or client win.',
-	},
-	{
-		year: '20XX',
-		title: 'Growing the team',
-		body: 'Replace with when you expanded your services or team.',
-	},
-	{
-		year: 'Today',
-		title: 'Where we are now',
-		body: 'Replace with what you are focused on today.',
-	},
-];
+export const timeline: { year: string; title: string; body: string }[] = [];
 
-export const team = [
-	{ name: 'Team Member', role: 'Founder', bio: 'Replace with a one-line bio.' },
-	{
-		name: 'Team Member',
-		role: 'Design lead',
-		bio: 'Replace with a one-line bio.',
-	},
-	{
-		name: 'Team Member',
-		role: 'Engineering lead',
-		bio: 'Replace with a one-line bio.',
-	},
-	{
-		name: 'Team Member',
-		role: 'Growth lead',
-		bio: 'Replace with a one-line bio.',
-	},
-];
+export const team: { name: string; role: string; bio: string }[] = [];

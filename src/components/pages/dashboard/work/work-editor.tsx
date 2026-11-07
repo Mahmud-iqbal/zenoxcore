@@ -32,7 +32,7 @@ import {
 	NativeSelectOption,
 } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { categories as serviceCategories } from '@/data/services';
+import type { ServiceCategoryRecord } from '@/lib/services';
 import { cn } from '@/lib/utils';
 import {
 	type WorkProject,
@@ -113,7 +113,13 @@ function formToInput(form: WorkFormState): WorkProjectInput {
 	};
 }
 
-export function WorkEditorPage({ project }: { project?: WorkProject }) {
+export function WorkEditorPage({
+	project,
+	serviceCategories,
+}: {
+	project?: WorkProject;
+	serviceCategories: ServiceCategoryRecord[];
+}) {
 	const router = useRouter();
 	const navigate = useNavigate();
 	const [form, setForm] = useState<WorkFormState>(() => workToForm(project));
@@ -126,6 +132,9 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 	const { upload, uploading, error: uploadError } = useImageUpload();
 
 	const dirty = JSON.stringify(form) !== baseline;
+	const selectedServiceExists = serviceCategories.some(
+		(service) => service.slug === form.serviceSlug,
+	);
 
 	function update<K extends keyof WorkFormState>(
 		key: K,
@@ -331,12 +340,13 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 					<WorkField
 						label='Service'
 						htmlFor='work-service'
-						hint='Controls the service link in the case study.'
+						hint='Required. Controls the service link in the case study.'
 					>
 						<NativeSelect
 							id='work-service'
 							className='w-full'
 							value={form.serviceSlug}
+							required
 							onChange={(event) => {
 								const serviceSlug = event.target.value;
 								const service = serviceCategories.find(
@@ -352,12 +362,24 @@ export function WorkEditorPage({ project }: { project?: WorkProject }) {
 							<NativeSelectOption value=''>
 								Select a service…
 							</NativeSelectOption>
+							{form.serviceSlug && !selectedServiceExists ? (
+								<NativeSelectOption value={form.serviceSlug}>
+									{form.category || form.serviceSlug} (unavailable — choose a
+									replacement)
+								</NativeSelectOption>
+							) : null}
 							{serviceCategories.map((service) => (
 								<NativeSelectOption key={service.slug} value={service.slug}>
 									{service.name}
 								</NativeSelectOption>
 							))}
 						</NativeSelect>
+						{form.serviceSlug && !selectedServiceExists ? (
+							<p role='alert' className='text-xs text-destructive'>
+								This project points to a service that no longer exists. Choose
+								an available service before saving.
+							</p>
+						) : null}
 					</WorkField>
 					<WorkField label='Category' htmlFor='work-category'>
 						<Input

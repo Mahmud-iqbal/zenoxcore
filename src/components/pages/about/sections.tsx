@@ -12,7 +12,7 @@ import {
 	CardTitle,
 } from '@/components/ui/card';
 import { team, timeline, values } from '@/data/about';
-import { categories } from '@/data/services';
+import type { ServiceCategory } from '@/data/services';
 
 const SECTION = 'container mx-auto px-4 py-20 lg:py-28';
 
@@ -76,6 +76,8 @@ export function Values() {
 /* ------------------------------ Story ------------------------------ */
 
 export function Story() {
+	if (timeline.length === 0) return null;
+
 	return (
 		<section className={SECTION} aria-labelledby='about-story'>
 			<div className='grid gap-12 lg:grid-cols-[0.8fr_1.2fr]'>
@@ -119,6 +121,8 @@ export function Story() {
 /* ------------------------------ Team ------------------------------ */
 
 export function Team() {
+	if (team.length === 0) return null;
+
 	return (
 		<section
 			className='border-y border-border bg-card/40'
@@ -164,7 +168,7 @@ export function Team() {
 
 /* ------------------------------ Expertise ------------------------------ */
 
-export function Expertise() {
+export function Expertise({ categories }: { categories: ServiceCategory[] }) {
 	return (
 		<section className={SECTION} aria-labelledby='about-expertise'>
 			<div className='flex flex-wrap items-end justify-between gap-6'>

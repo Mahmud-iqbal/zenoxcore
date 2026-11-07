@@ -171,3 +171,48 @@ model WorkProject {
   @@index([featured], map: "idx_work_project_featured")
   @@map("work_project")
 }
+
+model ServiceCategory {
+  id        Int               @id(map: "service_category_pkey") @default(autoincrement())
+  slug      VarChar(120)       @unique(map: "service_category_slug_key")
+  name      VarChar(160)
+  iconKey   VarChar(40)        @map("icon_key")
+  blurb     VarChar(400)
+  outcomes  String[]           @default([])
+  groups    Jsonb              @default(sql`'[]'::jsonb`) @map("service_groups")
+  sortOrder Int                @default(0) @map("sort_order")
+  createdAt TimestamptzString  @default(now()) @map("created_at")
+  updatedAt TimestamptzString  @default(now()) @map("updated_at")
+
+  @@map("service_category")
+}
+
+model ContactEnquiry {
+  id          Int               @id(map: "contact_enquiry_pkey") @default(autoincrement())
+  name        VarChar(100)
+  email       VarChar(320)
+  company     VarChar(120)?
+  projectType VarChar(80)?       @map("project_type")
+  serviceSlug VarChar(120)?     @map("service_slug")
+  serviceName VarChar(160)?     @map("service_name")
+  budget      VarChar(40)?
+  message     String
+  consent     Boolean
+  consentAt   TimestamptzString  @default(now()) @map("consent_at")
+  status      VarChar(16)        @default("new")
+  createdAt   TimestamptzString  @default(now()) @map("created_at")
+
+  @@index([createdAt], map: "idx_contact_enquiry_created")
+  @@map("contact_enquiry")
+}
+
+model NewsletterSubscriber {
+  id        Int               @id(map: "newsletter_subscriber_pkey") @default(autoincrement())
+  email     VarChar(320)      @unique(map: "newsletter_subscriber_email_key")
+  status    VarChar(16)       @default("active")
+  consentAt TimestamptzString @default(now()) @map("consent_at")
+  createdAt TimestamptzString @default(now()) @map("created_at")
+  updatedAt TimestamptzString @default(now()) @map("updated_at")
+
+  @@map("newsletter_subscriber")
+}

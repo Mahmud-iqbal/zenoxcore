@@ -17,7 +17,7 @@ function HomePageRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Home page'
-			description='Edit the hero, stats, process and other sections shown on the home page.'
+			description='Homepage section editing is not enabled. The public homepage content is maintained in the project source.'
 		/>
 	);
 }

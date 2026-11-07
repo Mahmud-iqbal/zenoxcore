@@ -8,6 +8,7 @@ import {
 	seo,
 } from '@/lib/seo';
 import type { WorkProject } from '@/lib/work';
+import { listPublicServiceCategoriesFn } from '@/server/services/functions';
 import {
 	getPublicWorkProjectFn,
 	listPublicWorkProjectsFn,
@@ -35,13 +36,17 @@ export const Route = createFileRoute('/__public/work/$id')({
 		const id = Number.parseInt(params.id, 10);
 		if (!Number.isInteger(id) || id < 1) throw notFound();
 
-		const [project, projects] = await Promise.all([
+		const [project, projects, services] = await Promise.all([
 			getPublicWorkProjectFn({ data: { id } }),
 			listPublicWorkProjectsFn(),
+			listPublicServiceCategoriesFn(),
 		]);
 		if (!project) throw notFound();
 
-		return { project, related: relatedProjects(project, projects) };
+		const service =
+			services.find((category) => category.slug === project.serviceSlug) ??
+			null;
+		return { project, related: relatedProjects(project, projects), service };
 	},
 	head: ({ loaderData, params }) => {
 		if (!loaderData) {
@@ -96,6 +101,6 @@ export const Route = createFileRoute('/__public/work/$id')({
 });
 
 function WorkDetailRoute() {
-	const { project, related } = Route.useLoaderData();
-	return <WorkDetail project={project} related={related} />;
+	const { project, related, service } = Route.useLoaderData();
+	return <WorkDetail project={project} related={related} service={service} />;
 }

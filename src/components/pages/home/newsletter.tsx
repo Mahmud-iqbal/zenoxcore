@@ -1,28 +1,24 @@
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { z } from 'zod';
-
+import { contact } from '@/components/layout/footer/content';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-
-const newsletterSchema = z.object({
-	email: z
-		.string()
-		.trim()
-		.min(1, 'Please enter your email address.')
-		.pipe(z.email('Please enter a valid email address.')),
-});
+import { newsletterSchema } from '@/lib/newsletter';
+import { subscribeToNewsletterFn } from '@/server/newsletter/functions';
 
 export default function Newsletter() {
 	const [email, setEmail] = useState('');
+	const [consent, setConsent] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 
 	const onSubmit: React.ComponentProps<'form'>['onSubmit'] = async (event) => {
 		event.preventDefault();
 
-		const result = newsletterSchema.safeParse({ email });
+		const result = newsletterSchema.safeParse({ email, consent });
 
 		if (!result.success) {
 			toast.error(result.error.issues[0]?.message ?? 'Invalid email address.');
@@ -32,15 +28,12 @@ export default function Newsletter() {
 		setSubmitting(true);
 
 		try {
-			// TODO: Call your TanStack Start server function here.
-			// Example:
-			// await subscribeToNewsletter({ data: result.data });
-
-			// Move this success toast after the real API call.
-			toast.success('Thanks! Check your inbox to confirm.');
+			await subscribeToNewsletterFn({ data: result.data });
+			toast.success('Your email has been added to the subscriber list.');
 			setEmail('');
+			setConsent(false);
 		} catch {
-			toast.error('Something went wrong. Please try again.');
+			toast.error('Unable to save your subscription. Please try again.');
 		} finally {
 			setSubmitting(false);
 		}
@@ -58,21 +51,22 @@ export default function Newsletter() {
 							id='home-newsletter'
 							className='text-2xl font-semibold tracking-tight md:text-3xl'
 						>
-							Get practical ideas in your inbox
+							Join our subscriber list
 						</h2>
 
 						<p className='mt-2 text-muted-foreground'>
-							Short notes on building, automating and growing online. No spam,
-							and you can unsubscribe any time.
+							Your email will be saved for future newsletter updates. Newsletter
+							delivery and confirmation emails are not configured yet. To
+							withdraw consent or request removal, email{' '}
+							<a className='underline' href={`mailto:${contact.email}`}>
+								{contact.email}
+							</a>
+							.
 						</p>
 					</div>
 
-					<form
-						onSubmit={onSubmit}
-						noValidate
-						className='flex flex-col gap-3 sm:flex-row sm:items-start'
-					>
-						<Field className='min-w-0 flex-1 gap-2'>
+					<form onSubmit={onSubmit} noValidate className='flex flex-col gap-3'>
+						<Field className='min-w-0 gap-2'>
 							<FieldLabel htmlFor='newsletter-email'>Email address</FieldLabel>
 
 							<Input
@@ -86,14 +80,32 @@ export default function Newsletter() {
 								className='h-11'
 								disabled={submitting}
 							/>
-
-							<FieldDescription>Unsubscribe any time.</FieldDescription>
 						</Field>
+
+						<label
+							htmlFor='newsletter-consent'
+							className='flex cursor-pointer items-start gap-2 text-sm text-muted-foreground'
+						>
+							<Checkbox
+								id='newsletter-consent'
+								checked={consent}
+								onCheckedChange={(checked) => setConsent(checked === true)}
+								disabled={submitting}
+							/>
+							<span>
+								I agree to have my email saved as a ZenoxCore newsletter
+								subscriber and to receive newsletter emails. See our{' '}
+								<Link to='/privacy' className='underline'>
+									Privacy Policy
+								</Link>
+								.
+							</span>
+						</label>
 
 						<Button
 							type='submit'
 							size='lg'
-							className='h-11 sm:mt-7'
+							className='h-11 self-start'
 							disabled={submitting}
 						>
 							{submitting ? 'Subscribing...' : 'Subscribe'}

@@ -7,6 +7,7 @@
 // strings.
 import type { WorkProject, WorkProjectInput } from '@/lib/work';
 import { q, withTransaction } from '@/server/db';
+import { SERVICE_CATALOG_LOCK } from '@/server/db-locks';
 
 type WorkProjectRow = {
 	id: number;
@@ -67,8 +68,17 @@ export async function getWorkProjectById(
 
 export async function createWorkProject(
 	input: WorkProjectInput,
-): Promise<WorkProject | null> {
+): Promise<{ project: WorkProject | null; reason?: 'service-not-found' }> {
 	return withTransaction(async (tx) => {
+		await tx.query('SELECT pg_advisory_xact_lock($1)', [SERVICE_CATALOG_LOCK]);
+		const service = await tx.query<{ slug: string }>(
+			'SELECT slug FROM service_category WHERE slug = $1 LIMIT 1',
+			[input.serviceSlug],
+		);
+		if (!service.rows[0]) {
+			return { project: null, reason: 'service-not-found' };
+		}
+
 		if (input.featured) {
 			await tx.query(
 				'UPDATE work_project SET featured = false WHERE featured = true',
@@ -94,15 +104,24 @@ export async function createWorkProject(
 				input.image ?? null,
 			],
 		);
-		return res.rows[0] ? rowToProject(res.rows[0]) : null;
+		return { project: res.rows[0] ? rowToProject(res.rows[0]) : null };
 	});
 }
 
 export async function updateWorkProject(
 	id: number,
 	input: WorkProjectInput,
-): Promise<WorkProject | null> {
+): Promise<{ project: WorkProject | null; reason?: 'service-not-found' }> {
 	return withTransaction(async (tx) => {
+		await tx.query('SELECT pg_advisory_xact_lock($1)', [SERVICE_CATALOG_LOCK]);
+		const service = await tx.query<{ slug: string }>(
+			'SELECT slug FROM service_category WHERE slug = $1 LIMIT 1',
+			[input.serviceSlug],
+		);
+		if (!service.rows[0]) {
+			return { project: null, reason: 'service-not-found' };
+		}
+
 		if (input.featured) {
 			await tx.query(
 				'UPDATE work_project SET featured = false WHERE featured = true AND id != $1',
@@ -132,7 +151,7 @@ export async function updateWorkProject(
 				input.image ?? null,
 			],
 		);
-		return res.rows[0] ? rowToProject(res.rows[0]) : null;
+		return { project: res.rows[0] ? rowToProject(res.rows[0]) : null };
 	});
 }
 

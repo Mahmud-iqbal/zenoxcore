@@ -35,7 +35,7 @@ export function parseWorkRatio(value: unknown): WorkRatio | undefined {
 		: undefined;
 }
 
-/** Display fields shared by database rows and the static example projects. */
+/** Display fields shared by database rows and public work components. */
 export type WorkProjectContent = {
 	title: string;
 	category: string;

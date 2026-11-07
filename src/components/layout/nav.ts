@@ -65,18 +65,11 @@ export const serviceNav: NavItem[] = [
 		description: 'Websites and web apps built to load fast, rank and convert.',
 	},
 	{
-		title: 'Custom Software & SaaS',
+		title: 'Digital Marketing',
 		href: '/services/$slug',
-		params: { slug: 'custom-software-saas' },
+		params: { slug: 'digital-marketing' },
 		description:
-			'Products and internal systems built around the way your business works.',
-	},
-	{
-		title: 'AI Services',
-		href: '/services/$slug',
-		params: { slug: 'ai-services' },
-		description:
-			'Chatbots, assistants and agents that answer, qualify and write for you.',
+			'Digital marketing services that help your business reach and convert customers.',
 	},
 	{
 		title: 'SEO & Growth',
@@ -84,6 +77,10 @@ export const serviceNav: NavItem[] = [
 		params: { slug: 'seo-growth' },
 		description:
 			'Technical audits and content strategy that turn search traffic into customers.',
+	},
+	{
+		title: 'All services',
+		href: '/services',
 	},
 ];
 

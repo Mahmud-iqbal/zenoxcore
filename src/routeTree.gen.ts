@@ -28,6 +28,7 @@ import { Route as DashboardMediaRouteImport } from './routes/dashboard/media'
 import { Route as DashboardNavigationRouteImport } from './routes/dashboard/navigation'
 import { Route as DashboardServicesRouteImport } from './routes/dashboard/services'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
+import { Route as DashboardSubscribersRouteImport } from './routes/dashboard/subscribers'
 import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
 import { Route as _publicBlogIndexRouteImport } from './routes/__public/blog/index'
 import { Route as _publicBlogSlugRouteImport } from './routes/__public/blog/$slug'
@@ -47,12 +48,14 @@ import { Route as DashboardPagesContactRouteImport } from './routes/dashboard/pa
 import { Route as DashboardPagesHomeRouteImport } from './routes/dashboard/pages/home'
 import { Route as DashboardPagesPrivacyRouteImport } from './routes/dashboard/pages/privacy'
 import { Route as DashboardPagesTermsRouteImport } from './routes/dashboard/pages/terms'
+import { Route as DashboardServicesNewRouteImport } from './routes/dashboard/services/new'
 import { Route as DashboardWorkIndexRouteImport } from './routes/dashboard/work/index'
 import { Route as DashboardWorkNewRouteImport } from './routes/dashboard/work/new'
 import { Route as MdBlogSlugRouteImport } from './routes/md/blog/$slug'
 import { Route as _publicBlogCategorySlugRouteImport } from './routes/__public/blog/category/$slug'
 import { Route as DashboardBlogIdEditRouteImport } from './routes/dashboard/blog/$id/edit'
 import { Route as DashboardLeadsIdEditRouteImport } from './routes/dashboard/leads/$id/edit'
+import { Route as DashboardServicesIdEditRouteImport } from './routes/dashboard/services/$id/edit'
 import { Route as DashboardWorkIdEditRouteImport } from './routes/dashboard/work/$id/edit'
 
 const _publicRouteRoute = _publicRouteRouteImport.update({
@@ -147,6 +150,11 @@ const DashboardServicesRoute = DashboardServicesRouteImport.update({
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardSubscribersRoute = DashboardSubscribersRouteImport.update({
+  id: '/subscribers',
+  path: '/subscribers',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardUsersRoute = DashboardUsersRouteImport.update({
@@ -244,6 +252,11 @@ const DashboardPagesTermsRoute = DashboardPagesTermsRouteImport.update({
   path: '/pages/terms',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardServicesNewRoute = DashboardServicesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => DashboardServicesRoute,
+} as any)
 const DashboardWorkIndexRoute = DashboardWorkIndexRouteImport.update({
   id: '/work/',
   path: '/work/',
@@ -274,6 +287,11 @@ const DashboardLeadsIdEditRoute = DashboardLeadsIdEditRouteImport.update({
   path: '/leads/$id/edit',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardServicesIdEditRoute = DashboardServicesIdEditRouteImport.update({
+  id: '/$id/edit',
+  path: '/$id/edit',
+  getParentRoute: () => DashboardServicesRoute,
+} as any)
 const DashboardWorkIdEditRoute = DashboardWorkIdEditRouteImport.update({
   id: '/work/$id/edit',
   path: '/work/$id/edit',
@@ -296,8 +314,9 @@ export interface FileRoutesByFullPath {
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
-  '/dashboard/services': typeof DashboardServicesRoute
+  '/dashboard/services': typeof DashboardServicesRouteWithChildren
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/blog/$slug': typeof _publicBlogSlugRoute
@@ -312,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/pages/home': typeof DashboardPagesHomeRoute
   '/dashboard/pages/privacy': typeof DashboardPagesPrivacyRoute
   '/dashboard/pages/terms': typeof DashboardPagesTermsRoute
+  '/dashboard/services/new': typeof DashboardServicesNewRoute
   '/dashboard/work/new': typeof DashboardWorkNewRoute
   '/md/blog/$slug': typeof MdBlogSlugRoute
   '/blog/': typeof _publicBlogIndexRoute
@@ -324,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/blog/category/$slug': typeof _publicBlogCategorySlugRoute
   '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
   '/dashboard/leads/$id/edit': typeof DashboardLeadsIdEditRoute
+  '/dashboard/services/$id/edit': typeof DashboardServicesIdEditRoute
   '/dashboard/work/$id/edit': typeof DashboardWorkIdEditRoute
 }
 export interface FileRoutesByTo {
@@ -339,8 +360,9 @@ export interface FileRoutesByTo {
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
-  '/dashboard/services': typeof DashboardServicesRoute
+  '/dashboard/services': typeof DashboardServicesRouteWithChildren
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/': typeof _publicIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -356,6 +378,7 @@ export interface FileRoutesByTo {
   '/dashboard/pages/home': typeof DashboardPagesHomeRoute
   '/dashboard/pages/privacy': typeof DashboardPagesPrivacyRoute
   '/dashboard/pages/terms': typeof DashboardPagesTermsRoute
+  '/dashboard/services/new': typeof DashboardServicesNewRoute
   '/dashboard/work/new': typeof DashboardWorkNewRoute
   '/md/blog/$slug': typeof MdBlogSlugRoute
   '/blog': typeof _publicBlogIndexRoute
@@ -368,6 +391,7 @@ export interface FileRoutesByTo {
   '/blog/category/$slug': typeof _publicBlogCategorySlugRoute
   '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
   '/dashboard/leads/$id/edit': typeof DashboardLeadsIdEditRoute
+  '/dashboard/services/$id/edit': typeof DashboardServicesIdEditRoute
   '/dashboard/work/$id/edit': typeof DashboardWorkIdEditRoute
 }
 export interface FileRoutesById {
@@ -387,8 +411,9 @@ export interface FileRoutesById {
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
-  '/dashboard/services': typeof DashboardServicesRoute
+  '/dashboard/services': typeof DashboardServicesRouteWithChildren
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/users': typeof DashboardUsersRoute
   '/__public/': typeof _publicIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -404,6 +429,7 @@ export interface FileRoutesById {
   '/dashboard/pages/home': typeof DashboardPagesHomeRoute
   '/dashboard/pages/privacy': typeof DashboardPagesPrivacyRoute
   '/dashboard/pages/terms': typeof DashboardPagesTermsRoute
+  '/dashboard/services/new': typeof DashboardServicesNewRoute
   '/dashboard/work/new': typeof DashboardWorkNewRoute
   '/md/blog/$slug': typeof MdBlogSlugRoute
   '/__public/blog/': typeof _publicBlogIndexRoute
@@ -416,6 +442,7 @@ export interface FileRoutesById {
   '/__public/blog/category/$slug': typeof _publicBlogCategorySlugRoute
   '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
   '/dashboard/leads/$id/edit': typeof DashboardLeadsIdEditRoute
+  '/dashboard/services/$id/edit': typeof DashboardServicesIdEditRoute
   '/dashboard/work/$id/edit': typeof DashboardWorkIdEditRoute
 }
 export interface FileRouteTypes {
@@ -438,6 +465,7 @@ export interface FileRouteTypes {
     | '/dashboard/navigation'
     | '/dashboard/services'
     | '/dashboard/settings'
+    | '/dashboard/subscribers'
     | '/dashboard/users'
     | '/dashboard/'
     | '/blog/$slug'
@@ -452,6 +480,7 @@ export interface FileRouteTypes {
     | '/dashboard/pages/home'
     | '/dashboard/pages/privacy'
     | '/dashboard/pages/terms'
+    | '/dashboard/services/new'
     | '/dashboard/work/new'
     | '/md/blog/$slug'
     | '/blog/'
@@ -464,6 +493,7 @@ export interface FileRouteTypes {
     | '/blog/category/$slug'
     | '/dashboard/blog/$id/edit'
     | '/dashboard/leads/$id/edit'
+    | '/dashboard/services/$id/edit'
     | '/dashboard/work/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -481,6 +511,7 @@ export interface FileRouteTypes {
     | '/dashboard/navigation'
     | '/dashboard/services'
     | '/dashboard/settings'
+    | '/dashboard/subscribers'
     | '/dashboard/users'
     | '/'
     | '/dashboard'
@@ -496,6 +527,7 @@ export interface FileRouteTypes {
     | '/dashboard/pages/home'
     | '/dashboard/pages/privacy'
     | '/dashboard/pages/terms'
+    | '/dashboard/services/new'
     | '/dashboard/work/new'
     | '/md/blog/$slug'
     | '/blog'
@@ -508,6 +540,7 @@ export interface FileRouteTypes {
     | '/blog/category/$slug'
     | '/dashboard/blog/$id/edit'
     | '/dashboard/leads/$id/edit'
+    | '/dashboard/services/$id/edit'
     | '/dashboard/work/$id/edit'
   id:
     | '__root__'
@@ -528,6 +561,7 @@ export interface FileRouteTypes {
     | '/dashboard/navigation'
     | '/dashboard/services'
     | '/dashboard/settings'
+    | '/dashboard/subscribers'
     | '/dashboard/users'
     | '/__public/'
     | '/dashboard/'
@@ -543,6 +577,7 @@ export interface FileRouteTypes {
     | '/dashboard/pages/home'
     | '/dashboard/pages/privacy'
     | '/dashboard/pages/terms'
+    | '/dashboard/services/new'
     | '/dashboard/work/new'
     | '/md/blog/$slug'
     | '/__public/blog/'
@@ -555,6 +590,7 @@ export interface FileRouteTypes {
     | '/__public/blog/category/$slug'
     | '/dashboard/blog/$id/edit'
     | '/dashboard/leads/$id/edit'
+    | '/dashboard/services/$id/edit'
     | '/dashboard/work/$id/edit'
   fileRoutesById: FileRoutesById
 }
@@ -704,6 +740,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/subscribers': {
+      id: '/dashboard/subscribers'
+      path: '/subscribers'
+      fullPath: '/dashboard/subscribers'
+      preLoaderRoute: typeof DashboardSubscribersRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/users': {
       id: '/dashboard/users'
       path: '/users'
@@ -837,6 +880,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPagesTermsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/services/new': {
+      id: '/dashboard/services/new'
+      path: '/new'
+      fullPath: '/dashboard/services/new'
+      preLoaderRoute: typeof DashboardServicesNewRouteImport
+      parentRoute: typeof DashboardServicesRoute
+    }
     '/dashboard/work/': {
       id: '/dashboard/work/'
       path: '/work'
@@ -878,6 +928,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/leads/$id/edit'
       preLoaderRoute: typeof DashboardLeadsIdEditRouteImport
       parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/services/$id/edit': {
+      id: '/dashboard/services/$id/edit'
+      path: '/$id/edit'
+      fullPath: '/dashboard/services/$id/edit'
+      preLoaderRoute: typeof DashboardServicesIdEditRouteImport
+      parentRoute: typeof DashboardServicesRoute
     }
     '/dashboard/work/$id/edit': {
       id: '/dashboard/work/$id/edit'
@@ -936,12 +993,26 @@ const _publicRouteRouteWithChildren = _publicRouteRoute._addFileChildren(
   _publicRouteRouteChildren,
 )
 
+interface DashboardServicesRouteChildren {
+  DashboardServicesNewRoute: typeof DashboardServicesNewRoute
+  DashboardServicesIdEditRoute: typeof DashboardServicesIdEditRoute
+}
+
+const DashboardServicesRouteChildren: DashboardServicesRouteChildren = {
+  DashboardServicesNewRoute: DashboardServicesNewRoute,
+  DashboardServicesIdEditRoute: DashboardServicesIdEditRoute,
+}
+
+const DashboardServicesRouteWithChildren =
+  DashboardServicesRoute._addFileChildren(DashboardServicesRouteChildren)
+
 interface DashboardRouteRouteChildren {
   DashboardEnquiriesRoute: typeof DashboardEnquiriesRoute
   DashboardMediaRoute: typeof DashboardMediaRoute
   DashboardNavigationRoute: typeof DashboardNavigationRoute
-  DashboardServicesRoute: typeof DashboardServicesRoute
+  DashboardServicesRoute: typeof DashboardServicesRouteWithChildren
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardSubscribersRoute: typeof DashboardSubscribersRoute
   DashboardUsersRoute: typeof DashboardUsersRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardBlogCategoriesRoute: typeof DashboardBlogCategoriesRoute
@@ -966,8 +1037,9 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardEnquiriesRoute: DashboardEnquiriesRoute,
   DashboardMediaRoute: DashboardMediaRoute,
   DashboardNavigationRoute: DashboardNavigationRoute,
-  DashboardServicesRoute: DashboardServicesRoute,
+  DashboardServicesRoute: DashboardServicesRouteWithChildren,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardSubscribersRoute: DashboardSubscribersRoute,
   DashboardUsersRoute: DashboardUsersRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardBlogCategoriesRoute: DashboardBlogCategoriesRoute,

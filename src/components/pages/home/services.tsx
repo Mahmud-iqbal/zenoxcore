@@ -16,10 +16,8 @@ import {
 	CarouselContent,
 	CarouselItem,
 } from '@/components/ui/carousel';
-import { categories, flatItems } from '@/data/services';
+import { flatItems, type ServiceCategory } from '@/data/services';
 import { Head } from './sections';
-
-type Category = (typeof categories)[number];
 
 const HUES = [305, 285, 320, 295, 275, 330];
 const ITEM = 'basis-[82%] pl-4 min-[480px]:basis-88 sm:basis-84';
@@ -32,7 +30,7 @@ function ServiceCard({
 	category: c,
 	hue,
 }: {
-	category: Category;
+	category: ServiceCategory;
 	hue: number;
 }) {
 	return (
@@ -83,7 +81,11 @@ function ServiceCard({
 	);
 }
 
-export default function Services() {
+export default function Services({
+	categories,
+}: {
+	categories: ServiceCategory[];
+}) {
 	const featured = categories.slice(0, HUES.length);
 	const [api, setApi] = useState<CarouselApi>();
 	const [plugins] = useState(() => [

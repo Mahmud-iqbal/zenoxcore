@@ -6,12 +6,12 @@ import { ContactForm } from './form';
 
 const NEXT_STEPS = [
 	{
-		title: 'We read your message',
-		body: 'A real person reads every enquiry. No autoresponder loop.',
+		title: 'Your message is saved',
+		body: 'Your enquiry is stored in the admin inbox so the team can review it.',
 	},
 	{
-		title: 'We reply with next steps',
-		body: 'You get a straight answer on fit, timing and what to do next.',
+		title: 'We follow up',
+		body: 'The team will reply with a clear next step after reviewing your message.',
 	},
 	{
 		title: 'We scope the work',
@@ -19,7 +19,11 @@ const NEXT_STEPS = [
 	},
 ];
 
-export function ContactPage() {
+export function ContactPage({
+	service,
+}: {
+	service?: { slug: string; name: string };
+}) {
 	return (
 		<div>
 			<section className='relative overflow-hidden border-b border-border'>
@@ -77,7 +81,8 @@ export function ContactPage() {
 								<span>
 									<span className='block font-medium'>Response time</span>
 									<span className='text-muted-foreground'>
-										Usually within one working day.
+										Email notifications are not configured yet, so replies may
+										take longer.
 									</span>
 								</span>
 							</div>
@@ -118,7 +123,7 @@ export function ContactPage() {
 					</Card>
 				</div>
 
-				<ContactForm />
+				<ContactForm service={service} />
 			</section>
 		</div>
 	);

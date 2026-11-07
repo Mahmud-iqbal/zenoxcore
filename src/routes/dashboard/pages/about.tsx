@@ -17,7 +17,7 @@ function AboutPageRoute() {
 	return (
 		<DashboardPlaceholder
 			title='About page'
-			description='Edit the values, timeline and team sections shown on the about page.'
+			description='About-page editing is not enabled. The public page content is maintained in the project source.'
 		/>
 	);
 }

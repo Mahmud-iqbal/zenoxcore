@@ -27,6 +27,7 @@ export const contactSchema = z.object({
 	email: z
 		.string()
 		.trim()
+		.toLowerCase()
 		.min(1, 'Please enter your email address.')
 		.pipe(z.email('Please enter a valid email address.')),
 	company: z
@@ -38,6 +39,12 @@ export const contactSchema = z.object({
 		.enum(PROJECT_TYPES, 'Please choose a project type.')
 		.optional(),
 	budget: z.enum(BUDGETS, 'Please choose a budget range.').optional(),
+	serviceSlug: z
+		.string()
+		.max(120)
+		.refine(
+			(value) => value === '' || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value),
+		),
 	message: z
 		.string()
 		.trim()
@@ -52,8 +59,13 @@ export type ContactFormValues = z.infer<typeof contactSchema>;
 
 export const submitContact = createServerFn({ method: 'POST' })
 	.validator(contactSchema)
-	.handler(async () => {
-		// TODO: deliver the enquiry by email, CRM or ticketing integration.
-		// Keep personal data out of server logs.
-		return { ok: true as const };
+	.handler(async ({ data }) => {
+		const parsed = contactSchema.parse(data);
+		const { createContactEnquiry } = await import('@/server/enquiries/db');
+		const { runSafe } = await import('@/server/fn-utils');
+		return runSafe(async () => {
+			const enquiry = await createContactEnquiry(parsed);
+			if (!enquiry) throw new Error('Could not save contact enquiry.');
+			return { ok: true as const };
+		});
 	});

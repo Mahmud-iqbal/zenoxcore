@@ -29,6 +29,7 @@ The dev server runs at http://localhost:3000.
 | `bun --bun run check` | **Format + lint + fix everything — run this before every commit** |
 | `bun --bun run typecheck` | Type-check without emitting output |
 | `bun run generate-routes` | Regenerate the route tree |
+| `bun --bun run db:init` | Create database tables from the Prisma contract |
 
 ## 3. Branching — the golden rule
 
@@ -125,6 +126,11 @@ src/
 ```
 
 Server-side logic uses TanStack Start's `createServerFn`. Routing is file-based: to add a route, add a file in `src/routes/`.
+
+Service categories and their public detail pages are database-backed and managed
+from **Dashboard → Services**. The first service read seeds an empty
+`service_category` table from `src/data/services.ts`; create the table by
+applying the Prisma contract with `bun --bun run db:init`.
 
 ## 9. Pull requests
 

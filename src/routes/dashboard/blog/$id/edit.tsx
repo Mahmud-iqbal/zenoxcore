@@ -4,19 +4,21 @@ import { buttonVariants } from '@/components/ui/button';
 import { SITE_NAME, seo } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 import { getAdminPostFn, listAdminCategoriesFn } from '@/server/blog/functions';
+import { listServiceCategoriesFn } from '@/server/services/functions';
 
 export const Route = createFileRoute('/dashboard/blog/$id/edit')({
 	loader: async ({ params }) => {
 		const id = Number.parseInt(params.id, 10);
 		if (!Number.isInteger(id) || id < 1) throw notFound();
 
-		const [post, categories] = await Promise.all([
+		const [post, categories, serviceCategories] = await Promise.all([
 			getAdminPostFn({ data: { id } }),
 			listAdminCategoriesFn(),
+			listServiceCategoriesFn(),
 		]);
 		if (!post) throw notFound();
 
-		return { post, categories };
+		return { post, categories, serviceCategories };
 	},
 	head: ({ loaderData }) =>
 		seo({
@@ -30,10 +32,14 @@ export const Route = createFileRoute('/dashboard/blog/$id/edit')({
 });
 
 function EditPostRoute() {
-	const { post, categories } = Route.useLoaderData();
+	const { post, categories, serviceCategories } = Route.useLoaderData();
 	return (
 		<div className='flex flex-1 flex-col p-4 pt-0'>
-			<PostEditorPage categories={categories} post={post} />
+			<PostEditorPage
+				categories={categories}
+				serviceCategories={serviceCategories}
+				post={post}
+			/>
 		</div>
 	);
 }

@@ -17,7 +17,7 @@ function NavigationRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Navigation'
-			description='Manage the header and footer links shown across the site.'
+			description='Navigation editing is not enabled. Site links are maintained in the project source.'
 		/>
 	);
 }

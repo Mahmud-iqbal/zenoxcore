@@ -17,7 +17,7 @@ function TermsPageRoute() {
 	return (
 		<DashboardPlaceholder
 			title='Terms of service'
-			description='Edit the terms of service document shown on the public site.'
+			description='Legal pages are intentionally static. Update their content through the project source after appropriate review.'
 		/>
 	);
 }

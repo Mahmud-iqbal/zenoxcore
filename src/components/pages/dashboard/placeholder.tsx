@@ -7,8 +7,7 @@ type DashboardPlaceholderProps = {
 };
 
 /**
- * Temporary page for dashboard sections whose real functionality has not
- * been built yet. Shows up in place of the future admin screen.
+ * Direct-route notice for dashboard sections that are not enabled.
  */
 export function DashboardPlaceholder({
 	title,
@@ -25,7 +24,7 @@ export function DashboardPlaceholder({
 					{description}
 				</p>
 				<Badge variant='secondary' className='mt-6'>
-					Coming soon
+					Not enabled
 				</Badge>
 			</div>
 		</div>

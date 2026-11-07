@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { categories } from '@/data/services';
 import { site } from '@/data/site';
 import { absoluteUrl, indexablePages, SITE_URL } from '@/lib/seo';
 import { listLlmsPostsFn } from '@/server/blog/functions';
+import { listPublicServiceCategoriesFn } from '@/server/services/functions';
 
 type LlmsPost = Awaited<ReturnType<typeof listLlmsPostsFn>>[number];
 
@@ -25,7 +25,10 @@ function blogSection(posts: LlmsPost[]): string {
 		.join('\n');
 }
 
-function buildLlmsTxt(posts: LlmsPost[]) {
+function buildLlmsTxt(
+	posts: LlmsPost[],
+	categories: Awaited<ReturnType<typeof listPublicServiceCategoriesFn>>,
+) {
 	const pages = indexablePages
 		.map((page) => `- [${page.name}](${absoluteUrl(page.path)})`)
 		.join('\n');
@@ -73,19 +76,24 @@ export const Route = createFileRoute('/llms.txt')({
 	server: {
 		handlers: {
 			GET: async () => {
-				let posts: LlmsPost[] = [];
 				try {
-					posts = await listLlmsPostsFn({ data: { limit: 50 } });
+					const [posts, categories] = await Promise.all([
+						listLlmsPostsFn({ data: { limit: 50 } }),
+						listPublicServiceCategoriesFn(),
+					]);
+					return new Response(buildLlmsTxt(posts, categories), {
+						headers: {
+							'content-type': 'text/plain; charset=utf-8',
+							'cache-control': 'public, max-age=3600',
+						},
+					});
 				} catch (error) {
-					console.error('[llms] could not load blog posts:', error);
+					console.error('[llms] could not load public data:', error);
+					return new Response('Service unavailable', {
+						status: 503,
+						headers: { 'cache-control': 'no-store' },
+					});
 				}
-
-				return new Response(buildLlmsTxt(posts), {
-					headers: {
-						'content-type': 'text/plain; charset=utf-8',
-						'cache-control': 'public, max-age=3600',
-					},
-				});
 			},
 		},
 	},

@@ -2,14 +2,10 @@ import {
 	type Icon,
 	IconArticle,
 	IconBriefcase,
-	IconFileText,
 	IconInbox,
 	IconLayoutDashboard,
-	IconPhoto,
-	IconSettings,
-	IconSitemap,
+	IconMail,
 	IconUserSearch,
-	IconUsers,
 	IconWorld,
 } from '@tabler/icons-react';
 import type { FileRouteTypes } from '@/routeTree.gen';
@@ -47,18 +43,6 @@ export const dashboardNav: DashboardNavGroup[] = [
 		label: 'Content',
 		items: [
 			{
-				title: 'Pages',
-				to: '/dashboard/pages',
-				icon: IconFileText,
-				items: [
-					{ title: 'Home', to: '/dashboard/pages/home' },
-					{ title: 'About', to: '/dashboard/pages/about' },
-					{ title: 'Contact', to: '/dashboard/pages/contact' },
-					{ title: 'Terms', to: '/dashboard/pages/terms' },
-					{ title: 'Privacy', to: '/dashboard/pages/privacy' },
-				],
-			},
-			{
 				title: 'Blog',
 				to: '/dashboard/blog',
 				icon: IconArticle,
@@ -70,7 +54,6 @@ export const dashboardNav: DashboardNavGroup[] = [
 			},
 			{ title: 'Work', to: '/dashboard/work', icon: IconBriefcase },
 			{ title: 'Services', to: '/dashboard/services', icon: IconWorld },
-			{ title: 'Media', to: '/dashboard/media', icon: IconPhoto },
 		],
 	},
 	{
@@ -81,18 +64,8 @@ export const dashboardNav: DashboardNavGroup[] = [
 		label: 'Inbox',
 		items: [
 			{ title: 'Enquiries', to: '/dashboard/enquiries', icon: IconInbox },
+			{ title: 'Subscribers', to: '/dashboard/subscribers', icon: IconMail },
 		],
-	},
-	{
-		label: 'Site',
-		items: [
-			{ title: 'Navigation', to: '/dashboard/navigation', icon: IconSitemap },
-			{ title: 'Settings', to: '/dashboard/settings', icon: IconSettings },
-		],
-	},
-	{
-		label: 'Admin',
-		items: [{ title: 'Users', to: '/dashboard/users', icon: IconUsers }],
 	},
 ];
 

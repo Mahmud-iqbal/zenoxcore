@@ -23,6 +23,34 @@ export type ServiceCategory = {
 	groups: ServiceGroup[];
 };
 
+export const SERVICE_ICONS = {
+	world: IconWorld,
+	code: IconCode,
+	robot: IconRobot,
+	automation: IconSettingsAutomation,
+	speakerphone: IconSpeakerphone,
+	search: IconSearch,
+	target: IconTarget,
+	sitemap: IconSitemap,
+	compass: IconCompass,
+	chartLine: IconChartLine,
+	lifebuoy: IconLifebuoy,
+} as const;
+
+export type ServiceIconKey = keyof typeof SERVICE_ICONS;
+
+export function serviceIconKey(icon: Icon): ServiceIconKey {
+	const entry = Object.entries(SERVICE_ICONS).find(
+		([, component]) => component === icon,
+	);
+	if (!entry) throw new Error('Unsupported service icon');
+	return entry[0] as ServiceIconKey;
+}
+
+export function serviceIcon(iconKey: ServiceIconKey): Icon {
+	return SERVICE_ICONS[iconKey];
+}
+
 // Services marked "High" priority in the service sheet.
 export const MOST_REQUESTED = new Set([
 	'Corporate Website',
