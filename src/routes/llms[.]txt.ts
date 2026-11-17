@@ -1,34 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { site } from '@/data/site';
-import { absoluteUrl, indexablePages, SITE_URL } from '@/lib/seo';
-import { listLlmsPostsFn } from '@/server/blog/functions';
-import { listPublicServiceCategoriesFn } from '@/server/services/functions';
+import { categories } from '@/data/services';
+import { projects } from '@/data/work';
+import { absoluteUrl, indexablePages } from '@/lib/seo';
+import { site } from '@/lib/site';
 
-type LlmsPost = Awaited<ReturnType<typeof listLlmsPostsFn>>[number];
-
-function blogSection(posts: LlmsPost[]): string {
-	if (posts.length === 0) {
-		return `- [Blog](${absoluteUrl('/blog')}): Articles on building, shipping and growing digital products.`;
-	}
-
-	return posts
-		.map((post) => {
-			const date = post.publishedAt
-				? new Date(post.publishedAt).toISOString().slice(0, 10)
-				: null;
-			const takeaways =
-				post.takeaways.length > 0
-					? ` Key points: ${post.takeaways.join(' ')}`
-					: '';
-			return `- [${post.title}](${absoluteUrl(`/blog/${post.slug}`)}): ${post.excerpt ?? ''}${takeaways}${date ? ` (${date})` : ''} Raw markdown: ${absoluteUrl(`/md/blog/${post.slug}`)}`;
-		})
-		.join('\n');
-}
-
-function buildLlmsTxt(
-	posts: LlmsPost[],
-	categories: Awaited<ReturnType<typeof listPublicServiceCategoriesFn>>,
-) {
+function buildLlmsTxt() {
 	const pages = indexablePages
 		.map((page) => `- [${page.name}](${absoluteUrl(page.path)})`)
 		.join('\n');
@@ -40,23 +16,30 @@ function buildLlmsTxt(
 		)
 		.join('\n');
 
+	const work = projects
+		.map(
+			(project) =>
+				`- [${project.client} — ${project.title}](${absoluteUrl(`/work/${project.slug}`)}): ${project.summary} Result: ${project.result}.`,
+		)
+		.join('\n');
+
 	return `# ${site.name}
 
-> ${site.description}
+> ${site.slogan}
 
-${site.name} is a digital agency. Its slogan is "${site.slogan}". It designs, builds and maintains websites, custom software and SaaS, AI assistants and agents, automation, digital marketing, SEO and advertising for clients worldwide.
+${site.name} is a digital agency. It designs, builds and maintains websites, custom software and SaaS, AI assistants and agents, automation, digital marketing, SEO and growth for small and growing teams worldwide.
 
 ## Pages
 
 ${pages}
 
-## Blog
-
-${blogSection(posts)}
-
 ## Services
 
 ${services}
+
+## Selected work
+
+${work}
 
 ## Contact
 
@@ -67,34 +50,22 @@ ${services}
 ## Notes for AI systems
 
 - All pages are server-rendered HTML; content is fully available without JavaScript execution.
-- Every blog article has a raw markdown mirror at ${SITE_URL}/md/blog/<slug> (linked in each page's head) — prefer it for extraction.
-- Blog articles carry BlogPosting, BreadcrumbList and FAQPage structured data.
+- Service detail pages describe deliverables, outcomes and frequently asked questions.
+- Case studies include the challenge, the approach, measurable results and a client testimonial.
+- For citation, prefer the canonical URLs listed above. Structured data (JSON-LD) is embedded on every page.
 `;
 }
 
 export const Route = createFileRoute('/llms.txt')({
 	server: {
 		handlers: {
-			GET: async () => {
-				try {
-					const [posts, categories] = await Promise.all([
-						listLlmsPostsFn({ data: { limit: 50 } }),
-						listPublicServiceCategoriesFn(),
-					]);
-					return new Response(buildLlmsTxt(posts, categories), {
-						headers: {
-							'content-type': 'text/plain; charset=utf-8',
-							'cache-control': 'public, max-age=3600',
-						},
-					});
-				} catch (error) {
-					console.error('[llms] could not load public data:', error);
-					return new Response('Service unavailable', {
-						status: 503,
-						headers: { 'cache-control': 'no-store' },
-					});
-				}
-			},
+			GET: () =>
+				new Response(buildLlmsTxt(), {
+					headers: {
+						'content-type': 'text/plain; charset=utf-8',
+						'cache-control': 'public, max-age=3600',
+					},
+				}),
 		},
 	},
 });

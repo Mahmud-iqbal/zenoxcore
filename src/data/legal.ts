@@ -1,4 +1,4 @@
-import { site } from '@/data/site';
+import { site } from '@/lib/site';
 
 /*
  * PLACEHOLDER CONTENT: these documents are a starting point, not legal advice.

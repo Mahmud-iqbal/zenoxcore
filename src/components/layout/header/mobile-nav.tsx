@@ -35,10 +35,13 @@ export function MobileNav() {
 					</Button>
 				}
 			/>
-			{/* gap-0 removes the sheet's default gap so borders sit flush */}
-			<SheetContent side='right' className='gap-0'>
+			{/* Explicit width keeps the sheet inside small viewports. */}
+			<SheetContent
+				side='right'
+				className='w-[min(22rem,92vw)] gap-0 overflow-x-hidden sm:max-w-sm'
+			>
 				{/* h-16 matches the header; pr-14 keeps the logo clear of the close button */}
-				<SheetHeader className='h-16 justify-center border-b px-6 py-0 pr-14'>
+				<SheetHeader className='h-16 shrink-0 justify-center border-b px-6 py-0 pr-14'>
 					<Logo />
 					<SheetTitle className='sr-only'>ZenoxCore navigation</SheetTitle>
 					<SheetDescription className='sr-only'>
@@ -46,65 +49,37 @@ export function MobileNav() {
 					</SheetDescription>
 				</SheetHeader>
 
-				{/* Scrolls on short screens while the CTA stays pinned below */}
+				{/* min-h-0 lets the list scroll instead of pushing the footer out */}
 				<nav
-					className='flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4'
+					className='flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4'
 					aria-label='Mobile'
 				>
-					{mainNav.map((item) => {
-						const isServiceSlug =
-							item.href === '/services/$slug' &&
-							'params' in item &&
-							item.params !== undefined;
-						return isServiceSlug ? (
-							<Link
-								key={item.href}
-								to='/services/$slug'
-								params={item.params as { slug: string }}
-								preload='intent'
-								activeProps={{ className: 'bg-muted/60 text-foreground' }}
-								inactiveProps={{ className: 'text-muted-foreground' }}
-								onClick={() => setOpen(false)}
-								className={cn(
-									'flex flex-col gap-0.5 rounded-md px-2 py-3 transition-colors hover:bg-muted hover:text-foreground',
-									focusRing,
-								)}
-							>
-								<span className='text-base font-medium'>{item.title}</span>
-								<span className='text-sm leading-snug text-muted-foreground'>
-									{item.description}
-								</span>
-							</Link>
-						) : (
-							<Link
-								key={item.href}
-								to={item.href}
-								preload='intent'
-								activeProps={{ className: 'bg-muted/60 text-foreground' }}
-								inactiveProps={{ className: 'text-muted-foreground' }}
-								onClick={() => setOpen(false)}
-								className={cn(
-									'flex flex-col gap-0.5 rounded-md px-2 py-3 transition-colors hover:bg-muted hover:text-foreground',
-									focusRing,
-								)}
-							>
-								<span className='text-base font-medium'>{item.title}</span>
-								<span className='text-sm leading-snug text-muted-foreground'>
-									{item.description}
-								</span>
-							</Link>
-						);
-					})}
+					{mainNav.map((item) => (
+						<Link
+							key={item.title}
+							to={item.href}
+							preload='intent'
+							activeProps={{ className: 'bg-muted/60 text-foreground' }}
+							inactiveProps={{ className: 'text-muted-foreground' }}
+							onClick={() => setOpen(false)}
+							className={cn(
+								'flex items-center rounded-md px-3 py-3 text-base font-medium transition-colors hover:bg-muted hover:text-foreground',
+								focusRing,
+							)}
+						>
+							{item.title}
+						</Link>
+					))}
 				</nav>
 
-				<SheetFooter className='border-t px-6 py-4'>
+				<SheetFooter className='shrink-0 border-t px-6 py-4'>
 					<Link
 						to='/contact'
 						preload='intent'
 						onClick={() => setOpen(false)}
 						className={cn(buttonVariants(), 'w-full')}
 					>
-						Contact Us
+						Start A Project
 					</Link>
 				</SheetFooter>
 			</SheetContent>

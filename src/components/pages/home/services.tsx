@@ -1,178 +1,86 @@
-import {
-	IconArrowLeft,
-	IconArrowRight,
-	IconArrowUpRight,
-} from '@tabler/icons-react';
+import { IconArrowRight, IconCheck } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import Autoplay from 'embla-carousel-autoplay';
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
-import * as m from 'motion/react-m';
-import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
-	Carousel,
-	type CarouselApi,
-	CarouselContent,
-	CarouselItem,
-} from '@/components/ui/carousel';
-import { flatItems, type ServiceCategory } from '@/data/services';
-import { Head } from './sections';
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card';
+import { homeServiceCards } from '@/data/home';
+import { SectionHeading } from './section-heading';
 
-const HUES = [305, 285, 320, 295, 275, 330];
-const ITEM = 'basis-[82%] pl-4 min-[480px]:basis-88 sm:basis-84';
-const CARD = 'h-104 rounded-3xl p-5 sm:h-112 sm:p-7';
-
-const gradient = (hue: number) =>
-	`linear-gradient(165deg, oklch(0.34 0.14 ${hue}), oklch(0.18 0.045 ${hue}) 65%)`;
-
-function ServiceCard({
-	category: c,
-	hue,
-}: {
-	category: ServiceCategory;
-	hue: number;
-}) {
+export function Services() {
 	return (
-		<article
-			style={{ background: gradient(hue) }}
-			className={`${CARD} group relative flex flex-col overflow-hidden border border-white/10 text-white transition-transform duration-300 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50 motion-safe:md:hover:-translate-y-1`}
+		<section
+			id='services'
+			className='border-b border-border bg-background py-20 lg:py-24'
 		>
-			<c.icon
-				aria-hidden
-				stroke={1}
-				className='pointer-events-none absolute -right-8 -bottom-10 size-56 text-white/10 transition-transform duration-500 sm:-right-10 sm:-bottom-12 sm:size-72 motion-safe:md:group-hover:scale-110 motion-safe:md:group-hover:-rotate-6'
-			/>
-			<div className='relative flex items-start justify-between'>
-				<div className='flex size-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur sm:size-14'>
-					<c.icon className='size-6 sm:size-7' aria-hidden />
-				</div>
-				<span className='flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors group-hover:bg-chart-1 group-hover:text-background sm:size-10'>
-					<IconArrowUpRight className='size-4 sm:size-5' aria-hidden />
-				</span>
-			</div>
-
-			{/* Stretched link: the heading is the anchor text, the whole card is clickable. */}
-			<h3 className='relative mt-auto text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl'>
-				<Link
-					to='/services/$slug'
-					params={{ slug: c.slug }}
-					preload='intent'
-					className='outline-none after:absolute after:inset-0'
-				>
-					{c.name}
-				</Link>
-			</h3>
-			<p className='relative mt-2 line-clamp-3 text-sm leading-relaxed text-white/70 sm:mt-3'>
-				{c.blurb}
-			</p>
-			<ul className='relative mt-4 flex flex-wrap gap-1.5 sm:mt-5'>
-				{flatItems(c)
-					.slice(0, 3)
-					.map((s) => (
-						<li key={s}>
-							<Badge variant='secondary' className='bg-black/30 text-white/85'>
-								{s}
-							</Badge>
-						</li>
-					))}
-			</ul>
-		</article>
-	);
-}
-
-export default function Services({
-	categories,
-}: {
-	categories: ServiceCategory[];
-}) {
-	const featured = categories.slice(0, HUES.length);
-	const [api, setApi] = useState<CarouselApi>();
-	const [plugins] = useState(() => [
-		Autoplay({
-			delay: 5000,
-			playOnInit: false,
-			stopOnInteraction: false,
-			stopOnMouseEnter: true,
-		}),
-	]);
-
-	return (
-		<LazyMotion features={domAnimation} strict>
-			<MotionConfig reducedMotion='user'>
-				<section
-					aria-labelledby='home-services'
-					className='container mx-auto px-4 py-14 sm:py-20 lg:py-28'
-				>
-					<Head
-						id='home-services'
-						title='Everything from first website to automated operations'
+			<div className='container mx-auto px-4'>
+				<div className='flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between'>
+					<SectionHeading
+						eyebrow='What we do'
+						title={
+							<>
+								Everything you need to{' '}
+								<span className='text-brand-accent'>grow online</span>.
+							</>
+						}
+						description='From the first line of code to the campaigns that bring people in. One team, end to end.'
 					/>
-
-					<m.div
-						initial={{ opacity: 0, y: 24 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true, amount: 0.15 }}
-						transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-						className='mt-10 md:mt-24'
+					<Link
+						to='/services'
+						className={buttonVariants({ variant: 'outline' })}
 					>
-						<Carousel
-							opts={{ align: 'start' }}
-							plugins={plugins}
-							setApi={setApi}
-							aria-label='Our services'
-						>
-							<CarouselContent className='-ml-4 py-2'>
-								{featured.map((c, i) => (
-									<CarouselItem key={c.slug} className={ITEM}>
-										<ServiceCard category={c} hue={HUES[i]} />
-									</CarouselItem>
-								))}
+						All services <IconArrowRight className='size-4' />
+					</Link>
+				</div>
 
-								<CarouselItem className={ITEM}>
-									<Link
-										to='/services'
-										preload='intent'
-										className={`${CARD} group flex flex-col items-start justify-end border-2 border-dashed border-border transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none`}
-									>
-										<span className='flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-1 sm:size-14'>
-											<IconArrowRight
-												className='size-6 sm:size-7'
+				<div className='mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+					{homeServiceCards.map((service, index) => (
+						<Card
+							key={service.title}
+							className='group h-full border border-border transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5'
+						>
+							<CardHeader>
+								<div className='flex items-start justify-between gap-3'>
+									<span className='flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+										<service.icon
+											className='size-5'
+											stroke={1.75}
+											aria-hidden
+										/>
+									</span>
+									<Badge variant='outline' className='font-mono text-[10px]'>
+										0{index + 1}
+									</Badge>
+								</div>
+								<CardTitle className='mt-4 text-lg'>{service.title}</CardTitle>
+								<CardDescription>{service.blurb}</CardDescription>
+							</CardHeader>
+							<CardContent className='mt-auto'>
+								<ul className='space-y-2 border-t border-border pt-4'>
+									{service.points.map((point) => (
+										<li
+											key={point}
+											className='flex items-center gap-2 text-sm text-muted-foreground'
+										>
+											<IconCheck
+												className='size-3.5 shrink-0 text-primary'
+												stroke={2.5}
 												aria-hidden
 											/>
-										</span>
-										<span className='mt-5 text-2xl font-semibold tracking-tight text-balance sm:mt-6 sm:text-3xl'>
-											See all {categories.length} services
-										</span>
-										<span className='mt-2 text-sm text-muted-foreground sm:text-base'>
-											Websites to AI agents to ongoing support.
-										</span>
-									</Link>
-								</CarouselItem>
-							</CarouselContent>
-						</Carousel>
-
-						<div className='mt-6 flex justify-end gap-2'>
-							<Button
-								variant='outline'
-								size='icon'
-								aria-label='Previous services'
-								onClick={() => api?.scrollPrev()}
-							>
-								<IconArrowLeft aria-hidden />
-							</Button>
-							<Button
-								variant='outline'
-								size='icon'
-								aria-label='Next services'
-								onClick={() => api?.scrollNext()}
-							>
-								<IconArrowRight aria-hidden />
-							</Button>
-						</div>
-					</m.div>
-				</section>
-			</MotionConfig>
-		</LazyMotion>
+											{point}
+										</li>
+									))}
+								</ul>
+							</CardContent>
+						</Card>
+					))}
+				</div>
+			</div>
+		</section>
 	);
 }

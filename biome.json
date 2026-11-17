@@ -1,9 +1,9 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
 	"vcs": {
-		"enabled": true,
+		"enabled": false,
 		"clientKind": "git",
-		"useIgnoreFile": true
+		"useIgnoreFile": false
 	},
 	"files": {
 		"ignoreUnknown": false,
@@ -13,11 +13,11 @@
 			"**/index.html",
 			"**/vite.config.ts",
 			"!**/src/routeTree.gen.ts",
-			"!**/src/components/ui/**/*",
 			"!**/src/styles.css",
 			"!**/src/prisma/contract.d.ts",
-			"!**/dist",
-			"!**/node_modules"
+			"!**/src/prisma/contract.json",
+			"!**/src/components/ui",
+			"!**/src/generated/**/*"
 		]
 	},
 	"formatter": {
@@ -36,7 +36,6 @@
 			}
 		}
 	},
-
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single",

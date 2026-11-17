@@ -1,1 +1,0 @@
-export const SERVICE_CATALOG_LOCK = 76_422_081;

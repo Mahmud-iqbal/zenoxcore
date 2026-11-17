@@ -9,67 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as _publicRouteRouteImport } from './routes/__public/route'
-import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
-import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as _publicIndexRouteImport } from './routes/__public/index'
-import { Route as _publicAboutRouteImport } from './routes/__public/about'
-import { Route as _publicContactRouteImport } from './routes/__public/contact'
-import { Route as _publicLoginRouteImport } from './routes/__public/login'
-import { Route as _publicPrivacyRouteImport } from './routes/__public/privacy'
-import { Route as _publicServicesRouteRouteImport } from './routes/__public/services/route'
-import { Route as _publicTermsRouteImport } from './routes/__public/terms'
-import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
-import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
-import { Route as DashboardMediaRouteImport } from './routes/dashboard/media'
-import { Route as DashboardNavigationRouteImport } from './routes/dashboard/navigation'
-import { Route as DashboardServicesRouteImport } from './routes/dashboard/services'
-import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
-import { Route as DashboardSubscribersRouteImport } from './routes/dashboard/subscribers'
-import { Route as DashboardUsersRouteImport } from './routes/dashboard/users'
-import { Route as _publicBlogIndexRouteImport } from './routes/__public/blog/index'
-import { Route as _publicBlogSlugRouteImport } from './routes/__public/blog/$slug'
-import { Route as _publicServicesIndexRouteImport } from './routes/__public/services/index'
-import { Route as _publicServicesSlugRouteImport } from './routes/__public/services/$slug'
-import { Route as _publicWorkIndexRouteImport } from './routes/__public/work/index'
-import { Route as _publicWorkIdRouteImport } from './routes/__public/work/$id'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as DashboardBlogIndexRouteImport } from './routes/dashboard/blog/index'
-import { Route as DashboardBlogCategoriesRouteImport } from './routes/dashboard/blog/categories'
-import { Route as DashboardBlogNewRouteImport } from './routes/dashboard/blog/new'
-import { Route as DashboardLeadsIndexRouteImport } from './routes/dashboard/leads/index'
-import { Route as DashboardLeadsNewRouteImport } from './routes/dashboard/leads/new'
-import { Route as DashboardPagesIndexRouteImport } from './routes/dashboard/pages/index'
-import { Route as DashboardPagesAboutRouteImport } from './routes/dashboard/pages/about'
-import { Route as DashboardPagesContactRouteImport } from './routes/dashboard/pages/contact'
-import { Route as DashboardPagesHomeRouteImport } from './routes/dashboard/pages/home'
-import { Route as DashboardPagesPrivacyRouteImport } from './routes/dashboard/pages/privacy'
-import { Route as DashboardPagesTermsRouteImport } from './routes/dashboard/pages/terms'
-import { Route as DashboardServicesNewRouteImport } from './routes/dashboard/services/new'
-import { Route as DashboardWorkIndexRouteImport } from './routes/dashboard/work/index'
-import { Route as DashboardWorkNewRouteImport } from './routes/dashboard/work/new'
-import { Route as MdBlogSlugRouteImport } from './routes/md/blog/$slug'
-import { Route as _publicBlogCategorySlugRouteImport } from './routes/__public/blog/category/$slug'
-import { Route as DashboardBlogIdEditRouteImport } from './routes/dashboard/blog/$id/edit'
-import { Route as DashboardLeadsIdEditRouteImport } from './routes/dashboard/leads/$id/edit'
-import { Route as DashboardServicesIdEditRouteImport } from './routes/dashboard/services/$id/edit'
-import { Route as DashboardWorkIdEditRouteImport } from './routes/dashboard/work/$id/edit'
+import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicSplatRouteImport } from './routes/_public/$'
+import { Route as PublicAboutRouteImport } from './routes/_public/about'
+import { Route as PublicBlogRouteImport } from './routes/_public/blog'
+import { Route as PublicContactRouteImport } from './routes/_public/contact'
+import { Route as PublicFaqRouteImport } from './routes/_public/faq'
+import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
+import { Route as PublicTermsRouteImport } from './routes/_public/terms'
+import { Route as PublicServicesIndexRouteImport } from './routes/_public/services/index'
+import { Route as PublicServicesSlugRouteImport } from './routes/_public/services/$slug'
+import { Route as PublicWorkIndexRouteImport } from './routes/_public/work/index'
+import { Route as PublicWorkSlugRouteImport } from './routes/_public/work/$slug'
 
-const _publicRouteRoute = _publicRouteRouteImport.update({
-  id: '/__public',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRouteRoute = DashboardRouteRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
-  id: '/feed.xml',
-  path: '/feed.xml',
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: '/_public',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
@@ -87,545 +45,189 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const _publicIndexRoute = _publicIndexRouteImport.update({
+const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => _publicRouteRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const _publicAboutRoute = _publicAboutRouteImport.update({
+const PublicSplatRoute = PublicSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicAboutRoute = PublicAboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => _publicRouteRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const _publicContactRoute = _publicContactRouteImport.update({
+const PublicBlogRoute = PublicBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicContactRoute = PublicContactRouteImport.update({
   id: '/contact',
   path: '/contact',
-  getParentRoute: () => _publicRouteRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const _publicLoginRoute = _publicLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => _publicRouteRoute,
+const PublicFaqRoute = PublicFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const _publicPrivacyRoute = _publicPrivacyRouteImport.update({
+const PublicPrivacyRoute = PublicPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => _publicRouteRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const _publicServicesRouteRoute = _publicServicesRouteRouteImport.update({
-  id: '/services',
-  path: '/services',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
-const _publicTermsRoute = _publicTermsRouteImport.update({
+const PublicTermsRoute = PublicTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => _publicRouteRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashboardRouteRoute,
+const PublicServicesIndexRoute = PublicServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const DashboardEnquiriesRoute = DashboardEnquiriesRouteImport.update({
-  id: '/enquiries',
-  path: '/enquiries',
-  getParentRoute: () => DashboardRouteRoute,
+const PublicServicesSlugRoute = PublicServicesSlugRouteImport.update({
+  id: '/services/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const DashboardMediaRoute = DashboardMediaRouteImport.update({
-  id: '/media',
-  path: '/media',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardNavigationRoute = DashboardNavigationRouteImport.update({
-  id: '/navigation',
-  path: '/navigation',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardServicesRoute = DashboardServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardSubscribersRoute = DashboardSubscribersRouteImport.update({
-  id: '/subscribers',
-  path: '/subscribers',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardUsersRoute = DashboardUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const _publicBlogIndexRoute = _publicBlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
-const _publicBlogSlugRoute = _publicBlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
-const _publicServicesIndexRoute = _publicServicesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => _publicServicesRouteRoute,
-} as any)
-const _publicServicesSlugRoute = _publicServicesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => _publicServicesRouteRoute,
-} as any)
-const _publicWorkIndexRoute = _publicWorkIndexRouteImport.update({
+const PublicWorkIndexRoute = PublicWorkIndexRouteImport.update({
   id: '/work/',
   path: '/work/',
-  getParentRoute: () => _publicRouteRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
-const _publicWorkIdRoute = _publicWorkIdRouteImport.update({
-  id: '/work/$id',
-  path: '/work/$id',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardBlogIndexRoute = DashboardBlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardBlogCategoriesRoute = DashboardBlogCategoriesRouteImport.update({
-  id: '/blog/categories',
-  path: '/blog/categories',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardBlogNewRoute = DashboardBlogNewRouteImport.update({
-  id: '/blog/new',
-  path: '/blog/new',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardLeadsIndexRoute = DashboardLeadsIndexRouteImport.update({
-  id: '/leads/',
-  path: '/leads/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardLeadsNewRoute = DashboardLeadsNewRouteImport.update({
-  id: '/leads/new',
-  path: '/leads/new',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPagesIndexRoute = DashboardPagesIndexRouteImport.update({
-  id: '/pages/',
-  path: '/pages/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPagesAboutRoute = DashboardPagesAboutRouteImport.update({
-  id: '/pages/about',
-  path: '/pages/about',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPagesContactRoute = DashboardPagesContactRouteImport.update({
-  id: '/pages/contact',
-  path: '/pages/contact',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPagesHomeRoute = DashboardPagesHomeRouteImport.update({
-  id: '/pages/home',
-  path: '/pages/home',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPagesPrivacyRoute = DashboardPagesPrivacyRouteImport.update({
-  id: '/pages/privacy',
-  path: '/pages/privacy',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardPagesTermsRoute = DashboardPagesTermsRouteImport.update({
-  id: '/pages/terms',
-  path: '/pages/terms',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardServicesNewRoute = DashboardServicesNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => DashboardServicesRoute,
-} as any)
-const DashboardWorkIndexRoute = DashboardWorkIndexRouteImport.update({
-  id: '/work/',
-  path: '/work/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardWorkNewRoute = DashboardWorkNewRouteImport.update({
-  id: '/work/new',
-  path: '/work/new',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const MdBlogSlugRoute = MdBlogSlugRouteImport.update({
-  id: '/md/blog/$slug',
-  path: '/md/blog/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const _publicBlogCategorySlugRoute = _publicBlogCategorySlugRouteImport.update({
-  id: '/blog/category/$slug',
-  path: '/blog/category/$slug',
-  getParentRoute: () => _publicRouteRoute,
-} as any)
-const DashboardBlogIdEditRoute = DashboardBlogIdEditRouteImport.update({
-  id: '/blog/$id/edit',
-  path: '/blog/$id/edit',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardLeadsIdEditRoute = DashboardLeadsIdEditRouteImport.update({
-  id: '/leads/$id/edit',
-  path: '/leads/$id/edit',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
-const DashboardServicesIdEditRoute = DashboardServicesIdEditRouteImport.update({
-  id: '/$id/edit',
-  path: '/$id/edit',
-  getParentRoute: () => DashboardServicesRoute,
-} as any)
-const DashboardWorkIdEditRoute = DashboardWorkIdEditRouteImport.update({
-  id: '/work/$id/edit',
-  path: '/work/$id/edit',
-  getParentRoute: () => DashboardRouteRoute,
+const PublicWorkSlugRoute = PublicWorkSlugRouteImport.update({
+  id: '/work/$slug',
+  path: '/work/$slug',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof _publicIndexRoute
-  '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/feed.xml': typeof FeedDotxmlRoute
+  '/': typeof PublicIndexRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/services': typeof _publicServicesRouteRouteWithChildren
-  '/about': typeof _publicAboutRoute
-  '/contact': typeof _publicContactRoute
-  '/login': typeof _publicLoginRoute
-  '/privacy': typeof _publicPrivacyRoute
-  '/terms': typeof _publicTermsRoute
-  '/dashboard/enquiries': typeof DashboardEnquiriesRoute
-  '/dashboard/media': typeof DashboardMediaRoute
-  '/dashboard/navigation': typeof DashboardNavigationRoute
-  '/dashboard/services': typeof DashboardServicesRouteWithChildren
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/subscribers': typeof DashboardSubscribersRoute
-  '/dashboard/users': typeof DashboardUsersRoute
-  '/dashboard/': typeof DashboardIndexRoute
-  '/blog/$slug': typeof _publicBlogSlugRoute
-  '/services/$slug': typeof _publicServicesSlugRoute
-  '/work/$id': typeof _publicWorkIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
-  '/dashboard/blog/new': typeof DashboardBlogNewRoute
-  '/dashboard/leads/new': typeof DashboardLeadsNewRoute
-  '/dashboard/pages/about': typeof DashboardPagesAboutRoute
-  '/dashboard/pages/contact': typeof DashboardPagesContactRoute
-  '/dashboard/pages/home': typeof DashboardPagesHomeRoute
-  '/dashboard/pages/privacy': typeof DashboardPagesPrivacyRoute
-  '/dashboard/pages/terms': typeof DashboardPagesTermsRoute
-  '/dashboard/services/new': typeof DashboardServicesNewRoute
-  '/dashboard/work/new': typeof DashboardWorkNewRoute
-  '/md/blog/$slug': typeof MdBlogSlugRoute
-  '/blog/': typeof _publicBlogIndexRoute
-  '/services/': typeof _publicServicesIndexRoute
-  '/work/': typeof _publicWorkIndexRoute
-  '/dashboard/blog/': typeof DashboardBlogIndexRoute
-  '/dashboard/leads/': typeof DashboardLeadsIndexRoute
-  '/dashboard/pages/': typeof DashboardPagesIndexRoute
-  '/dashboard/work/': typeof DashboardWorkIndexRoute
-  '/blog/category/$slug': typeof _publicBlogCategorySlugRoute
-  '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
-  '/dashboard/leads/$id/edit': typeof DashboardLeadsIdEditRoute
-  '/dashboard/services/$id/edit': typeof DashboardServicesIdEditRoute
-  '/dashboard/work/$id/edit': typeof DashboardWorkIdEditRoute
+  '/$': typeof PublicSplatRoute
+  '/about': typeof PublicAboutRoute
+  '/blog': typeof PublicBlogRoute
+  '/contact': typeof PublicContactRoute
+  '/faq': typeof PublicFaqRoute
+  '/privacy': typeof PublicPrivacyRoute
+  '/terms': typeof PublicTermsRoute
+  '/services/$slug': typeof PublicServicesSlugRoute
+  '/work/$slug': typeof PublicWorkSlugRoute
+  '/services/': typeof PublicServicesIndexRoute
+  '/work/': typeof PublicWorkIndexRoute
 }
 export interface FileRoutesByTo {
-  '/feed.xml': typeof FeedDotxmlRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/about': typeof _publicAboutRoute
-  '/contact': typeof _publicContactRoute
-  '/login': typeof _publicLoginRoute
-  '/privacy': typeof _publicPrivacyRoute
-  '/terms': typeof _publicTermsRoute
-  '/dashboard/enquiries': typeof DashboardEnquiriesRoute
-  '/dashboard/media': typeof DashboardMediaRoute
-  '/dashboard/navigation': typeof DashboardNavigationRoute
-  '/dashboard/services': typeof DashboardServicesRouteWithChildren
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/subscribers': typeof DashboardSubscribersRoute
-  '/dashboard/users': typeof DashboardUsersRoute
-  '/': typeof _publicIndexRoute
-  '/dashboard': typeof DashboardIndexRoute
-  '/blog/$slug': typeof _publicBlogSlugRoute
-  '/services/$slug': typeof _publicServicesSlugRoute
-  '/work/$id': typeof _publicWorkIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
-  '/dashboard/blog/new': typeof DashboardBlogNewRoute
-  '/dashboard/leads/new': typeof DashboardLeadsNewRoute
-  '/dashboard/pages/about': typeof DashboardPagesAboutRoute
-  '/dashboard/pages/contact': typeof DashboardPagesContactRoute
-  '/dashboard/pages/home': typeof DashboardPagesHomeRoute
-  '/dashboard/pages/privacy': typeof DashboardPagesPrivacyRoute
-  '/dashboard/pages/terms': typeof DashboardPagesTermsRoute
-  '/dashboard/services/new': typeof DashboardServicesNewRoute
-  '/dashboard/work/new': typeof DashboardWorkNewRoute
-  '/md/blog/$slug': typeof MdBlogSlugRoute
-  '/blog': typeof _publicBlogIndexRoute
-  '/services': typeof _publicServicesIndexRoute
-  '/work': typeof _publicWorkIndexRoute
-  '/dashboard/blog': typeof DashboardBlogIndexRoute
-  '/dashboard/leads': typeof DashboardLeadsIndexRoute
-  '/dashboard/pages': typeof DashboardPagesIndexRoute
-  '/dashboard/work': typeof DashboardWorkIndexRoute
-  '/blog/category/$slug': typeof _publicBlogCategorySlugRoute
-  '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
-  '/dashboard/leads/$id/edit': typeof DashboardLeadsIdEditRoute
-  '/dashboard/services/$id/edit': typeof DashboardServicesIdEditRoute
-  '/dashboard/work/$id/edit': typeof DashboardWorkIdEditRoute
+  '/$': typeof PublicSplatRoute
+  '/about': typeof PublicAboutRoute
+  '/blog': typeof PublicBlogRoute
+  '/contact': typeof PublicContactRoute
+  '/faq': typeof PublicFaqRoute
+  '/privacy': typeof PublicPrivacyRoute
+  '/terms': typeof PublicTermsRoute
+  '/': typeof PublicIndexRoute
+  '/services/$slug': typeof PublicServicesSlugRoute
+  '/work/$slug': typeof PublicWorkSlugRoute
+  '/services': typeof PublicServicesIndexRoute
+  '/work': typeof PublicWorkIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/__public': typeof _publicRouteRouteWithChildren
-  '/dashboard': typeof DashboardRouteRouteWithChildren
-  '/feed.xml': typeof FeedDotxmlRoute
+  '/_public': typeof PublicRouteRouteWithChildren
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/__public/services': typeof _publicServicesRouteRouteWithChildren
-  '/__public/about': typeof _publicAboutRoute
-  '/__public/contact': typeof _publicContactRoute
-  '/__public/login': typeof _publicLoginRoute
-  '/__public/privacy': typeof _publicPrivacyRoute
-  '/__public/terms': typeof _publicTermsRoute
-  '/dashboard/enquiries': typeof DashboardEnquiriesRoute
-  '/dashboard/media': typeof DashboardMediaRoute
-  '/dashboard/navigation': typeof DashboardNavigationRoute
-  '/dashboard/services': typeof DashboardServicesRouteWithChildren
-  '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/subscribers': typeof DashboardSubscribersRoute
-  '/dashboard/users': typeof DashboardUsersRoute
-  '/__public/': typeof _publicIndexRoute
-  '/dashboard/': typeof DashboardIndexRoute
-  '/__public/blog/$slug': typeof _publicBlogSlugRoute
-  '/__public/services/$slug': typeof _publicServicesSlugRoute
-  '/__public/work/$id': typeof _publicWorkIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/dashboard/blog/categories': typeof DashboardBlogCategoriesRoute
-  '/dashboard/blog/new': typeof DashboardBlogNewRoute
-  '/dashboard/leads/new': typeof DashboardLeadsNewRoute
-  '/dashboard/pages/about': typeof DashboardPagesAboutRoute
-  '/dashboard/pages/contact': typeof DashboardPagesContactRoute
-  '/dashboard/pages/home': typeof DashboardPagesHomeRoute
-  '/dashboard/pages/privacy': typeof DashboardPagesPrivacyRoute
-  '/dashboard/pages/terms': typeof DashboardPagesTermsRoute
-  '/dashboard/services/new': typeof DashboardServicesNewRoute
-  '/dashboard/work/new': typeof DashboardWorkNewRoute
-  '/md/blog/$slug': typeof MdBlogSlugRoute
-  '/__public/blog/': typeof _publicBlogIndexRoute
-  '/__public/services/': typeof _publicServicesIndexRoute
-  '/__public/work/': typeof _publicWorkIndexRoute
-  '/dashboard/blog/': typeof DashboardBlogIndexRoute
-  '/dashboard/leads/': typeof DashboardLeadsIndexRoute
-  '/dashboard/pages/': typeof DashboardPagesIndexRoute
-  '/dashboard/work/': typeof DashboardWorkIndexRoute
-  '/__public/blog/category/$slug': typeof _publicBlogCategorySlugRoute
-  '/dashboard/blog/$id/edit': typeof DashboardBlogIdEditRoute
-  '/dashboard/leads/$id/edit': typeof DashboardLeadsIdEditRoute
-  '/dashboard/services/$id/edit': typeof DashboardServicesIdEditRoute
-  '/dashboard/work/$id/edit': typeof DashboardWorkIdEditRoute
+  '/_public/$': typeof PublicSplatRoute
+  '/_public/about': typeof PublicAboutRoute
+  '/_public/blog': typeof PublicBlogRoute
+  '/_public/contact': typeof PublicContactRoute
+  '/_public/faq': typeof PublicFaqRoute
+  '/_public/privacy': typeof PublicPrivacyRoute
+  '/_public/terms': typeof PublicTermsRoute
+  '/_public/': typeof PublicIndexRoute
+  '/_public/services/$slug': typeof PublicServicesSlugRoute
+  '/_public/work/$slug': typeof PublicWorkSlugRoute
+  '/_public/services/': typeof PublicServicesIndexRoute
+  '/_public/work/': typeof PublicWorkIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/dashboard'
-    | '/feed.xml'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/services'
+    | '/$'
     | '/about'
+    | '/blog'
     | '/contact'
-    | '/login'
+    | '/faq'
     | '/privacy'
     | '/terms'
-    | '/dashboard/enquiries'
-    | '/dashboard/media'
-    | '/dashboard/navigation'
-    | '/dashboard/services'
-    | '/dashboard/settings'
-    | '/dashboard/subscribers'
-    | '/dashboard/users'
-    | '/dashboard/'
-    | '/blog/$slug'
     | '/services/$slug'
-    | '/work/$id'
-    | '/api/auth/$'
-    | '/dashboard/blog/categories'
-    | '/dashboard/blog/new'
-    | '/dashboard/leads/new'
-    | '/dashboard/pages/about'
-    | '/dashboard/pages/contact'
-    | '/dashboard/pages/home'
-    | '/dashboard/pages/privacy'
-    | '/dashboard/pages/terms'
-    | '/dashboard/services/new'
-    | '/dashboard/work/new'
-    | '/md/blog/$slug'
-    | '/blog/'
+    | '/work/$slug'
     | '/services/'
     | '/work/'
-    | '/dashboard/blog/'
-    | '/dashboard/leads/'
-    | '/dashboard/pages/'
-    | '/dashboard/work/'
-    | '/blog/category/$slug'
-    | '/dashboard/blog/$id/edit'
-    | '/dashboard/leads/$id/edit'
-    | '/dashboard/services/$id/edit'
-    | '/dashboard/work/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/feed.xml'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/$'
     | '/about'
+    | '/blog'
     | '/contact'
-    | '/login'
+    | '/faq'
     | '/privacy'
     | '/terms'
-    | '/dashboard/enquiries'
-    | '/dashboard/media'
-    | '/dashboard/navigation'
-    | '/dashboard/services'
-    | '/dashboard/settings'
-    | '/dashboard/subscribers'
-    | '/dashboard/users'
     | '/'
-    | '/dashboard'
-    | '/blog/$slug'
     | '/services/$slug'
-    | '/work/$id'
-    | '/api/auth/$'
-    | '/dashboard/blog/categories'
-    | '/dashboard/blog/new'
-    | '/dashboard/leads/new'
-    | '/dashboard/pages/about'
-    | '/dashboard/pages/contact'
-    | '/dashboard/pages/home'
-    | '/dashboard/pages/privacy'
-    | '/dashboard/pages/terms'
-    | '/dashboard/services/new'
-    | '/dashboard/work/new'
-    | '/md/blog/$slug'
-    | '/blog'
+    | '/work/$slug'
     | '/services'
     | '/work'
-    | '/dashboard/blog'
-    | '/dashboard/leads'
-    | '/dashboard/pages'
-    | '/dashboard/work'
-    | '/blog/category/$slug'
-    | '/dashboard/blog/$id/edit'
-    | '/dashboard/leads/$id/edit'
-    | '/dashboard/services/$id/edit'
-    | '/dashboard/work/$id/edit'
   id:
     | '__root__'
-    | '/__public'
-    | '/dashboard'
-    | '/feed.xml'
+    | '/_public'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/__public/services'
-    | '/__public/about'
-    | '/__public/contact'
-    | '/__public/login'
-    | '/__public/privacy'
-    | '/__public/terms'
-    | '/dashboard/enquiries'
-    | '/dashboard/media'
-    | '/dashboard/navigation'
-    | '/dashboard/services'
-    | '/dashboard/settings'
-    | '/dashboard/subscribers'
-    | '/dashboard/users'
-    | '/__public/'
-    | '/dashboard/'
-    | '/__public/blog/$slug'
-    | '/__public/services/$slug'
-    | '/__public/work/$id'
-    | '/api/auth/$'
-    | '/dashboard/blog/categories'
-    | '/dashboard/blog/new'
-    | '/dashboard/leads/new'
-    | '/dashboard/pages/about'
-    | '/dashboard/pages/contact'
-    | '/dashboard/pages/home'
-    | '/dashboard/pages/privacy'
-    | '/dashboard/pages/terms'
-    | '/dashboard/services/new'
-    | '/dashboard/work/new'
-    | '/md/blog/$slug'
-    | '/__public/blog/'
-    | '/__public/services/'
-    | '/__public/work/'
-    | '/dashboard/blog/'
-    | '/dashboard/leads/'
-    | '/dashboard/pages/'
-    | '/dashboard/work/'
-    | '/__public/blog/category/$slug'
-    | '/dashboard/blog/$id/edit'
-    | '/dashboard/leads/$id/edit'
-    | '/dashboard/services/$id/edit'
-    | '/dashboard/work/$id/edit'
+    | '/_public/$'
+    | '/_public/about'
+    | '/_public/blog'
+    | '/_public/contact'
+    | '/_public/faq'
+    | '/_public/privacy'
+    | '/_public/terms'
+    | '/_public/'
+    | '/_public/services/$slug'
+    | '/_public/work/$slug'
+    | '/_public/services/'
+    | '/_public/work/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  _publicRouteRoute: typeof _publicRouteRouteWithChildren
-  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
-  FeedDotxmlRoute: typeof FeedDotxmlRoute
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  MdBlogSlugRoute: typeof MdBlogSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/__public': {
-      id: '/__public'
+    '/_public': {
+      id: '/_public'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof _publicRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/feed.xml': {
-      id: '/feed.xml'
-      path: '/feed.xml'
-      fullPath: '/feed.xml'
-      preLoaderRoute: typeof FeedDotxmlRouteImport
+      preLoaderRoute: typeof PublicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms.txt': {
@@ -649,430 +251,132 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/__public/': {
-      id: '/__public/'
+    '/_public/': {
+      id: '/_public/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof _publicIndexRouteImport
-      parentRoute: typeof _publicRouteRoute
+      preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/about': {
-      id: '/__public/about'
+    '/_public/$': {
+      id: '/_public/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof PublicSplatRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/about': {
+      id: '/_public/about'
       path: '/about'
       fullPath: '/about'
-      preLoaderRoute: typeof _publicAboutRouteImport
-      parentRoute: typeof _publicRouteRoute
+      preLoaderRoute: typeof PublicAboutRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/contact': {
-      id: '/__public/contact'
+    '/_public/blog': {
+      id: '/_public/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof PublicBlogRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/contact': {
+      id: '/_public/contact'
       path: '/contact'
       fullPath: '/contact'
-      preLoaderRoute: typeof _publicContactRouteImport
-      parentRoute: typeof _publicRouteRoute
+      preLoaderRoute: typeof PublicContactRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/login': {
-      id: '/__public/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof _publicLoginRouteImport
-      parentRoute: typeof _publicRouteRoute
+    '/_public/faq': {
+      id: '/_public/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof PublicFaqRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/privacy': {
-      id: '/__public/privacy'
+    '/_public/privacy': {
+      id: '/_public/privacy'
       path: '/privacy'
       fullPath: '/privacy'
-      preLoaderRoute: typeof _publicPrivacyRouteImport
-      parentRoute: typeof _publicRouteRoute
+      preLoaderRoute: typeof PublicPrivacyRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/services': {
-      id: '/__public/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof _publicServicesRouteRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
-    '/__public/terms': {
-      id: '/__public/terms'
+    '/_public/terms': {
+      id: '/_public/terms'
       path: '/terms'
       fullPath: '/terms'
-      preLoaderRoute: typeof _publicTermsRouteImport
-      parentRoute: typeof _publicRouteRoute
+      preLoaderRoute: typeof PublicTermsRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/dashboard/': {
-      id: '/dashboard/'
-      path: '/'
-      fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/enquiries': {
-      id: '/dashboard/enquiries'
-      path: '/enquiries'
-      fullPath: '/dashboard/enquiries'
-      preLoaderRoute: typeof DashboardEnquiriesRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/media': {
-      id: '/dashboard/media'
-      path: '/media'
-      fullPath: '/dashboard/media'
-      preLoaderRoute: typeof DashboardMediaRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/navigation': {
-      id: '/dashboard/navigation'
-      path: '/navigation'
-      fullPath: '/dashboard/navigation'
-      preLoaderRoute: typeof DashboardNavigationRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/services': {
-      id: '/dashboard/services'
+    '/_public/services/': {
+      id: '/_public/services/'
       path: '/services'
-      fullPath: '/dashboard/services'
-      preLoaderRoute: typeof DashboardServicesRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/settings': {
-      id: '/dashboard/settings'
-      path: '/settings'
-      fullPath: '/dashboard/settings'
-      preLoaderRoute: typeof DashboardSettingsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/subscribers': {
-      id: '/dashboard/subscribers'
-      path: '/subscribers'
-      fullPath: '/dashboard/subscribers'
-      preLoaderRoute: typeof DashboardSubscribersRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/users': {
-      id: '/dashboard/users'
-      path: '/users'
-      fullPath: '/dashboard/users'
-      preLoaderRoute: typeof DashboardUsersRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/__public/blog/': {
-      id: '/__public/blog/'
-      path: '/blog'
-      fullPath: '/blog/'
-      preLoaderRoute: typeof _publicBlogIndexRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
-    '/__public/blog/$slug': {
-      id: '/__public/blog/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof _publicBlogSlugRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
-    '/__public/services/': {
-      id: '/__public/services/'
-      path: '/'
       fullPath: '/services/'
-      preLoaderRoute: typeof _publicServicesIndexRouteImport
-      parentRoute: typeof _publicServicesRouteRoute
+      preLoaderRoute: typeof PublicServicesIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/services/$slug': {
-      id: '/__public/services/$slug'
-      path: '/$slug'
+    '/_public/services/$slug': {
+      id: '/_public/services/$slug'
+      path: '/services/$slug'
       fullPath: '/services/$slug'
-      preLoaderRoute: typeof _publicServicesSlugRouteImport
-      parentRoute: typeof _publicServicesRouteRoute
+      preLoaderRoute: typeof PublicServicesSlugRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/work/': {
-      id: '/__public/work/'
+    '/_public/work/': {
+      id: '/_public/work/'
       path: '/work'
       fullPath: '/work/'
-      preLoaderRoute: typeof _publicWorkIndexRouteImport
-      parentRoute: typeof _publicRouteRoute
+      preLoaderRoute: typeof PublicWorkIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/__public/work/$id': {
-      id: '/__public/work/$id'
-      path: '/work/$id'
-      fullPath: '/work/$id'
-      preLoaderRoute: typeof _publicWorkIdRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard/blog/': {
-      id: '/dashboard/blog/'
-      path: '/blog'
-      fullPath: '/dashboard/blog/'
-      preLoaderRoute: typeof DashboardBlogIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/blog/categories': {
-      id: '/dashboard/blog/categories'
-      path: '/blog/categories'
-      fullPath: '/dashboard/blog/categories'
-      preLoaderRoute: typeof DashboardBlogCategoriesRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/blog/new': {
-      id: '/dashboard/blog/new'
-      path: '/blog/new'
-      fullPath: '/dashboard/blog/new'
-      preLoaderRoute: typeof DashboardBlogNewRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/leads/': {
-      id: '/dashboard/leads/'
-      path: '/leads'
-      fullPath: '/dashboard/leads/'
-      preLoaderRoute: typeof DashboardLeadsIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/leads/new': {
-      id: '/dashboard/leads/new'
-      path: '/leads/new'
-      fullPath: '/dashboard/leads/new'
-      preLoaderRoute: typeof DashboardLeadsNewRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/pages/': {
-      id: '/dashboard/pages/'
-      path: '/pages'
-      fullPath: '/dashboard/pages/'
-      preLoaderRoute: typeof DashboardPagesIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/pages/about': {
-      id: '/dashboard/pages/about'
-      path: '/pages/about'
-      fullPath: '/dashboard/pages/about'
-      preLoaderRoute: typeof DashboardPagesAboutRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/pages/contact': {
-      id: '/dashboard/pages/contact'
-      path: '/pages/contact'
-      fullPath: '/dashboard/pages/contact'
-      preLoaderRoute: typeof DashboardPagesContactRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/pages/home': {
-      id: '/dashboard/pages/home'
-      path: '/pages/home'
-      fullPath: '/dashboard/pages/home'
-      preLoaderRoute: typeof DashboardPagesHomeRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/pages/privacy': {
-      id: '/dashboard/pages/privacy'
-      path: '/pages/privacy'
-      fullPath: '/dashboard/pages/privacy'
-      preLoaderRoute: typeof DashboardPagesPrivacyRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/pages/terms': {
-      id: '/dashboard/pages/terms'
-      path: '/pages/terms'
-      fullPath: '/dashboard/pages/terms'
-      preLoaderRoute: typeof DashboardPagesTermsRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/services/new': {
-      id: '/dashboard/services/new'
-      path: '/new'
-      fullPath: '/dashboard/services/new'
-      preLoaderRoute: typeof DashboardServicesNewRouteImport
-      parentRoute: typeof DashboardServicesRoute
-    }
-    '/dashboard/work/': {
-      id: '/dashboard/work/'
-      path: '/work'
-      fullPath: '/dashboard/work/'
-      preLoaderRoute: typeof DashboardWorkIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/work/new': {
-      id: '/dashboard/work/new'
-      path: '/work/new'
-      fullPath: '/dashboard/work/new'
-      preLoaderRoute: typeof DashboardWorkNewRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/md/blog/$slug': {
-      id: '/md/blog/$slug'
-      path: '/md/blog/$slug'
-      fullPath: '/md/blog/$slug'
-      preLoaderRoute: typeof MdBlogSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/__public/blog/category/$slug': {
-      id: '/__public/blog/category/$slug'
-      path: '/blog/category/$slug'
-      fullPath: '/blog/category/$slug'
-      preLoaderRoute: typeof _publicBlogCategorySlugRouteImport
-      parentRoute: typeof _publicRouteRoute
-    }
-    '/dashboard/blog/$id/edit': {
-      id: '/dashboard/blog/$id/edit'
-      path: '/blog/$id/edit'
-      fullPath: '/dashboard/blog/$id/edit'
-      preLoaderRoute: typeof DashboardBlogIdEditRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/leads/$id/edit': {
-      id: '/dashboard/leads/$id/edit'
-      path: '/leads/$id/edit'
-      fullPath: '/dashboard/leads/$id/edit'
-      preLoaderRoute: typeof DashboardLeadsIdEditRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
-    '/dashboard/services/$id/edit': {
-      id: '/dashboard/services/$id/edit'
-      path: '/$id/edit'
-      fullPath: '/dashboard/services/$id/edit'
-      preLoaderRoute: typeof DashboardServicesIdEditRouteImport
-      parentRoute: typeof DashboardServicesRoute
-    }
-    '/dashboard/work/$id/edit': {
-      id: '/dashboard/work/$id/edit'
-      path: '/work/$id/edit'
-      fullPath: '/dashboard/work/$id/edit'
-      preLoaderRoute: typeof DashboardWorkIdEditRouteImport
-      parentRoute: typeof DashboardRouteRoute
+    '/_public/work/$slug': {
+      id: '/_public/work/$slug'
+      path: '/work/$slug'
+      fullPath: '/work/$slug'
+      preLoaderRoute: typeof PublicWorkSlugRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
   }
 }
 
-interface _publicServicesRouteRouteChildren {
-  _publicServicesSlugRoute: typeof _publicServicesSlugRoute
-  _publicServicesIndexRoute: typeof _publicServicesIndexRoute
+interface PublicRouteRouteChildren {
+  PublicSplatRoute: typeof PublicSplatRoute
+  PublicAboutRoute: typeof PublicAboutRoute
+  PublicBlogRoute: typeof PublicBlogRoute
+  PublicContactRoute: typeof PublicContactRoute
+  PublicFaqRoute: typeof PublicFaqRoute
+  PublicPrivacyRoute: typeof PublicPrivacyRoute
+  PublicTermsRoute: typeof PublicTermsRoute
+  PublicIndexRoute: typeof PublicIndexRoute
+  PublicServicesSlugRoute: typeof PublicServicesSlugRoute
+  PublicWorkSlugRoute: typeof PublicWorkSlugRoute
+  PublicServicesIndexRoute: typeof PublicServicesIndexRoute
+  PublicWorkIndexRoute: typeof PublicWorkIndexRoute
 }
 
-const _publicServicesRouteRouteChildren: _publicServicesRouteRouteChildren = {
-  _publicServicesSlugRoute: _publicServicesSlugRoute,
-  _publicServicesIndexRoute: _publicServicesIndexRoute,
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicSplatRoute: PublicSplatRoute,
+  PublicAboutRoute: PublicAboutRoute,
+  PublicBlogRoute: PublicBlogRoute,
+  PublicContactRoute: PublicContactRoute,
+  PublicFaqRoute: PublicFaqRoute,
+  PublicPrivacyRoute: PublicPrivacyRoute,
+  PublicTermsRoute: PublicTermsRoute,
+  PublicIndexRoute: PublicIndexRoute,
+  PublicServicesSlugRoute: PublicServicesSlugRoute,
+  PublicWorkSlugRoute: PublicWorkSlugRoute,
+  PublicServicesIndexRoute: PublicServicesIndexRoute,
+  PublicWorkIndexRoute: PublicWorkIndexRoute,
 }
 
-const _publicServicesRouteRouteWithChildren =
-  _publicServicesRouteRoute._addFileChildren(_publicServicesRouteRouteChildren)
-
-interface _publicRouteRouteChildren {
-  _publicServicesRouteRoute: typeof _publicServicesRouteRouteWithChildren
-  _publicAboutRoute: typeof _publicAboutRoute
-  _publicContactRoute: typeof _publicContactRoute
-  _publicLoginRoute: typeof _publicLoginRoute
-  _publicPrivacyRoute: typeof _publicPrivacyRoute
-  _publicTermsRoute: typeof _publicTermsRoute
-  _publicIndexRoute: typeof _publicIndexRoute
-  _publicBlogSlugRoute: typeof _publicBlogSlugRoute
-  _publicWorkIdRoute: typeof _publicWorkIdRoute
-  _publicBlogIndexRoute: typeof _publicBlogIndexRoute
-  _publicWorkIndexRoute: typeof _publicWorkIndexRoute
-  _publicBlogCategorySlugRoute: typeof _publicBlogCategorySlugRoute
-}
-
-const _publicRouteRouteChildren: _publicRouteRouteChildren = {
-  _publicServicesRouteRoute: _publicServicesRouteRouteWithChildren,
-  _publicAboutRoute: _publicAboutRoute,
-  _publicContactRoute: _publicContactRoute,
-  _publicLoginRoute: _publicLoginRoute,
-  _publicPrivacyRoute: _publicPrivacyRoute,
-  _publicTermsRoute: _publicTermsRoute,
-  _publicIndexRoute: _publicIndexRoute,
-  _publicBlogSlugRoute: _publicBlogSlugRoute,
-  _publicWorkIdRoute: _publicWorkIdRoute,
-  _publicBlogIndexRoute: _publicBlogIndexRoute,
-  _publicWorkIndexRoute: _publicWorkIndexRoute,
-  _publicBlogCategorySlugRoute: _publicBlogCategorySlugRoute,
-}
-
-const _publicRouteRouteWithChildren = _publicRouteRoute._addFileChildren(
-  _publicRouteRouteChildren,
-)
-
-interface DashboardServicesRouteChildren {
-  DashboardServicesNewRoute: typeof DashboardServicesNewRoute
-  DashboardServicesIdEditRoute: typeof DashboardServicesIdEditRoute
-}
-
-const DashboardServicesRouteChildren: DashboardServicesRouteChildren = {
-  DashboardServicesNewRoute: DashboardServicesNewRoute,
-  DashboardServicesIdEditRoute: DashboardServicesIdEditRoute,
-}
-
-const DashboardServicesRouteWithChildren =
-  DashboardServicesRoute._addFileChildren(DashboardServicesRouteChildren)
-
-interface DashboardRouteRouteChildren {
-  DashboardEnquiriesRoute: typeof DashboardEnquiriesRoute
-  DashboardMediaRoute: typeof DashboardMediaRoute
-  DashboardNavigationRoute: typeof DashboardNavigationRoute
-  DashboardServicesRoute: typeof DashboardServicesRouteWithChildren
-  DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardSubscribersRoute: typeof DashboardSubscribersRoute
-  DashboardUsersRoute: typeof DashboardUsersRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
-  DashboardBlogCategoriesRoute: typeof DashboardBlogCategoriesRoute
-  DashboardBlogNewRoute: typeof DashboardBlogNewRoute
-  DashboardLeadsNewRoute: typeof DashboardLeadsNewRoute
-  DashboardPagesAboutRoute: typeof DashboardPagesAboutRoute
-  DashboardPagesContactRoute: typeof DashboardPagesContactRoute
-  DashboardPagesHomeRoute: typeof DashboardPagesHomeRoute
-  DashboardPagesPrivacyRoute: typeof DashboardPagesPrivacyRoute
-  DashboardPagesTermsRoute: typeof DashboardPagesTermsRoute
-  DashboardWorkNewRoute: typeof DashboardWorkNewRoute
-  DashboardBlogIndexRoute: typeof DashboardBlogIndexRoute
-  DashboardLeadsIndexRoute: typeof DashboardLeadsIndexRoute
-  DashboardPagesIndexRoute: typeof DashboardPagesIndexRoute
-  DashboardWorkIndexRoute: typeof DashboardWorkIndexRoute
-  DashboardBlogIdEditRoute: typeof DashboardBlogIdEditRoute
-  DashboardLeadsIdEditRoute: typeof DashboardLeadsIdEditRoute
-  DashboardWorkIdEditRoute: typeof DashboardWorkIdEditRoute
-}
-
-const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardEnquiriesRoute: DashboardEnquiriesRoute,
-  DashboardMediaRoute: DashboardMediaRoute,
-  DashboardNavigationRoute: DashboardNavigationRoute,
-  DashboardServicesRoute: DashboardServicesRouteWithChildren,
-  DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardSubscribersRoute: DashboardSubscribersRoute,
-  DashboardUsersRoute: DashboardUsersRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
-  DashboardBlogCategoriesRoute: DashboardBlogCategoriesRoute,
-  DashboardBlogNewRoute: DashboardBlogNewRoute,
-  DashboardLeadsNewRoute: DashboardLeadsNewRoute,
-  DashboardPagesAboutRoute: DashboardPagesAboutRoute,
-  DashboardPagesContactRoute: DashboardPagesContactRoute,
-  DashboardPagesHomeRoute: DashboardPagesHomeRoute,
-  DashboardPagesPrivacyRoute: DashboardPagesPrivacyRoute,
-  DashboardPagesTermsRoute: DashboardPagesTermsRoute,
-  DashboardWorkNewRoute: DashboardWorkNewRoute,
-  DashboardBlogIndexRoute: DashboardBlogIndexRoute,
-  DashboardLeadsIndexRoute: DashboardLeadsIndexRoute,
-  DashboardPagesIndexRoute: DashboardPagesIndexRoute,
-  DashboardWorkIndexRoute: DashboardWorkIndexRoute,
-  DashboardBlogIdEditRoute: DashboardBlogIdEditRoute,
-  DashboardLeadsIdEditRoute: DashboardLeadsIdEditRoute,
-  DashboardWorkIdEditRoute: DashboardWorkIdEditRoute,
-}
-
-const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
-  DashboardRouteRouteChildren,
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  _publicRouteRoute: _publicRouteRouteWithChildren,
-  DashboardRouteRoute: DashboardRouteRouteWithChildren,
-  FeedDotxmlRoute: FeedDotxmlRoute,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
-  MdBlogSlugRoute: MdBlogSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -7,7 +7,7 @@ import { MobileNav } from './mobile-nav';
 
 export function Header() {
 	return (
-		<header className='sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md supports-backdrop-filter:bg-background/60'>
+		<header className='sticky top-0 z-50 w-full border-b bg-background'>
 			<div className='container mx-auto flex h-16 items-center gap-4 px-4 lg:gap-8'>
 				<div className='shrink-0'>
 					<Logo />
@@ -19,7 +19,7 @@ export function Header() {
 						preload='intent'
 						className={cn(buttonVariants(), 'hidden lg:inline-flex')}
 					>
-						Contact Us
+						Start A Project
 					</Link>
 					<MobileNav />
 				</div>

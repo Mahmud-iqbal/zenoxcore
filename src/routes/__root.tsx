@@ -1,27 +1,10 @@
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
-import { NotFound } from '@/components/not-found';
-import { Toaster } from '@/components/ui/sonner';
-import { SmoothScroll } from '@/context/smooth-scroll';
-import { site } from '@/data/site';
-import { getSession } from '@/lib/auth.functions';
-import {
-	absoluteUrl,
-	jsonLd,
-	organizationSchema,
-	SITE_DESCRIPTION,
-	SITE_NAME,
-	SITE_SLOGAN,
-	websiteSchema,
-} from '@/lib/seo';
+
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
-	beforeLoad: async () => ({
-		session: await getSession(),
-	}),
-	notFoundComponent: NotFound,
 	head: () => ({
 		meta: [
 			{
@@ -32,89 +15,45 @@ export const Route = createRootRoute({
 				content: 'width=device-width, initial-scale=1',
 			},
 			{
-				name: 'theme-color',
-				content: '#170a1f',
-			},
-			{
-				title: `${SITE_NAME} — ${SITE_SLOGAN}`,
+				title: 'ZenoxCore — Complete Digital Solutions at the Core',
 			},
 			{
 				name: 'description',
-				content: SITE_DESCRIPTION,
-			},
-			{
-				name: 'robots',
 				content:
-					'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+					'ZenoxCore is a digital agency for web development, custom software, AI, automation and digital marketing.',
 			},
-			{
-				property: 'og:site_name',
-				content: SITE_NAME,
-			},
-			{
-				property: 'og:locale',
-				content: site.locale,
-			},
-			{
-				property: 'og:image',
-				content: absoluteUrl('/og.png'),
-			},
-			{
-				property: 'og:image:width',
-				content: '1200',
-			},
-			{
-				property: 'og:image:height',
-				content: '630',
-			},
-			{
-				property: 'og:image:alt',
-				content: `${SITE_NAME} — ${SITE_SLOGAN}`,
-			},
-			{
-				name: 'twitter:site',
-				content: site.twitter,
-			},
-			{
-				name: 'twitter:image',
-				content: absoluteUrl('/og.png'),
-			},
-			{
-				name: 'twitter:image:alt',
-				content: `${SITE_NAME} — ${SITE_SLOGAN}`,
-			},
+			{ name: 'theme-color', content: '#14101f' },
+			{ name: 'twitter:site', content: '@zenoxcore' },
 		],
-		scripts: [jsonLd(organizationSchema()), jsonLd(websiteSchema())],
 		links: [
 			{
-				rel: 'stylesheet',
-				href: appCss,
-			},
-			{
-				rel: 'alternate',
-				type: 'application/rss+xml',
-				title: `${SITE_NAME} blog`,
-				href: absoluteUrl('/feed.xml'),
-			},
-			{
 				rel: 'icon',
-				href: '/favicon.ico',
-				sizes: '48x48',
-			},
-			{
-				rel: 'icon',
-				href: '/favicon-96.png',
-				type: 'image/png',
-				sizes: '96x96',
-			},
-			{
-				rel: 'icon',
-				href: '/favicon.svg',
 				type: 'image/svg+xml',
+				href: '/favicon.svg',
+			},
+			{
+				rel: 'icon',
+				type: 'image/png',
+				sizes: '48x48',
+				href: '/favicon-48.png',
 			},
 			{
 				rel: 'apple-touch-icon',
 				href: '/apple-touch-icon.png',
+			},
+			{
+				rel: 'manifest',
+				href: '/manifest.webmanifest',
+			},
+			{
+				rel: 'alternate',
+				type: 'text/plain',
+				title: 'LLMs.txt — site summary for AI assistants',
+				href: '/llms.txt',
+			},
+			{
+				rel: 'stylesheet',
+				href: appCss,
 			},
 		],
 	}),
@@ -127,10 +66,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<head>
 				<HeadContent />
 			</head>
-			<body className='min-h-screen flex flex-col'>
-				<SmoothScroll>
-					<main className='flex-1'>{children}</main>
-				</SmoothScroll>
+			<body>
+				{children}
 				<TanStackDevtools
 					config={{
 						position: 'bottom-right',
@@ -142,7 +79,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						},
 					]}
 				/>
-				<Toaster richColors />
 				<Scripts />
 			</body>
 		</html>

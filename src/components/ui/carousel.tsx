@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "cn"
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
-} from "@animate-ui/react/primitives/carousel"
+} from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
@@ -183,7 +183,7 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       className={cn(
-        "absolute touch-manipulation rounded-full",
+        "absolute hidden touch-manipulation rounded-full border border-primary/30 bg-card text-foreground shadow-md hover:bg-primary hover:text-primary-foreground sm:flex",
         orientation === "horizontal"
           ? "inset-y-0 -left-12 my-auto"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -213,7 +213,7 @@ function CarouselNext({
       variant={variant}
       size={size}
       className={cn(
-        "absolute touch-manipulation rounded-full",
+        "absolute hidden touch-manipulation rounded-full border border-primary/30 bg-card text-foreground shadow-md hover:bg-primary hover:text-primary-foreground sm:flex",
         orientation === "horizontal"
           ? "inset-y-0 -right-12 my-auto"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",

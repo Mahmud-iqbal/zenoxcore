@@ -1,60 +1,53 @@
-import { site } from '@/data/site';
+import { site } from '@/lib/site';
 
 export const SITE_URL = site.url.replace(/\/$/, '');
 export const SITE_NAME = site.name;
-export const SITE_SLOGAN = site.slogan;
-export const SITE_DESCRIPTION = site.description;
 
-const ORGANIZATION_ID = `${SITE_URL}/#organization`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
+export const absoluteUrl = (path: string) =>
+	`${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
-/** Absolute URL for a site path, used by canonicals, sitemaps and schema. */
-export function absoluteUrl(path = '/'): string {
-	return new URL(path, SITE_URL).toString();
-}
-
-/** Public pages that should appear in the sitemap and the llms.txt index. */
 export const indexablePages = [
-	{ path: '/', name: 'Home' },
-	{ path: '/services', name: 'Services' },
-	{ path: '/blog', name: 'Blog' },
-	{ path: '/work', name: 'Our work' },
-	{ path: '/about', name: 'About us' },
-	{ path: '/contact', name: 'Contact' },
-	{ path: '/privacy', name: 'Privacy Policy' },
-	{ path: '/terms', name: 'Terms of Service' },
-] as const;
+	{ name: 'Home', path: '/' },
+	{ name: 'Services', path: '/services' },
+	{ name: 'Work', path: '/work' },
+	{ name: 'About', path: '/about' },
+	{ name: 'FAQ', path: '/faq' },
+	{ name: 'Contact', path: '/contact' },
+	{ name: 'Terms of Service', path: '/terms' },
+	{ name: 'Privacy Policy', path: '/privacy' },
+	{ name: 'Blog', path: '/blog' },
+];
 
-type PageMeta = {
+type PageSeoOptions = {
 	title: string;
 	description: string;
-	/** Site-relative path, e.g. `/services`. Used for the canonical URL. */
 	path: string;
-	type?: 'website' | 'article';
-	/** Keep thin or private pages out of search indexes. */
-	noindex?: boolean;
-	/** Absolute image URL override; the root route supplies a default. */
 	image?: string;
-	imageAlt?: string;
-	/** Absolute URL override when this content is canonical elsewhere. */
-	canonical?: string;
+	type?: 'website' | 'article';
+	noindex?: boolean;
+	schema?: Record<string, unknown>[];
 };
 
-/**
- * Page-level metadata. The root route supplies site-wide defaults (image,
- * locale, site name); these tags override them per page.
- */
-export function seo({
+/** Inline JSON-LD block for TanStack Router's `head().scripts`. */
+export function jsonLd(schema: Record<string, unknown>) {
+	return {
+		type: 'application/ld+json',
+		children: JSON.stringify(schema).replace(/</g, '\\u003c'),
+	};
+}
+
+/** Build head metadata (title, description, Open Graph, Twitter, canonical, JSON-LD). */
+export function pageSeo({
 	title,
 	description,
 	path,
+	image,
 	type = 'website',
 	noindex = false,
-	image,
-	imageAlt,
-	canonical,
-}: PageMeta) {
+	schema = [],
+}: PageSeoOptions) {
 	const url = absoluteUrl(path);
+	const ogImage = absoluteUrl(image ?? '/og.png');
 
 	return {
 		meta: [
@@ -62,80 +55,109 @@ export function seo({
 			{ name: 'description', content: description },
 			{
 				name: 'robots',
-				content: noindex
-					? 'noindex, nofollow'
-					: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+				content: noindex ? 'noindex, nofollow' : 'index, follow',
 			},
 			{ property: 'og:type', content: type },
+			{ property: 'og:site_name', content: SITE_NAME },
 			{ property: 'og:title', content: title },
 			{ property: 'og:description', content: description },
 			{ property: 'og:url', content: url },
-			...(image
-				? [
-						{ property: 'og:image', content: image },
-						...(imageAlt
-							? [{ property: 'og:image:alt', content: imageAlt }]
-							: []),
-					]
-				: []),
+			{ property: 'og:image', content: ogImage },
 			{ name: 'twitter:card', content: 'summary_large_image' },
 			{ name: 'twitter:title', content: title },
 			{ name: 'twitter:description', content: description },
-			...(image ? [{ name: 'twitter:image', content: image }] : []),
+			{ name: 'twitter:image', content: ogImage },
 		],
-		links: [{ rel: 'canonical', href: canonical ?? url }],
+		links: [
+			{ rel: 'canonical', href: url },
+			{
+				rel: 'sitemap',
+				type: 'application/xml',
+				href: absoluteUrl('/sitemap.xml'),
+			},
+		],
+		scripts: [
+			jsonLd({
+				'@context': 'https://schema.org',
+				'@type': 'WebPage',
+				name: title,
+				description,
+				url,
+				isPartOf: {
+					'@type': 'WebSite',
+					name: SITE_NAME,
+					url: SITE_URL,
+				},
+				about: {
+					'@type': 'Organization',
+					name: SITE_NAME,
+					url: SITE_URL,
+				},
+			}),
+			...schema.map(jsonLd),
+		],
 	};
 }
 
-/**
- * Inline JSON-LD block for TanStack Router's `head().scripts`. Escaping `<`
- * keeps the payload safe if a string ever contains `</script>`.
- */
-export function jsonLd(schema: Record<string, unknown>) {
-	return {
-		type: 'application/ld+json',
-		children: JSON.stringify(schema).replaceAll('<', '\\u003c'),
-	};
-}
-
-export function organizationSchema(knowsAbout: string[] = []) {
+export function organizationSchema() {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Organization',
-		'@id': ORGANIZATION_ID,
-		name: site.name,
-		alternateName: site.alternateName,
+		name: SITE_NAME,
+		alternateName: 'Zenox Core',
 		url: SITE_URL,
-		slogan: site.slogan,
-		description: site.description,
+		description:
+			'ZenoxCore is a digital agency for web development, custom software, AI services, automation and digital marketing.',
 		email: site.email,
-		logo: {
-			'@type': 'ImageObject',
-			url: absoluteUrl('/icon-512.png'),
-		},
-		image: absoluteUrl('/og.png'),
+		logo: absoluteUrl('/logo.png'),
 		sameAs: Object.values(site.socials),
-		knowsAbout,
 		contactPoint: {
 			'@type': 'ContactPoint',
 			contactType: 'sales',
 			email: site.email,
-			availableLanguage: 'English',
+			availableLanguage: ['en'],
 		},
 	};
 }
 
-export function websiteSchema() {
+export function localBusinessSchema() {
 	return {
 		'@context': 'https://schema.org',
-		'@type': 'WebSite',
-		'@id': WEBSITE_ID,
+		'@type': 'ProfessionalService',
+		name: SITE_NAME,
 		url: SITE_URL,
-		name: site.name,
-		alternateName: site.alternateName,
-		description: site.description,
-		inLanguage: 'en',
-		publisher: { '@id': ORGANIZATION_ID },
+		description: 'Complete digital solutions at the core.',
+		email: site.email,
+		areaServed: 'Worldwide',
+	};
+}
+
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: items.map((item, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name: item.name,
+			item: absoluteUrl(item.path),
+		})),
+	};
+}
+
+export function itemListSchema(
+	items: { name: string; path: string; description?: string }[],
+) {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'ItemList',
+		itemListElement: items.map((item, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name: item.name,
+			url: absoluteUrl(item.path),
+			...(item.description ? { description: item.description } : {}),
+		})),
 	};
 }
 
@@ -143,26 +165,25 @@ export function serviceSchema({
 	name,
 	slug,
 	description,
-	offerings = [],
+	offerings,
 }: {
 	name: string;
 	slug: string;
 	description: string;
-	offerings?: string[];
+	offerings: string[];
 }) {
-	const url = absoluteUrl(`/services/${slug}`);
-
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Service',
-		'@id': `${url}#service`,
 		name,
-		serviceType: name,
 		description,
-		url,
-		mainEntityOfPage: url,
-		provider: { '@id': ORGANIZATION_ID },
-		areaServed: { '@type': 'Place', name: 'Worldwide' },
+		url: absoluteUrl(`/services/${slug}`),
+		provider: {
+			'@type': 'Organization',
+			name: SITE_NAME,
+			url: SITE_URL,
+		},
+		areaServed: 'Worldwide',
 		hasOfferCatalog: {
 			'@type': 'OfferCatalog',
 			name: `${name} services`,
@@ -174,177 +195,40 @@ export function serviceSchema({
 	};
 }
 
-/** Case-study structured data for a public work project. */
-export function creativeWorkSchema({
-	id,
-	title,
-	description,
-	image,
-	category,
-	datePublished,
-	dateModified,
-}: {
-	id: number;
-	title: string;
-	description?: string;
-	image?: string | null;
-	category?: string;
-	datePublished: string;
-	dateModified: string;
-}) {
-	const url = absoluteUrl(`/work/${id}`);
-
-	return {
-		'@context': 'https://schema.org',
-		'@type': 'CreativeWork',
-		'@id': `${url}#work`,
-		name: title,
-		...(description ? { description } : {}),
-		url,
-		mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-		inLanguage: 'en',
-		...(image ? { image } : {}),
-		...(category ? { about: category, genre: category } : {}),
-		datePublished,
-		dateModified,
-		creator: { '@id': ORGANIZATION_ID },
-		publisher: { '@id': ORGANIZATION_ID },
-	};
-}
-
-export function breadcrumbSchema(trail: { name: string; path: string }[]) {
-	return {
-		'@context': 'https://schema.org',
-		'@type': 'BreadcrumbList',
-		itemListElement: trail.map((item, index) => ({
-			'@type': 'ListItem',
-			position: index + 1,
-			name: item.name,
-			item: absoluteUrl(item.path),
-		})),
-	};
-}
-
-export function serviceListSchema(services: { name: string; slug: string }[]) {
-	return {
-		'@context': 'https://schema.org',
-		'@type': 'ItemList',
-		name: `${site.name} services`,
-		itemListElement: services.map((service, index) => ({
-			'@type': 'ListItem',
-			position: index + 1,
-			name: service.name,
-			url: absoluteUrl(`/services/${service.slug}`),
-		})),
-	};
-}
-
-export function faqSchema(items: { q: string; a: string }[]) {
+export function faqPageSchema(items: { q: string; a: string }[]) {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'FAQPage',
-		mainEntity: items.map(({ q, a }) => ({
+		mainEntity: items.map((item) => ({
 			'@type': 'Question',
-			name: q,
-			acceptedAnswer: { '@type': 'Answer', text: a },
+			name: item.q,
+			acceptedAnswer: { '@type': 'Answer', text: item.a },
 		})),
 	};
 }
 
-/** Blog index structured data: the collection plus the posts on this page. */
-export function blogSchema({
-	name,
-	description,
-	posts,
-}: {
-	name: string;
-	description: string;
-	posts: {
-		title: string;
-		slug: string;
-		excerpt: string | null;
-		publishedAt: string | null;
-	}[];
-}) {
-	const url = absoluteUrl('/blog');
-
-	return {
-		'@context': 'https://schema.org',
-		'@type': 'Blog',
-		'@id': `${url}#blog`,
-		name,
-		description,
-		url,
-		inLanguage: 'en',
-		publisher: { '@id': ORGANIZATION_ID },
-		blogPost: posts.map((post) => ({
-			'@type': 'BlogPosting',
-			headline: post.title,
-			url: absoluteUrl(`/blog/${post.slug}`),
-			...(post.excerpt ? { description: post.excerpt } : {}),
-			...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
-		})),
-	};
-}
-
-/** Article structured data for a single blog post. */
-export function blogPostingSchema({
+export function articleSchema({
 	title,
 	description,
-	slug,
-	publishedAt,
-	updatedAt,
-	authorName,
+	path,
 	image,
-	imageAlt,
-	keywords,
-	section,
-	takeaways,
+	datePublished,
 }: {
 	title: string;
-	description?: string;
-	slug: string;
-	publishedAt: string | null;
-	updatedAt: string;
-	authorName: string | null;
-	image: string | null;
-	imageAlt: string | null;
-	keywords: string[];
-	section: string | null;
-	takeaways: string[];
+	description: string;
+	path: string;
+	image?: string;
+	datePublished?: string;
 }) {
-	const url = absoluteUrl(`/blog/${slug}`);
-
 	return {
 		'@context': 'https://schema.org',
-		'@type': 'BlogPosting',
-		'@id': `${url}#article`,
+		'@type': 'Article',
 		headline: title,
-		...(description ? { description } : {}),
-		url,
-		mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-		isPartOf: { '@id': `${absoluteUrl('/blog')}#blog` },
-		inLanguage: 'en',
-		...(image
-			? {
-					image: [
-						{
-							'@type': 'ImageObject',
-							url: image,
-							...(imageAlt ? { caption: imageAlt } : {}),
-						},
-					],
-				}
-			: {}),
-		...(publishedAt ? { datePublished: publishedAt } : {}),
-		dateModified: updatedAt,
-		author: {
-			'@type': 'Person',
-			name: authorName || site.name,
-		},
-		publisher: { '@id': ORGANIZATION_ID },
-		...(keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
-		...(section ? { articleSection: section } : {}),
-		...(takeaways.length > 0 ? { abstract: takeaways.join(' ') } : {}),
+		description,
+		url: absoluteUrl(path),
+		...(image ? { image: absoluteUrl(image) } : {}),
+		...(datePublished ? { datePublished } : {}),
+		author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+		publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
 	};
 }

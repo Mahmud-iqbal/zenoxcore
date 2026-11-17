@@ -14,28 +14,15 @@ export function DesktopNav() {
 		<NavigationMenu className='hidden lg:flex lg:flex-none' aria-label='Main'>
 			<NavigationMenuList className='gap-1'>
 				{mainNav.map((item) => (
-					// Items must be <li> children of the list for valid markup
-					<NavigationMenuItem key={item.href}>
+					<NavigationMenuItem key={item.title}>
 						<NavigationMenuLink
 							render={
-								item.href === '/services/$slug' &&
-								'params' in item &&
-								item.params ? (
-									<Link
-										to='/services/$slug'
-										params={item.params}
-										preload='intent'
-										activeProps={{ className: 'bg-muted/60 text-foreground' }}
-										inactiveProps={{ className: 'text-muted-foreground' }}
-									/>
-								) : (
-									<Link
-										to={item.href}
-										preload='intent'
-										activeProps={{ className: 'bg-muted/60 text-foreground' }}
-										inactiveProps={{ className: 'text-muted-foreground' }}
-									/>
-								)
+								<Link
+									to={item.href}
+									preload='intent'
+									activeProps={{ className: 'bg-muted/60 text-foreground' }}
+									inactiveProps={{ className: 'text-muted-foreground' }}
+								/>
 							}
 							className={cn(
 								navigationMenuTriggerStyle(),

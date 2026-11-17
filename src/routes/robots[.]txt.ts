@@ -2,9 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { absoluteUrl } from '@/lib/seo';
 
 /**
- * AI crawlers are explicitly welcome: the goal is to be found and cited by
- * search engines and AI assistants. Each block is listed separately because
- * several crawlers do not inherit the `*` group.
+ * AI crawlers are explicitly welcome — the goal is to be found and cited.
+ * Each bot gets its own block because several do not inherit the `*` group.
  */
 const AI_CRAWLERS = [
 	'GPTBot',

@@ -1,0 +1,84 @@
+import { IconArrowUpRight } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
+import Autoplay from 'embla-carousel-autoplay';
+import { useRef } from 'react';
+import { Badge } from '@/components/ui/badge';
+import {
+	Carousel,
+	CarouselContent,
+	CarouselItem,
+	CarouselNext,
+	CarouselPrevious,
+} from '@/components/ui/carousel';
+import { homeProjectCards } from '@/data/home';
+import { SectionHeading } from './section-heading';
+
+export function Work() {
+	const autoplay = useRef(
+		Autoplay({ delay: 4000, stopOnInteraction: true, stopOnMouseEnter: true }),
+	);
+
+	return (
+		<section
+			id='work'
+			className='section-light border-b border-border bg-background py-20 lg:py-24'
+		>
+			<div className='container mx-auto px-4'>
+				<div className='flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between'>
+					<SectionHeading
+						eyebrow='Selected work'
+						title="A few things we're proud of."
+						description='Different problems, same approach: understand the goal, build the right thing, measure what happens.'
+					/>
+					<Link
+						to='/work'
+						className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
+					>
+						View all work <IconArrowUpRight className='size-4' />
+					</Link>
+				</div>
+
+				<Carousel
+					opts={{ align: 'start', loop: true }}
+					plugins={[autoplay.current]}
+					className='px-1 sm:px-12'
+				>
+					<CarouselContent>
+						{homeProjectCards.map((project) => (
+							<CarouselItem
+								key={project.title}
+								className='md:basis-1/2 lg:basis-1/3'
+							>
+								<article className='group h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm'>
+									<div
+										className={`relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${project.gradient}`}
+									>
+										<span className='font-heading text-7xl font-semibold text-foreground/15'>
+											{project.glyph}
+										</span>
+										<Badge className='absolute top-4 right-4 bg-background/80 text-foreground backdrop-blur'>
+											{project.result}
+										</Badge>
+									</div>
+									<div className='p-6'>
+										<p className='text-xs font-semibold uppercase tracking-[0.16em] text-primary'>
+											{project.category}
+										</p>
+										<h3 className='mt-3 font-heading text-xl font-semibold text-foreground'>
+											{project.title}
+										</h3>
+										<p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
+											{project.description}
+										</p>
+									</div>
+								</article>
+							</CarouselItem>
+						))}
+					</CarouselContent>
+					<CarouselPrevious />
+					<CarouselNext />
+				</Carousel>
+			</div>
+		</section>
+	);
+}

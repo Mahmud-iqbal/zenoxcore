@@ -9,7 +9,7 @@
   "projectPreset": "default",
   "routerOnly": false,
   "addOnOptions": {},
-  "git": true,
+  "git": false,
   "install": true,
   "intent": true,
   "version": 1,
