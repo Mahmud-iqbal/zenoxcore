@@ -11,7 +11,20 @@ const config = defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [
 		devtools(),
-		nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+		nitro({
+			rollupConfig: { external: [/^@sentry\//] },
+			routeRules: {
+				'/**': {
+					headers: {
+						'X-Robots-Tag': 'index, follow, max-image-preview:large',
+					},
+				},
+				'/login': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+				'/unsubscribe': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+				'/dashboard/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+				'/api/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+			},
+		}),
 		tailwindcss(),
 		tanstackStart(),
 		viteReact(),

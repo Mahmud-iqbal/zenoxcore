@@ -183,7 +183,23 @@ export const updatePost = createServerFn({ method: 'POST' })
 	.handler(async ({ data }) => {
 		await requireSession();
 		const { id, ...values } = data;
-		await db.post.update({ where: { id }, data: toData(values) });
+		const existing = await db.post.findUnique({
+			where: { id },
+			select: { publishedAt: true },
+		});
+		if (!existing) throw new Error('Post not found');
+
+		// Saving status from the editor must stamp the date too, otherwise the
+		// article renders "Draft" in place of its published date.
+		const firstPublish =
+			values.status === 'published' && !existing.publishedAt
+				? { publishedAt: new Date() }
+				: {};
+
+		await db.post.update({
+			where: { id },
+			data: { ...toData(values), ...firstPublish },
+		});
 		return { ok: true };
 	});
 

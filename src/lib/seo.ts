@@ -28,6 +28,8 @@ type PageSeoOptions = {
 	image?: string;
 	type?: 'website' | 'article';
 	noindex?: boolean;
+	keywords?: string[];
+	author?: string;
 	schema?: Record<string, unknown>[];
 };
 
@@ -47,6 +49,8 @@ export function pageSeo({
 	image,
 	type = 'website',
 	noindex = false,
+	keywords = [],
+	author,
 	schema = [],
 }: PageSeoOptions) {
 	const url = absoluteUrl(path);
@@ -60,6 +64,11 @@ export function pageSeo({
 				name: 'robots',
 				content: noindex ? 'noindex, nofollow' : 'index, follow',
 			},
+			...(keywords.filter(Boolean).length
+				? [{ name: 'keywords', content: keywords.filter(Boolean).join(', ') }]
+				: []),
+			{ name: 'author', content: author || SITE_NAME },
+			{ name: 'publisher', content: SITE_NAME },
 			{ property: 'og:type', content: type },
 			{ property: 'og:site_name', content: SITE_NAME },
 			{ property: 'og:title', content: title },

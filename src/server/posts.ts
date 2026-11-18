@@ -27,6 +27,7 @@ const SUMMARY_SELECT = {
 	readingMinutes: true,
 	authorName: true,
 	publishedAt: true,
+	createdAt: true,
 } as const;
 
 type SummaryRow = {
@@ -42,6 +43,7 @@ type SummaryRow = {
 	readingMinutes: number;
 	authorName: string;
 	publishedAt: Date | null;
+	createdAt: Date;
 };
 
 function toSummary(row: SummaryRow): PostSummary {
@@ -57,7 +59,9 @@ function toSummary(row: SummaryRow): PostSummary {
 		featured: row.featured,
 		readingMinutes: row.readingMinutes,
 		authorName: row.authorName,
-		publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+		// A published post should always have a date. Fall back to creation time
+		// so an incomplete row never renders "Draft" in the date slot.
+		publishedAt: (row.publishedAt ?? row.createdAt).toISOString(),
 	};
 }
 

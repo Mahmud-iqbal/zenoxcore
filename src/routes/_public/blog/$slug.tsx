@@ -48,6 +48,8 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 			path: canonicalUrl || path,
 			type: 'article',
 			image: ogImage || post.coverImage || undefined,
+			keywords: post.tags,
+			author: post.authorName,
 			schema: [
 				blogPostingSchema({
 					title: post.title,
