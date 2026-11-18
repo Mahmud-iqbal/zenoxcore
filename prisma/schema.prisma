@@ -96,6 +96,20 @@ model Enquiry {
   @@map("enquiry")
 }
 
+/// Questions visitors ask the on-site site finder. No IP or personal data is
+/// stored — only the question, the answer and the page it came from.
+model ChatQuestion {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String
+  sources   String[]
+  path      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("chat_question")
+}
+
 enum PostStatus {
   draft
   published

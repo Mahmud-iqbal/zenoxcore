@@ -5,6 +5,7 @@ import {
 	IconInbox,
 	IconLayoutDashboard,
 	IconMail,
+	IconRobot,
 	IconUserSearch,
 	IconWorld,
 } from '@tabler/icons-react';
@@ -65,6 +66,11 @@ export const dashboardNav: DashboardNavGroup[] = [
 		items: [
 			{ title: 'Enquiries', to: '/dashboard/enquiries', icon: IconInbox },
 			{ title: 'Subscribers', to: '/dashboard/subscribers', icon: IconMail },
+			{
+				title: 'Chat questions',
+				to: '/dashboard/chat-questions',
+				icon: IconRobot,
+			},
 		],
 	},
 ];

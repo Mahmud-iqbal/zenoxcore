@@ -25,7 +25,9 @@ import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
 import { Route as PublicTermsRouteImport } from './routes/_public/terms'
 import { Route as PublicUnsubscribeRouteImport } from './routes/_public/unsubscribe'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardChatQuestionsRouteImport } from './routes/dashboard/chat-questions'
 import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
 import { Route as DashboardMediaRouteImport } from './routes/dashboard/media'
 import { Route as DashboardNavigationRouteImport } from './routes/dashboard/navigation'
@@ -138,9 +140,19 @@ const PublicUnsubscribeRoute = PublicUnsubscribeRouteImport.update({
   path: '/unsubscribe',
   getParentRoute: () => PublicRouteRoute,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardChatQuestionsRoute = DashboardChatQuestionsRouteImport.update({
+  id: '/chat-questions',
+  path: '/chat-questions',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardEnquiriesRoute = DashboardEnquiriesRouteImport.update({
@@ -320,6 +332,8 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PublicPrivacyRoute
   '/terms': typeof PublicTermsRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
+  '/api/chat': typeof ApiChatRoute
+  '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -368,6 +382,8 @@ export interface FileRoutesByTo {
   '/privacy': typeof PublicPrivacyRoute
   '/terms': typeof PublicTermsRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
+  '/api/chat': typeof ApiChatRoute
+  '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -420,6 +436,8 @@ export interface FileRoutesById {
   '/_public/privacy': typeof PublicPrivacyRoute
   '/_public/terms': typeof PublicTermsRoute
   '/_public/unsubscribe': typeof PublicUnsubscribeRoute
+  '/api/chat': typeof ApiChatRoute
+  '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -473,6 +491,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/unsubscribe'
+    | '/api/chat'
+    | '/dashboard/chat-questions'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -521,6 +541,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/unsubscribe'
+    | '/api/chat'
+    | '/dashboard/chat-questions'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -572,6 +594,8 @@ export interface FileRouteTypes {
     | '/_public/privacy'
     | '/_public/terms'
     | '/_public/unsubscribe'
+    | '/api/chat'
+    | '/dashboard/chat-questions'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -616,6 +640,7 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiChatRoute: typeof ApiChatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -733,11 +758,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicUnsubscribeRouteImport
       parentRoute: typeof PublicRouteRoute
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/chat-questions': {
+      id: '/dashboard/chat-questions'
+      path: '/chat-questions'
+      fullPath: '/dashboard/chat-questions'
+      preLoaderRoute: typeof DashboardChatQuestionsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/enquiries': {
@@ -1021,6 +1060,7 @@ const DashboardServicesRouteWithChildren =
   DashboardServicesRoute._addFileChildren(DashboardServicesRouteChildren)
 
 interface DashboardRouteRouteChildren {
+  DashboardChatQuestionsRoute: typeof DashboardChatQuestionsRoute
   DashboardEnquiriesRoute: typeof DashboardEnquiriesRoute
   DashboardMediaRoute: typeof DashboardMediaRoute
   DashboardNavigationRoute: typeof DashboardNavigationRoute
@@ -1048,6 +1088,7 @@ interface DashboardRouteRouteChildren {
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardChatQuestionsRoute: DashboardChatQuestionsRoute,
   DashboardEnquiriesRoute: DashboardEnquiriesRoute,
   DashboardMediaRoute: DashboardMediaRoute,
   DashboardNavigationRoute: DashboardNavigationRoute,
@@ -1086,6 +1127,7 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiChatRoute: ApiChatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
