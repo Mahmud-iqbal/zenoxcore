@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { AboutPage } from '@/components/pages/about/about-page';
 import { CtaBand } from '@/components/pages/services/cta-band';
-import { breadcrumbSchema, pageSeo } from '@/lib/seo';
+import { aboutFaqs } from '@/data/faq';
+import { breadcrumbSchema, faqPageSchema, pageSeo } from '@/lib/seo';
 
 export const Route = createFileRoute('/_public/about')({
 	component: About,
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/_public/about')({
 					{ name: 'Home', path: '/' },
 					{ name: 'About', path: '/about' },
 				]),
+				faqPageSchema(aboutFaqs),
 			],
 		}),
 });

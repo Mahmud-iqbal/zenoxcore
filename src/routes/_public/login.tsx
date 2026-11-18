@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
+import { pageSeo } from '@/lib/seo';
 import { getSession } from '@/server/session';
 
 export const Route = createFileRoute('/_public/login')({
@@ -27,6 +28,13 @@ export const Route = createFileRoute('/_public/login')({
 		const session = await getSession();
 		if (session) throw redirect({ to: '/dashboard' });
 	},
+	head: () =>
+		pageSeo({
+			title: 'Sign in — ZenoxCore',
+			description: 'Sign in to the ZenoxCore dashboard.',
+			path: '/login',
+			noindex: true,
+		}),
 	component: LoginPage,
 });
 

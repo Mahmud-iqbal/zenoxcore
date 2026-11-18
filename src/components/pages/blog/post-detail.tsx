@@ -268,7 +268,7 @@ export function PostDetailPage({
 				<div className='container mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:py-16'>
 					<div className='min-w-0 max-w-3xl'>
 						{post.shortAnswer ? (
-							<Card className='gap-0 border-primary/30 bg-primary/5 py-0'>
+							<Card className='answer-card gap-0 border-primary/30 bg-primary/5 py-0'>
 								<CardContent className='px-6 py-6'>
 									<Badge variant='outline' className='border-primary/30'>
 										Short answer

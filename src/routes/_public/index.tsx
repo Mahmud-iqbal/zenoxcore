@@ -11,13 +11,16 @@ import { Tech } from '@/components/pages/home/tech';
 import { Testimonials } from '@/components/pages/home/testimonials';
 import { Values } from '@/components/pages/home/values';
 import { Work } from '@/components/pages/home/work';
+import { homeFaqs } from '@/data/faq';
 import { categories } from '@/data/services';
 import { projects } from '@/data/work';
 import {
+	faqPageSchema,
 	itemListSchema,
 	localBusinessSchema,
 	organizationSchema,
 	pageSeo,
+	websiteSchema,
 } from '@/lib/seo';
 
 export const Route = createFileRoute('/_public/')({
@@ -29,6 +32,7 @@ export const Route = createFileRoute('/_public/')({
 				'ZenoxCore is a digital agency for web development, custom software, AI, automation and digital marketing. Strategy, design and engineering from one team.',
 			path: '/',
 			schema: [
+				websiteSchema(),
 				organizationSchema(),
 				localBusinessSchema(),
 				itemListSchema(
@@ -45,6 +49,7 @@ export const Route = createFileRoute('/_public/')({
 						description: project.summary,
 					})),
 				),
+				faqPageSchema(homeFaqs),
 			],
 		}),
 });

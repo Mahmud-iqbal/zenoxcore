@@ -52,6 +52,12 @@ export const Route = createRootRoute({
 				href: '/llms.txt',
 			},
 			{
+				rel: 'alternate',
+				type: 'text/plain',
+				title: 'LLMs-full.txt — full text for AI assistants',
+				href: '/llms-full.txt',
+			},
+			{
 				rel: 'stylesheet',
 				href: appCss,
 			},

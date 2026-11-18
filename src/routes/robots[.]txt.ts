@@ -11,17 +11,35 @@ const AI_CRAWLERS = [
 	'ChatGPT-User',
 	'ClaudeBot',
 	'Claude-Web',
+	'anthropic-ai',
 	'PerplexityBot',
 	'Google-Extended',
+	'Applebot',
 	'Applebot-Extended',
 	'CCBot',
 	'Bytespider',
+	'Amazonbot',
+	'meta-externalagent',
+	'YouBot',
+	'MistralAI-User',
+	'CohereAI',
+	'Diffbot',
+	'Omgilibot',
+];
+
+/** Preview bots fetch OG tags themselves — let them through explicitly. */
+const PREVIEW_BOTS = [
+	'Twitterbot',
+	'facebookexternalhit',
+	'LinkedInBot',
+	'Slackbot-LinkExpanding',
+	'Discordbot',
 ];
 
 function buildRobots() {
 	const privatePaths = ['/dashboard', '/api/'];
 	const disallow = privatePaths.map((path) => `Disallow: ${path}`);
-	const aiBlocks = AI_CRAWLERS.flatMap((bot) => [
+	const aiBlocks = [...AI_CRAWLERS, ...PREVIEW_BOTS].flatMap((bot) => [
 		`User-agent: ${bot}`,
 		'Allow: /',
 		...disallow,
@@ -34,10 +52,11 @@ function buildRobots() {
 		'Allow: /',
 		...disallow,
 		'',
-		'# AI answer engines and crawlers',
+		'# AI answer engines, crawlers and link preview bots',
 		...aiBlocks,
 		`Sitemap: ${absoluteUrl('/sitemap.xml')}`,
 		`# Plain-text site summary for AI assistants: ${absoluteUrl('/llms.txt')}`,
+		`# Full-text version for grounding: ${absoluteUrl('/llms-full.txt')}`,
 		'',
 	].join('\n');
 }

@@ -93,6 +93,7 @@ are generated from the same data that renders the pages:
 - `/sitemap.xml` — all indexable pages, service pages and case studies
 - `/robots.txt` — crawl rules, including explicit AI crawler rules
 - `/llms.txt` — plain-text site summary for AI assistants
+- `/llms-full.txt` — full-text version (services, work, FAQs and complete published articles) for AI grounding
 
 Canonical URLs are built from `site.url` in `src/lib/site.ts`; update it when
 the deployment domain changes.

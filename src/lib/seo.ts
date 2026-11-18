@@ -3,8 +3,11 @@ import { site } from '@/lib/site';
 export const SITE_URL = site.url.replace(/\/$/, '');
 export const SITE_NAME = site.name;
 
-export const absoluteUrl = (path: string) =>
-	`${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+export const absoluteUrl = (path: string) => {
+	// Cover images, OG overrides and canonical overrides may already be absolute.
+	if (/^https?:\/\//i.test(path)) return path;
+	return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+};
 
 export const indexablePages = [
 	{ name: 'Home', path: '/' },
@@ -63,10 +66,18 @@ export function pageSeo({
 			{ property: 'og:description', content: description },
 			{ property: 'og:url', content: url },
 			{ property: 'og:image', content: ogImage },
+			{ property: 'og:image:width', content: '1200' },
+			{ property: 'og:image:height', content: '630' },
+			{
+				property: 'og:image:alt',
+				content: title.includes(SITE_NAME) ? title : `${title} — ${SITE_NAME}`,
+			},
+			{ property: 'og:locale', content: 'en_US' },
 			{ name: 'twitter:card', content: 'summary_large_image' },
 			{ name: 'twitter:title', content: title },
 			{ name: 'twitter:description', content: description },
 			{ name: 'twitter:image', content: ogImage },
+			{ name: 'twitter:creator', content: '@zenoxcore' },
 		],
 		links: [
 			{ rel: 'canonical', href: url },
@@ -80,9 +91,11 @@ export function pageSeo({
 			jsonLd({
 				'@context': 'https://schema.org',
 				'@type': 'WebPage',
+				'@id': `${url}#webpage`,
 				name: title,
 				description,
 				url,
+				inLanguage: 'en',
 				isPartOf: {
 					'@type': 'WebSite',
 					name: SITE_NAME,
@@ -103,6 +116,7 @@ export function organizationSchema() {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Organization',
+		'@id': absoluteUrl('/#organization'),
 		name: SITE_NAME,
 		alternateName: 'Zenox Core',
 		url: SITE_URL,
@@ -116,6 +130,27 @@ export function organizationSchema() {
 			contactType: 'sales',
 			email: site.email,
 			availableLanguage: ['en'],
+		},
+	};
+}
+
+/** WebSite node with a sitelinks searchbox backed by the blog's `q` filter. */
+export function websiteSchema() {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		'@id': absoluteUrl('/#website'),
+		name: SITE_NAME,
+		url: SITE_URL,
+		inLanguage: 'en',
+		publisher: { '@id': absoluteUrl('/#organization') },
+		potentialAction: {
+			'@type': 'SearchAction',
+			target: {
+				'@type': 'EntryPoint',
+				urlTemplate: `${SITE_URL}/blog?q={search_term_string}`,
+			},
+			'query-input': 'required name=search_term_string',
 		},
 	};
 }
@@ -222,7 +257,6 @@ export function blogPostingSchema({
 	authorCredentials,
 	authorSameAs,
 	reviewedBy,
-	reviewedAt,
 	sources,
 	speakable,
 }: {
@@ -243,13 +277,18 @@ export function blogPostingSchema({
 	sources?: { title: string; url: string }[];
 	speakable?: boolean;
 }) {
+	const articleUrl = absoluteUrl(path);
+
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'BlogPosting',
+		'@id': `${articleUrl}#article`,
 		headline: title,
 		description,
-		url: absoluteUrl(path),
-		mainEntityOfPage: absoluteUrl(path),
+		url: articleUrl,
+		mainEntityOfPage: articleUrl,
+		inLanguage: 'en',
+		isAccessibleForFree: true,
 		...(image ? { image: absoluteUrl(image) } : {}),
 		...(datePublished ? { datePublished } : {}),
 		...(dateModified ? { dateModified } : {}),
@@ -268,10 +307,7 @@ export function blogPostingSchema({
 			url: SITE_URL,
 		},
 		...(reviewedBy
-			? {
-					reviewedBy: { '@type': 'Person', name: reviewedBy },
-					...(reviewedAt ? { dateModified: reviewedAt } : {}),
-				}
+			? { reviewedBy: { '@type': 'Person', name: reviewedBy } }
 			: {}),
 		...(speakable
 			? {

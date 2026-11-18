@@ -278,10 +278,14 @@ export function calculateSeoScore(input: ScoreInput): SeoScoreResult {
 		check(
 			'speakable',
 			'Speakable markup',
-			input.speakable ? 'good' : 'bad',
-			input.speakable
+			input.speakable && input.shortAnswer.trim()
+				? 'good'
+				: input.speakable || input.shortAnswer.trim()
+					? 'warning'
+					: 'bad',
+			input.speakable && input.shortAnswer.trim()
 				? 'Answer and headings are marked as speakable.'
-				: 'Enable speakable markup for voice assistants.',
+				: 'Enable speakable markup together with a short answer, so the marked answer region exists.',
 			4,
 		),
 	];

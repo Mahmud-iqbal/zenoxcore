@@ -9,9 +9,17 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card';
+import { pageSeo } from '@/lib/seo';
 import { getSubscriberByToken, unsubscribe } from '@/server/newsletter';
 
 export const Route = createFileRoute('/_public/unsubscribe')({
+	head: () =>
+		pageSeo({
+			title: 'Unsubscribe — ZenoxCore',
+			description: 'Manage your ZenoxCore newsletter subscription.',
+			path: '/unsubscribe',
+			noindex: true,
+		}),
 	validateSearch: (search: Record<string, unknown>) => {
 		const token = typeof search.token === 'string' ? search.token : '';
 		return { token: /^[\da-f-]{36}$/i.test(token) ? token : '' };
