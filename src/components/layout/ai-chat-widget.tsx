@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { isAllowedChatHost } from '@/lib/chat';
 import { site } from '@/lib/site';
 
+type Source = { url: string; label: string };
+
 type Message = {
 	id: number;
 	role: 'user' | 'assistant';
 	content: string;
-	sources: string[];
+	sources: Source[];
 };
 
 const SUGGESTIONS = [
@@ -90,7 +92,7 @@ export function AiChatWidget() {
 			});
 			const data = (await response.json()) as {
 				answer?: string;
-				sources?: string[];
+				sources?: Source[];
 				error?: string;
 			};
 			setMessages((current) => [
@@ -178,18 +180,18 @@ export function AiChatWidget() {
 								>
 									<p className='whitespace-pre-wrap'>{message.content}</p>
 									{message.sources.length > 0 && (
-										<div className='mt-3 flex flex-wrap gap-1.5 border-t border-border/60 pt-2'>
+										<div className='mt-3 flex flex-col gap-1 border-t border-border/60 pt-2'>
 											{message.sources.map((source) => (
 												<a
-													key={source}
-													href={source}
+													key={source.url}
+													href={source.url}
 													target='_blank'
 													rel='noreferrer'
-													className='inline-flex items-center gap-1 rounded-full bg-background/70 px-2 py-1 text-[11px] font-medium text-primary transition-colors hover:underline'
+													className='group flex items-start gap-1.5 rounded-md px-1 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/10'
 												>
-													Open page
+													<span className='min-w-0 flex-1'>{source.label}</span>
 													<IconArrowUpRight
-														className='size-3'
+														className='mt-0.5 size-3.5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5'
 														stroke={1.75}
 														aria-hidden
 													/>

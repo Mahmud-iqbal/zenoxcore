@@ -95,7 +95,7 @@ export const Route = createFileRoute('/api/chat')({
 					await logChatQuestion({
 						question: input.message,
 						answer: reply.answer,
-						sources: reply.sources,
+						sources: reply.sources.map((source) => source.url),
 						path: input.path,
 					});
 					return json(reply);

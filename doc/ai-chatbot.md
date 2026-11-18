@@ -63,8 +63,9 @@ default. On deploy, run `bun --bun run db:deploy` first.
 - **Retrieval:** BM25 keyword ranking selects the 6 most relevant chunks. The
   index is built once and cached for one hour. Article sub-headings stay inside
   their article chunk.
-- **Default answer:** `localFind()` turns matches into a numbered list of page
-  titles plus "Open page" links. Nothing leaves the server.
+- **Default answer:** `localFind()` returns a short intro plus up to five
+  matching pages as clickable **headlines** (`{ url, label }`). Nothing leaves
+  the server.
 - **Optional model answer:** with a key, chunks become a grounded prompt; only
   URLs on the site's own host are rendered.
 - **Limits:** messages 1–500 chars, 6 turns of history, 8 questions per IP per

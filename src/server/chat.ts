@@ -20,7 +20,8 @@ type ChatIndex = {
 	avgLength: number;
 };
 
-export type ChatReply = { answer: string; sources: string[] };
+export type ChatSource = { url: string; label: string };
+export type ChatReply = { answer: string; sources: ChatSource[] };
 
 type ChatHistoryItem = { role: 'user' | 'assistant'; content: string };
 
@@ -198,37 +199,44 @@ function fallbackChunks(index: ChatIndex): ChatChunk[] {
 		.slice(0, 4);
 }
 
+/** Turn a chunk heading into a short, readable page label. */
+function labelFromChunk(chunk: ChatChunk): string {
+	const label = chunk.title
+		.replace(/^[^—]+—\s*/, '')
+		.replace(/([a-z])([A-Z])/g, '$1 $2')
+		.replace(/\s+\d+$/, '');
+	return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 /**
  * No API key needed: turn the best matching sections into a list of real pages
- * the visitor can open. This is the default mode of the site-finder bot.
+ * the visitor can open. The page headlines are the links themselves.
  */
 function localFind(chunks: ChatChunk[]): ChatReply {
 	if (chunks.length === 0) {
 		return {
 			answer: `I couldn't find a page about that on ${site.name}. These pages are a good place to start:`,
 			sources: [
-				absoluteUrl('/services'),
-				absoluteUrl('/work'),
-				absoluteUrl('/blog'),
-				absoluteUrl('/contact'),
+				{ url: absoluteUrl('/services'), label: 'Services' },
+				{ url: absoluteUrl('/work'), label: 'Our work' },
+				{ url: absoluteUrl('/blog'), label: 'Blog articles' },
+				{ url: absoluteUrl('/contact'), label: 'Contact us' },
 			],
 		};
 	}
 
-	const list = chunks
-		.slice(0, 5)
-		.map((chunk, index) => {
-			const label = chunk.title
-				.replace(/^[^—]+—\s*/, '')
-				.replace(/([a-z])([A-Z])/g, '$1 $2')
-				.replace(/\s+\d+$/, '');
-			return `${index + 1}. ${label.charAt(0).toUpperCase()}${label.slice(1)}`;
-		})
-		.join('\n');
+	const seen = new Set<string>();
+	const sources: ChatSource[] = [];
+	for (const chunk of chunks) {
+		if (seen.has(chunk.source)) continue;
+		seen.add(chunk.source);
+		sources.push({ url: chunk.source, label: labelFromChunk(chunk) });
+		if (sources.length === 5) break;
+	}
 
 	return {
-		answer: `Here are the ${site.name} pages that match your question:\n\n${list}\n\nOpen a link below to read more.`,
-		sources: [...new Set(chunks.map((chunk) => chunk.source))].slice(0, 5),
+		answer: `Here are the ${site.name} pages that match your question:`,
+		sources,
 	};
 }
 
@@ -259,7 +267,7 @@ function systemPrompt(context: string): string {
 	].join('\n');
 }
 
-function parseReply(content: string): ChatReply {
+function parseReply(content: string, chunks: ChatChunk[]): ChatReply {
 	const clean = content
 		.replace(/^```(?:json)?\s*/i, '')
 		.replace(/\s*```$/, '')
@@ -293,7 +301,16 @@ function parseReply(content: string): ChatReply {
 				return false;
 			}
 		})
-		.slice(0, 5);
+		.slice(0, 5)
+		.map((url): ChatSource => {
+			const match = chunks.find((chunk) => chunk.source === url);
+			if (match) return { url, label: labelFromChunk(match) };
+			const slug = new URL(url).pathname.split('/').filter(Boolean).pop();
+			const label = slug
+				? slug.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+				: 'Open page';
+			return { url, label };
+		});
 
 	return { answer, sources: valid };
 }
@@ -347,7 +364,7 @@ export const answerQuestion = createServerOnlyFn(
 		const content = payload.choices?.[0]?.message?.content?.trim();
 		if (!content) throw new Error('Empty AI response');
 
-		return parseReply(content);
+		return parseReply(content, chunks);
 	},
 );
 
