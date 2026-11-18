@@ -1,10 +1,21 @@
 import { IconArrowRight, IconClock, IconSearch } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
+import type { MouseEvent } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import {
+	getPageItems,
+	Pagination,
+	PaginationContent,
+	PaginationEllipsis,
+	PaginationItem,
+	PaginationLink,
+	PaginationNext,
+	PaginationPrevious,
+} from '@/components/ui/pagination';
 import { Separator } from '@/components/ui/separator';
 import { PostCard } from './post-card';
 import {
@@ -34,8 +45,17 @@ function initials(name: string) {
 
 export function BlogIndex({ data }: { data: BlogIndexData }) {
 	const { posts, categories, featured, query } = data;
+	const router = useRouter();
 	const showFeatured =
 		query.page === 1 && !query.category && !query.q && featured;
+
+	const goTo = (page: number) => (event: MouseEvent<HTMLAnchorElement>) => {
+		event.preventDefault();
+		void router.navigate({
+			to: '/blog',
+			search: { page, category: query.category, q: query.q },
+		});
+	};
 
 	return (
 		<main className='section-light bg-background pt-16 pb-24 lg:pt-20 lg:pb-32'>
@@ -225,45 +245,48 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 					)}
 
 					{posts.totalPages > 1 ? (
-						<nav
-							className='mt-14 flex items-center justify-center gap-2'
-							aria-label='Pagination'
-						>
-							{Array.from(
-								{ length: posts.totalPages },
-								(_, index) => index + 1,
-							).map((page) => (
-								<Link
-									key={page}
-									to='/blog'
-									search={{ page, category: query.category, q: query.q }}
-									className={buttonVariants({
-										variant: page === posts.page ? 'default' : 'outline',
-										size: 'icon',
-										className: 'rounded-lg',
-									})}
-								>
-									{page}
-								</Link>
-							))}
-							{posts.page < posts.totalPages ? (
-								<Link
-									to='/blog'
-									search={{
-										page: posts.page + 1,
-										category: query.category,
-										q: query.q,
-									}}
-									className={buttonVariants({
-										variant: 'ghost',
-										size: 'sm',
-										className: 'ml-2',
-									})}
-								>
-									Next <IconArrowRight className='size-4' />
-								</Link>
-							) : null}
-						</nav>
+						<div className='mt-14 space-y-2'>
+							<Pagination>
+								<PaginationContent>
+									<PaginationItem>
+										<PaginationPrevious
+											iconOnly
+											href={`?page=${Math.max(1, posts.page - 1)}`}
+											onClick={goTo(Math.max(1, posts.page - 1))}
+											disabled={posts.page <= 1}
+										/>
+									</PaginationItem>
+									{getPageItems(posts.page, posts.totalPages).map((item) =>
+										item === 'ellipsis-left' || item === 'ellipsis-right' ? (
+											<PaginationItem key={item}>
+												<PaginationEllipsis />
+											</PaginationItem>
+										) : (
+											<PaginationItem key={item}>
+												<PaginationLink
+													href={`?page=${item}`}
+													onClick={goTo(item)}
+													isActive={item === posts.page}
+												>
+													{item}
+												</PaginationLink>
+											</PaginationItem>
+										),
+									)}
+									<PaginationItem>
+										<PaginationNext
+											iconOnly
+											href={`?page=${Math.min(posts.totalPages, posts.page + 1)}`}
+											onClick={goTo(Math.min(posts.totalPages, posts.page + 1))}
+											disabled={posts.page >= posts.totalPages}
+										/>
+									</PaginationItem>
+								</PaginationContent>
+							</Pagination>
+							<p className='text-center text-xs text-muted-foreground'>
+								Page {posts.page} of {posts.totalPages} · {posts.total} articles
+							</p>
+						</div>
 					) : null}
 				</section>
 			</div>

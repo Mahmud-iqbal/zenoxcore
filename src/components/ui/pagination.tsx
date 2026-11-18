@@ -36,6 +36,41 @@ type PaginationLinkProps = {
 	size?: ComponentProps<typeof Button>['size'];
 } & ComponentProps<'a'>;
 
+type PaginationStepProps = PaginationLinkProps & { iconOnly?: boolean };
+
+/** Compact page list with ellipses so long ranges never render dozens of links. */
+export function getPageItems(
+	current: number,
+	total: number,
+): (number | 'ellipsis-left' | 'ellipsis-right')[] {
+	if (total <= 7) {
+		return Array.from({ length: total }, (_, index) => index + 1);
+	}
+	if (current <= 4) {
+		return [1, 2, 3, 4, 5, 'ellipsis-left', total];
+	}
+	if (current >= total - 3) {
+		return [
+			1,
+			'ellipsis-left',
+			total - 4,
+			total - 3,
+			total - 2,
+			total - 1,
+			total,
+		];
+	}
+	return [
+		1,
+		'ellipsis-left',
+		current - 1,
+		current,
+		current + 1,
+		'ellipsis-right',
+		total,
+	];
+}
+
 function PaginationLink({
 	className,
 	isActive,
@@ -70,35 +105,37 @@ function PaginationLink({
 
 function PaginationPrevious({
 	className,
-	size = 'default',
+	iconOnly = false,
+	size = iconOnly ? 'icon' : 'default',
 	...props
-}: PaginationLinkProps) {
+}: PaginationStepProps) {
 	return (
 		<PaginationLink
 			aria-label='Go to previous page'
 			size={size}
-			className={cn('gap-1 pl-2.5', className)}
+			className={cn(!iconOnly && 'gap-1 pl-2.5', className)}
 			{...props}
 		>
 			<IconChevronLeft className='size-4' aria-hidden />
-			<span>Previous</span>
+			{iconOnly ? null : <span>Previous</span>}
 		</PaginationLink>
 	);
 }
 
 function PaginationNext({
 	className,
-	size = 'default',
+	iconOnly = false,
+	size = iconOnly ? 'icon' : 'default',
 	...props
-}: PaginationLinkProps) {
+}: PaginationStepProps) {
 	return (
 		<PaginationLink
 			aria-label='Go to next page'
 			size={size}
-			className={cn('gap-1 pr-2.5', className)}
+			className={cn(!iconOnly && 'gap-1 pr-2.5', className)}
 			{...props}
 		>
-			<span>Next</span>
+			{iconOnly ? null : <span>Next</span>}
 			<IconChevronRight className='size-4' aria-hidden />
 		</PaginationLink>
 	);
@@ -119,7 +156,7 @@ function PaginationEllipsis({ className, ...props }: ComponentProps<'span'>) {
 
 // Re-exported so callers can build their own links while keeping the shadcn
 // structure (nav > ul > li). `onClick` is used for client-side navigation.
-export type { PaginationLinkProps };
+export type { PaginationLinkProps, PaginationStepProps };
 export {
 	Pagination,
 	PaginationContent,

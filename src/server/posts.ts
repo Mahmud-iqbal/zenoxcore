@@ -12,7 +12,7 @@ import {
 import { db } from '@/server/db';
 import { renderMarkdown } from '@/server/markdown';
 
-export const POSTS_PER_PAGE = 9;
+export const POSTS_PER_PAGE = 15;
 
 const SUMMARY_SELECT = {
 	id: true,

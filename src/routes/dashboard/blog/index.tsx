@@ -3,22 +3,40 @@ import { PostsTable } from '@/components/pages/dashboard/blog/posts-table';
 import { buttonVariants } from '@/components/ui/button';
 import { getAdminPostsPage } from '@/server/admin/posts';
 
-type BlogSearch = { page?: number };
+type BlogSearch = {
+	page?: number;
+	q?: string;
+	status?: 'draft' | 'published';
+};
 
 export const Route = createFileRoute('/dashboard/blog/')({
 	validateSearch: (search: Record<string, unknown>): BlogSearch => {
 		const page = Number(search.page);
+		const q = String(search.q ?? '')
+			.trim()
+			.slice(0, 100);
+		const status = String(search.status ?? '');
 		return {
 			page: Number.isFinite(page) && page > 0 ? Math.floor(page) : undefined,
+			q: q || undefined,
+			status: status === 'draft' || status === 'published' ? status : undefined,
 		};
 	},
-	loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
-	loader: ({ deps }) => getAdminPostsPage({ data: { page: deps.page } }),
+	loaderDeps: ({ search }) => ({
+		page: search.page ?? 1,
+		q: search.q,
+		status: search.status,
+	}),
+	loader: ({ deps }) =>
+		getAdminPostsPage({
+			data: { page: deps.page, q: deps.q, status: deps.status },
+		}),
 	component: BlogPostsPage,
 });
 
 function BlogPostsPage() {
 	const { items, page, perPage, total, totalPages } = Route.useLoaderData();
+	const { q, status } = Route.useSearch();
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
@@ -41,6 +59,8 @@ function BlogPostsPage() {
 						perPage={perPage}
 						total={total}
 						totalPages={totalPages}
+						q={q}
+						status={status}
 					/>
 					<Link
 						to='/dashboard/blog/categories'

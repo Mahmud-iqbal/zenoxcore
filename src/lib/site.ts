@@ -1,7 +1,9 @@
 /** Site-wide identity used by the header, footer and CTAs. */
 export const site = {
 	name: 'ZenoxCore',
-	url: 'https://zenoxcore.com',
+	// Canonical host. Non-www redirects here, so every absolute URL (canonical,
+	// OG, JSON-LD, sitemap, feed) must use the same host.
+	url: 'https://www.zenoxcore.com',
 	slogan: 'Complete Digital Solutions at the Core',
 	email: 'info@zenoxcore.com',
 	socials: {

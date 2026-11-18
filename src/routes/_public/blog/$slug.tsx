@@ -31,24 +31,29 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 		const post = result.post;
 		const path = `/blog/${post.slug}`;
 		const section = POST_CATEGORY_LABELS[post.category];
+		// Dashboard fields may hold empty strings; treat them as "not set".
+		const metaDescription = post.metaDescription?.trim();
+		const metaTitle = post.metaTitle?.trim();
+		const canonicalUrl = post.canonicalUrl?.trim();
+		const ogImage = post.ogImage?.trim();
 		const description =
-			post.metaDescription ??
-			post.excerpt ??
-			post.shortAnswer ??
+			metaDescription ||
+			post.excerpt ||
+			post.shortAnswer ||
 			`Read ${post.title} from ZenoxCore.`;
 
 		const seo = pageSeo({
-			title: post.metaTitle ?? `${post.title} — ZenoxCore`,
+			title: metaTitle || `${post.title} — ZenoxCore`,
 			description,
-			path: post.canonicalUrl ?? path,
+			path: canonicalUrl || path,
 			type: 'article',
-			image: post.ogImage ?? post.coverImage ?? undefined,
+			image: ogImage || post.coverImage || undefined,
 			schema: [
 				blogPostingSchema({
 					title: post.title,
 					description,
 					path,
-					image: post.ogImage ?? post.coverImage,
+					image: ogImage || post.coverImage,
 					datePublished: post.publishedAt,
 					dateModified: post.updatedAt,
 					section,

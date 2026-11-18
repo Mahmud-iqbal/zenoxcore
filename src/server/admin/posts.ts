@@ -80,6 +80,8 @@ const ADMIN_PAGE_SIZE = 10;
 const adminListSchema = z.object({
 	page: z.number().int().min(1).max(1000).optional(),
 	perPage: z.number().int().min(1).max(50).optional(),
+	q: z.string().trim().max(100).optional(),
+	status: z.enum(['draft', 'published']).optional(),
 });
 
 /** Paginated variant used by the blog list; the full list stays for category counts. */
@@ -89,10 +91,23 @@ export const getAdminPostsPage = createServerFn({ method: 'GET' })
 		await requireSession();
 		const page = data.page ?? 1;
 		const perPage = data.perPage ?? ADMIN_PAGE_SIZE;
+		const term = data.q?.trim();
+		const where = {
+			...(term
+				? {
+						OR: [
+							{ title: { contains: term, mode: 'insensitive' as const } },
+							{ slug: { contains: term, mode: 'insensitive' as const } },
+						],
+					}
+				: {}),
+			...(data.status ? { status: data.status } : {}),
+		};
 
 		const [total, rows] = await Promise.all([
-			db.post.count(),
+			db.post.count({ where }),
 			db.post.findMany({
+				where,
 				orderBy: [{ createdAt: 'desc' }],
 				skip: (page - 1) * perPage,
 				take: perPage,
