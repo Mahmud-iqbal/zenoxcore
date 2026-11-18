@@ -1,0 +1,82 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { db } from '@/server/db';
+import { sendSubscribeConfirmation } from '@/server/email';
+
+const subscribeSchema = z.object({
+	email: z.email(),
+});
+
+const tokenSchema = z.object({
+	token: z.string().uuid(),
+});
+
+/** Add a newsletter subscriber. Re-subscribing is a no-op, not an error. */
+export const subscribe = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => subscribeSchema.parse(input))
+	.handler(async ({ data }) => {
+		const email = data.email.toLowerCase().trim();
+		const unsubscribeToken = crypto.randomUUID();
+		const existing = await db.subscriber.findUnique({ where: { email } });
+
+		if (existing) {
+			await db.subscriber.update({
+				where: { email },
+				data: { unsubscribedAt: null, unsubscribeToken },
+			});
+		} else {
+			await db.subscriber.create({
+				data: { email, unsubscribeToken },
+			});
+		}
+
+		// An email failure should not undo a successful subscription.
+		const confirmation = await sendSubscribeConfirmation(
+			email,
+			unsubscribeToken,
+		);
+		if (!confirmation.ok) {
+			console.warn(
+				`[newsletter] confirmation email not sent to ${email}: ${confirmation.reason}`,
+			);
+		}
+
+		return { email, emailed: confirmation.ok };
+	});
+
+/** Look up a subscriber by the token in their email link. */
+export const getSubscriberByToken = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => tokenSchema.parse(input))
+	.handler(async ({ data }) => {
+		return db.subscriber.findUnique({
+			where: { unsubscribeToken: data.token },
+			select: { email: true, unsubscribedAt: true },
+		});
+	});
+
+/** Opt a subscriber out. Safe to call more than once. */
+export const unsubscribe = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => tokenSchema.parse(input))
+	.handler(async ({ data }) => {
+		const subscriber = await db.subscriber.findUnique({
+			where: { unsubscribeToken: data.token },
+		});
+
+		if (!subscriber) return { ok: false, email: null };
+
+		if (!subscriber.unsubscribedAt) {
+			await db.subscriber.update({
+				where: { id: subscriber.id },
+				data: { unsubscribedAt: new Date() },
+			});
+		}
+
+		return { ok: true, email: subscriber.email };
+	});
+
+/** All newsletter subscribers, newest first. Dashboard use only. */
+export const getSubscribers = createServerFn({ method: 'GET' }).handler(
+	async () => {
+		return db.subscriber.findMany({ orderBy: { createdAt: 'desc' } });
+	},
+);

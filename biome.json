@@ -41,5 +41,20 @@
 			"quoteStyle": "single",
 			"jsxQuoteStyle": "single"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"src/components/pages/blog/post-detail.tsx",
+				"src/components/pages/dashboard/blog/post-form.tsx"
+			],
+			"linter": {
+				"rules": {
+					"security": {
+						"noDangerouslySetInnerHtml": "off"
+					}
+				}
+			}
+		}
+	]
 }

@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Subscriber {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  unsubscribeToken String    @unique
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@map("subscriber")
+}
+
+model Enquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  service   String?
+  budget    String?
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@map("enquiry")
+}
+
+enum PostStatus {
+  draft
+  published
+}
+
+enum PostCategory {
+  design
+  development
+  ai
+  automation
+  marketing
+  growth
+  company_news
+}
+
+/// A blog article written from the dashboard. The body is Markdown, rendered
+/// and sanitized on the server before it reaches visitors. `publishedAt` is
+/// stamped on first publish and kept stable so ordering never jumps on edits.
+model Post {
+  id             String       @id @default(uuid())
+  slug           String       @unique
+  title          String
+  excerpt        String?
+  body           String       @default("")
+  coverImage     String?
+  coverImageAlt  String?
+  category       PostCategory @default(design)
+  tags           String[]
+  status         PostStatus   @default(draft)
+  featured       Boolean      @default(false)
+  authorName     String       @default("ZenoxCore")
+  authorRole     String?
+  authorCredentials String?
+  authorSameAs   String[]
+  readingMinutes Int          @default(1)
+  views          Int          @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  // SEO
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  ogImage         String?
+  focusKeyword    String?
+
+  // AEO
+  shortAnswer  String?
+  keyTakeaways String[]
+  faqs         Json?
+  speakable    Boolean  @default(false)
+
+  // GEO
+  reviewedBy String?
+  reviewedAt DateTime?
+  sources    Json?
+
+  @@index([status, publishedAt])
+  @@index([category])
+  @@map("post")
+}

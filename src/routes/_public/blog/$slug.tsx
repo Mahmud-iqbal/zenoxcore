@@ -1,0 +1,95 @@
+import { createFileRoute, notFound } from '@tanstack/react-router';
+import { PostDetailPage } from '@/components/pages/blog/post-detail';
+import { POST_CATEGORY_LABELS } from '@/components/pages/blog/types';
+import {
+	blogPostingSchema,
+	breadcrumbSchema,
+	faqPageSchema,
+	pageSeo,
+} from '@/lib/seo';
+import { getPublishedPostBySlug } from '@/server/posts';
+
+export const Route = createFileRoute('/_public/blog/$slug')({
+	loader: async ({ params }) => {
+		const result = await getPublishedPostBySlug({
+			data: { slug: params.slug },
+		});
+		if (!result) throw notFound();
+		return result;
+	},
+	head: ({ loaderData }) => {
+		const result = loaderData;
+		if (!result) {
+			return pageSeo({
+				title: 'Article not found — ZenoxCore',
+				description: 'This article could not be found.',
+				path: '/blog',
+				noindex: true,
+			});
+		}
+
+		const post = result.post;
+		const path = `/blog/${post.slug}`;
+		const section = POST_CATEGORY_LABELS[post.category];
+		const description =
+			post.metaDescription ??
+			post.excerpt ??
+			post.shortAnswer ??
+			`Read ${post.title} from ZenoxCore.`;
+
+		const seo = pageSeo({
+			title: post.metaTitle ?? `${post.title} — ZenoxCore`,
+			description,
+			path: post.canonicalUrl ?? path,
+			type: 'article',
+			image: post.ogImage ?? post.coverImage ?? undefined,
+			schema: [
+				blogPostingSchema({
+					title: post.title,
+					description,
+					path,
+					image: post.ogImage ?? post.coverImage,
+					datePublished: post.publishedAt,
+					dateModified: post.updatedAt,
+					section,
+					tags: post.tags,
+					authorName: post.authorName,
+					authorRole: post.authorRole,
+					authorCredentials: post.authorCredentials,
+					authorSameAs: post.authorSameAs,
+					reviewedBy: post.reviewedBy,
+					reviewedAt: post.reviewedAt,
+					sources: post.sources,
+					speakable: post.speakable,
+				}),
+				breadcrumbSchema([
+					{ name: 'Home', path: '/' },
+					{ name: 'Blog', path: '/blog' },
+					{ name: section, path: `/blog?category=${post.category}` },
+					{ name: post.title, path },
+				]),
+				...(post.faqs.length ? [faqPageSchema(post.faqs)] : []),
+			],
+		});
+
+		return {
+			...seo,
+			links: [
+				...seo.links,
+				{
+					rel: 'alternate',
+					type: 'application/rss+xml',
+					href: '/feed.xml',
+				},
+			],
+		};
+	},
+	component: PostRoute,
+});
+
+function PostRoute() {
+	const { post, related, newer, older } = Route.useLoaderData();
+	return (
+		<PostDetailPage post={post} related={related} newer={newer} older={older} />
+	);
+}

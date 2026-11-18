@@ -8,7 +8,7 @@ export const Route = createFileRoute('/_public/contact')({
 		pageSeo({
 			title: 'Contact — ZenoxCore',
 			description:
-				'Tell ZenoxCore what you are building. Send a message or email hello@zenoxcore.com and we will reply within one working day.',
+				'Tell ZenoxCore what you are building. Send a message or email info@zenoxcore.com and we will reply within one working day.',
 			path: '/contact',
 			schema: [
 				breadcrumbSchema([

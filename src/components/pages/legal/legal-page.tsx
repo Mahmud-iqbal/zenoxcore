@@ -111,11 +111,11 @@ export function LegalPage({ document }: { document: LegalDocument }) {
 			<section className='relative overflow-hidden border-b border-border bg-background'>
 				<div
 					aria-hidden
-					className='pointer-events-none absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[28px_28px] opacity-50 [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]'
+					className='pointer-events-none absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[28px_28px] opacity-50 mask-[radial-gradient(ellipse_at_top,black,transparent_75%)]'
 				/>
 				<div
 					aria-hidden
-					className='pointer-events-none absolute -top-40 left-1/4 size-[30rem] rounded-full bg-primary/20 blur-[130px]'
+					className='pointer-events-none absolute -top-40 left-1/4 size-120 rounded-full bg-primary/20 blur-[130px]'
 				/>
 				<div className='container relative mx-auto py-16 lg:py-24'>
 					<Badge

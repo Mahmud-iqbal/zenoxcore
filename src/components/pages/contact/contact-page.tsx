@@ -1,3 +1,4 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
 	IconArrowRight,
 	IconArrowUpRight,
@@ -11,6 +12,8 @@ import {
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { SectionHeading } from '@/components/pages/home/section-heading';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -20,6 +23,13 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card';
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
 	Select,
@@ -36,6 +46,18 @@ import {
 	nextSteps,
 	serviceOptions,
 } from '@/data/contact';
+import { submitEnquiry } from '@/server/contact';
+
+const enquirySchema = z.object({
+	name: z.string().trim().min(2, 'Enter your name'),
+	email: z.email('Enter a valid email address'),
+	phone: z.string().trim().optional(),
+	service: z.string().optional(),
+	budget: z.string().optional(),
+	message: z.string().trim().min(10, 'Tell us a little more'),
+});
+
+type EnquiryValues = z.infer<typeof enquirySchema>;
 
 const directIcons = {
 	mail: IconMail,
@@ -134,9 +156,32 @@ function NextSteps() {
 }
 
 function ContactForm() {
-	const [submitted, setSubmitted] = useState<string | null>(null);
+	const [done, setDone] = useState<string | null>(null);
+	const form = useForm<EnquiryValues>({
+		resolver: zodResolver(enquirySchema),
+		defaultValues: {
+			name: '',
+			email: '',
+			phone: '',
+			service: '',
+			budget: '',
+			message: '',
+		},
+	});
 
-	if (submitted) {
+	const onSubmit = form.handleSubmit(async (values) => {
+		form.clearErrors('root');
+		try {
+			await submitEnquiry({ data: values });
+			setDone(values.name);
+		} catch {
+			form.setError('root', {
+				message: 'Could not send your message. Please try again.',
+			});
+		}
+	});
+
+	if (done) {
 		return (
 			<Card className='border border-primary/25 bg-card shadow-sm'>
 				<CardContent className='flex flex-col items-center px-6 py-14 text-center sm:px-10'>
@@ -144,18 +189,21 @@ function ContactForm() {
 						<IconCheck className='size-7' stroke={2} aria-hidden />
 					</span>
 					<h3 className='mt-5 font-heading text-2xl font-semibold tracking-tight text-foreground'>
-						Thanks, {submitted.split(' ')[0]}.
+						Thanks, {done.split(' ')[0]}.
 					</h3>
 					<p className='mt-2 max-w-md text-sm leading-relaxed text-muted-foreground'>
 						We've received your message and will get back to you within one
-						working day.
+						working day. A confirmation is on its way to your inbox.
 					</p>
 					<Button
 						type='button'
 						variant='outline'
 						size='lg'
 						className='mt-6 h-11 gap-2 border-primary/30 px-5 font-semibold tracking-[0.12em] text-primary hover:bg-primary/10 hover:text-primary'
-						onClick={() => setSubmitted(null)}
+						onClick={() => {
+							form.reset();
+							setDone(null);
+						}}
 					>
 						SEND ANOTHER MESSAGE
 						<IconArrowRight className='size-4' stroke={1.75} />
@@ -164,6 +212,8 @@ function ContactForm() {
 			</Card>
 		);
 	}
+
+	const errors = form.formState.errors;
 
 	return (
 		<Card className='border border-border bg-card shadow-sm'>
@@ -177,153 +227,143 @@ function ContactForm() {
 				</CardDescription>
 			</CardHeader>
 			<CardContent className='pt-6'>
-				<form
-					onSubmit={(event) => {
-						event.preventDefault();
-						const data = new FormData(event.currentTarget);
-						setSubmitted((data.get('name') as string) || 'there');
-					}}
-					className='flex flex-col gap-6'
-				>
-					<div className='grid gap-5 sm:grid-cols-2'>
-						<div className='space-y-2'>
-							<label
-								htmlFor='name'
-								className='text-sm font-medium text-foreground'
-							>
-								Full name
-							</label>
-							<Input
-								id='name'
-								name='name'
-								autoComplete='name'
-								placeholder='Jane Doe'
-								required
-								className='h-10'
-							/>
+				<form onSubmit={onSubmit} noValidate>
+					<FieldGroup>
+						<div className='grid gap-5 sm:grid-cols-2'>
+							<Field data-invalid={errors.name ? true : undefined}>
+								<FieldLabel htmlFor='name'>Full name</FieldLabel>
+								<Input
+									id='name'
+									autoComplete='name'
+									placeholder='Jane Doe'
+									className='h-10'
+									aria-invalid={errors.name ? true : undefined}
+									{...form.register('name')}
+								/>
+								<FieldError errors={[errors.name]} />
+							</Field>
+
+							<Field data-invalid={errors.email ? true : undefined}>
+								<FieldLabel htmlFor='email'>Email address</FieldLabel>
+								<Input
+									id='email'
+									type='email'
+									autoComplete='email'
+									placeholder='you@company.com'
+									className='h-10'
+									aria-invalid={errors.email ? true : undefined}
+									{...form.register('email')}
+								/>
+								<FieldError errors={[errors.email]} />
+							</Field>
+
+							<Field>
+								<FieldLabel htmlFor='phone'>
+									Phone{' '}
+									<span className='font-normal text-muted-foreground'>
+										(optional)
+									</span>
+								</FieldLabel>
+								<Input
+									id='phone'
+									type='tel'
+									autoComplete='tel'
+									placeholder='+1 555 000 0000'
+									className='h-10'
+									{...form.register('phone')}
+								/>
+							</Field>
+
+							<Field>
+								<FieldLabel htmlFor='service'>Interested in</FieldLabel>
+								<Controller
+									control={form.control}
+									name='service'
+									render={({ field }) => (
+										<Select value={field.value} onValueChange={field.onChange}>
+											<SelectTrigger id='service' className='h-10 w-full'>
+												<SelectValue placeholder='Choose a service' />
+											</SelectTrigger>
+											<SelectContent>
+												{serviceOptions.map((option) => (
+													<SelectItem key={option.value} value={option.value}>
+														{option.label}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									)}
+								/>
+							</Field>
 						</div>
-						<div className='space-y-2'>
-							<label
-								htmlFor='email'
-								className='text-sm font-medium text-foreground'
-							>
-								Email address
-							</label>
-							<Input
-								id='email'
-								name='email'
-								type='email'
-								autoComplete='email'
-								placeholder='you@company.com'
-								required
-								className='h-10'
-							/>
-						</div>
-						<div className='space-y-2'>
-							<label
-								htmlFor='phone'
-								className='text-sm font-medium text-foreground'
-							>
-								Phone{' '}
+
+						<Field>
+							<FieldLabel htmlFor='budget'>
+								Rough budget{' '}
 								<span className='font-normal text-muted-foreground'>
 									(optional)
 								</span>
-							</label>
-							<Input
-								id='phone'
-								name='phone'
-								type='tel'
-								autoComplete='tel'
-								placeholder='+1 555 000 0000'
-								className='h-10'
+							</FieldLabel>
+							<Controller
+								control={form.control}
+								name='budget'
+								render={({ field }) => (
+									<Select value={field.value} onValueChange={field.onChange}>
+										<SelectTrigger id='budget' className='h-10 w-full'>
+											<SelectValue placeholder='Select a range' />
+										</SelectTrigger>
+										<SelectContent>
+											{budgetOptions.map((option) => (
+												<SelectItem key={option.value} value={option.value}>
+													{option.label}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								)}
 							/>
-						</div>
-						<div className='space-y-2'>
-							<label
-								htmlFor='service'
-								className='text-sm font-medium text-foreground'
+						</Field>
+
+						<Field data-invalid={errors.message ? true : undefined}>
+							<FieldLabel htmlFor='message'>Message</FieldLabel>
+							<Textarea
+								id='message'
+								rows={5}
+								required
+								placeholder="Tell us a little about what you're building and when you'd like to start."
+								className='min-h-32 resize-y text-base md:text-sm'
+								aria-invalid={errors.message ? true : undefined}
+								{...form.register('message')}
+							/>
+							<FieldDescription>
+								A few lines is plenty — we'll ask for anything else we need.
+							</FieldDescription>
+							<FieldError errors={[errors.message]} />
+						</Field>
+
+						<FieldError errors={[errors.root]} />
+
+						<div className='flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between'>
+							<p className='max-w-sm text-xs leading-relaxed text-muted-foreground'>
+								We only use these details to answer your enquiry. Read our{' '}
+								<Link
+									to='/privacy'
+									className='font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80'
+								>
+									privacy policy
+								</Link>
+								.
+							</p>
+							<Button
+								type='submit'
+								size='lg'
+								disabled={form.formState.isSubmitting}
 							>
-								Interested in
-							</label>
-							<Select name='service'>
-								<SelectTrigger id='service' className='h-10 w-full'>
-									<SelectValue placeholder='Choose a service' />
-								</SelectTrigger>
-								<SelectContent>
-									{serviceOptions.map((option) => (
-										<SelectItem key={option.value} value={option.value}>
-											{option.label}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
+								{form.formState.isSubmitting ? 'SENDING…' : 'SEND MESSAGE'}
+								<IconSend className='size-4' stroke={1.75} />
+							</Button>
 						</div>
-					</div>
-
-					<div className='space-y-2'>
-						<label
-							htmlFor='budget'
-							className='text-sm font-medium text-foreground'
-						>
-							Rough budget{' '}
-							<span className='font-normal text-muted-foreground'>
-								(optional)
-							</span>
-						</label>
-						<Select name='budget'>
-							<SelectTrigger id='budget' className='h-10 w-full'>
-								<SelectValue placeholder='Select a range' />
-							</SelectTrigger>
-							<SelectContent>
-								{budgetOptions.map((option) => (
-									<SelectItem key={option.value} value={option.value}>
-										{option.label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</div>
-
-					<div className='space-y-2'>
-						<label
-							htmlFor='message'
-							className='text-sm font-medium text-foreground'
-						>
-							Message
-						</label>
-						<Textarea
-							id='message'
-							name='message'
-							rows={5}
-							required
-							placeholder="Tell us a little about what you're building and when you'd like to start."
-							className='min-h-32 resize-y text-base md:text-sm'
-						/>
-						<p className='text-xs text-muted-foreground'>
-							A few lines is plenty — we'll ask for anything else we need.
-						</p>
-					</div>
-
-					<div className='flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between'>
-						<p className='max-w-sm text-xs leading-relaxed text-muted-foreground'>
-							We only use these details to answer your enquiry. Read our{' '}
-							<Link
-								to='/privacy'
-								className='font-medium text-primary underline underline-offset-4 transition-colors hover:text-primary/80'
-							>
-								privacy policy
-							</Link>
-							.
-						</p>
-						<Button
-							type='submit'
-							size='lg'
-							className='h-11 shrink-0 gap-2 px-6 font-semibold tracking-[0.12em]'
-						>
-							SEND MESSAGE
-							<IconSend className='size-4' stroke={1.75} />
-						</Button>
-					</div>
+					</FieldGroup>
 				</form>
 			</CardContent>
 		</Card>
@@ -358,7 +398,7 @@ function ContactCta() {
 						</p>
 						<div className='mt-7 flex flex-wrap gap-3'>
 							<a
-								href='mailto:hello@zenoxcore.com'
+								href='mailto:info@zenoxcore.com'
 								className={buttonVariants({ size: 'lg' })}
 							>
 								EMAIL US

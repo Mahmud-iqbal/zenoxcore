@@ -1,8 +1,8 @@
 export const directLines = [
 	{
 		label: 'Email',
-		value: 'hello@zenoxcore.com',
-		href: 'mailto:hello@zenoxcore.com',
+		value: 'info@zenoxcore.com',
+		href: 'mailto:info@zenoxcore.com',
 		icon: 'mail' as const,
 	},
 	{
@@ -40,8 +40,8 @@ export const nextSteps = [
 export const ctaItems = [
 	{
 		icon: 'mail' as const,
-		label: 'hello@zenoxcore.com',
-		href: 'mailto:hello@zenoxcore.com',
+		label: 'info@zenoxcore.com',
+		href: 'mailto:info@zenoxcore.com',
 	},
 	{ icon: 'clock' as const, label: 'Mon – Fri · 9am – 6pm' },
 	{ icon: 'world' as const, label: 'Remote-first, working across time zones' },

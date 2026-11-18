@@ -19,9 +19,12 @@ const AI_CRAWLERS = [
 ];
 
 function buildRobots() {
+	const privatePaths = ['/dashboard', '/api/'];
+	const disallow = privatePaths.map((path) => `Disallow: ${path}`);
 	const aiBlocks = AI_CRAWLERS.flatMap((bot) => [
 		`User-agent: ${bot}`,
 		'Allow: /',
+		...disallow,
 		'',
 	]);
 
@@ -29,6 +32,7 @@ function buildRobots() {
 		'# Search engines',
 		'User-agent: *',
 		'Allow: /',
+		...disallow,
 		'',
 		'# AI answer engines and crawlers',
 		...aiBlocks,

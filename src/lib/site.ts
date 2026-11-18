@@ -3,7 +3,7 @@ export const site = {
 	name: 'ZenoxCore',
 	url: 'https://zenoxcore.com',
 	slogan: 'Complete Digital Solutions at the Core',
-	email: 'hello@zenoxcore.com',
+	email: 'info@zenoxcore.com',
 	socials: {
 		linkedin: 'https://www.linkedin.com/company/zenoxcore',
 		x: 'https://x.com/zenoxcore',

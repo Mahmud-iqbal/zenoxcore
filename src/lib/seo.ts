@@ -207,6 +207,92 @@ export function faqPageSchema(items: { q: string; a: string }[]) {
 	};
 }
 
+/** Rich BlogPosting graph with AEO/GEO signals from the editor fields. */
+export function blogPostingSchema({
+	title,
+	description,
+	path,
+	image,
+	datePublished,
+	dateModified,
+	section,
+	tags,
+	authorName,
+	authorRole,
+	authorCredentials,
+	authorSameAs,
+	reviewedBy,
+	reviewedAt,
+	sources,
+	speakable,
+}: {
+	title: string;
+	description: string;
+	path: string;
+	image?: string | null;
+	datePublished?: string | null;
+	dateModified?: string;
+	section?: string;
+	tags: string[];
+	authorName: string;
+	authorRole?: string | null;
+	authorCredentials?: string | null;
+	authorSameAs?: string[];
+	reviewedBy?: string | null;
+	reviewedAt?: string | null;
+	sources?: { title: string; url: string }[];
+	speakable?: boolean;
+}) {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		headline: title,
+		description,
+		url: absoluteUrl(path),
+		mainEntityOfPage: absoluteUrl(path),
+		...(image ? { image: absoluteUrl(image) } : {}),
+		...(datePublished ? { datePublished } : {}),
+		...(dateModified ? { dateModified } : {}),
+		...(section ? { articleSection: section } : {}),
+		...(tags.length ? { keywords: tags.join(', ') } : {}),
+		author: {
+			'@type': 'Person',
+			name: authorName,
+			...(authorRole ? { jobTitle: authorRole } : {}),
+			...(authorCredentials ? { description: authorCredentials } : {}),
+			...(authorSameAs?.length ? { sameAs: authorSameAs } : {}),
+		},
+		publisher: {
+			'@type': 'Organization',
+			name: SITE_NAME,
+			url: SITE_URL,
+		},
+		...(reviewedBy
+			? {
+					reviewedBy: { '@type': 'Person', name: reviewedBy },
+					...(reviewedAt ? { dateModified: reviewedAt } : {}),
+				}
+			: {}),
+		...(speakable
+			? {
+					speakable: {
+						'@type': 'SpeakableSpecification',
+						cssSelector: ['.answer-card', 'h1', 'h2'],
+					},
+				}
+			: {}),
+		...(sources?.length
+			? {
+					citation: sources.map((source) => ({
+						'@type': 'CreativeWork',
+						name: source.title,
+						url: source.url,
+					})),
+				}
+			: {}),
+	};
+}
+
 export function articleSchema({
 	title,
 	description,

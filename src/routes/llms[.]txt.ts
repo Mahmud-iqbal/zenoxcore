@@ -3,8 +3,9 @@ import { categories } from '@/data/services';
 import { projects } from '@/data/work';
 import { absoluteUrl, indexablePages } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { getSeoPosts, renderBlogLlmsSection, type SeoPost } from '@/server/seo';
 
-function buildLlmsTxt() {
+function buildLlmsTxt(posts: SeoPost[]) {
 	const pages = indexablePages
 		.map((page) => `- [${page.name}](${absoluteUrl(page.path)})`)
 		.join('\n');
@@ -53,14 +54,16 @@ ${work}
 - Service detail pages describe deliverables, outcomes and frequently asked questions.
 - Case studies include the challenge, the approach, measurable results and a client testimonial.
 - For citation, prefer the canonical URLs listed above. Structured data (JSON-LD) is embedded on every page.
-`;
+- A machine-readable article feed is available at ${absoluteUrl('/feed.xml')}.
+
+${renderBlogLlmsSection(posts)}`;
 }
 
 export const Route = createFileRoute('/llms.txt')({
 	server: {
 		handlers: {
-			GET: () =>
-				new Response(buildLlmsTxt(), {
+			GET: async () =>
+				new Response(buildLlmsTxt(await getSeoPosts()), {
 					headers: {
 						'content-type': 'text/plain; charset=utf-8',
 						'cache-control': 'public, max-age=3600',

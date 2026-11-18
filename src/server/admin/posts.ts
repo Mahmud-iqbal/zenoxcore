@@ -1,0 +1,179 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import {
+	estimateReadingMinutes,
+	type FaqEntry,
+	type PostCategory,
+	type SourceEntry,
+} from '@/components/pages/blog/types';
+import {
+	type PostFormValues,
+	postSchema,
+} from '@/components/pages/dashboard/blog/schemas';
+import { db } from '@/server/db';
+import { renderMarkdown } from '@/server/markdown';
+import { requireSession } from '@/server/session';
+
+function toData(values: PostFormValues) {
+	return {
+		title: values.title,
+		slug: values.slug,
+		excerpt: values.excerpt || null,
+		body: values.body,
+		coverImage: values.coverImage || null,
+		coverImageAlt: values.coverImageAlt || null,
+		category: values.category,
+		tags: values.tags,
+		status: values.status,
+		featured: values.featured,
+		authorName: values.authorName,
+		authorRole: values.authorRole || null,
+		authorCredentials: values.authorCredentials || null,
+		authorSameAs: values.authorSameAs,
+		readingMinutes: estimateReadingMinutes(values.body),
+
+		metaTitle: values.metaTitle || null,
+		metaDescription: values.metaDescription || null,
+		canonicalUrl: values.canonicalUrl || null,
+		ogImage: values.ogImage || null,
+		focusKeyword: values.focusKeyword || null,
+
+		shortAnswer: values.shortAnswer || null,
+		keyTakeaways: values.keyTakeaways,
+		faqs: values.faqs as FaqEntry[],
+		speakable: values.speakable,
+
+		reviewedBy: values.reviewedBy || null,
+		reviewedAt: values.reviewedAt ? new Date(values.reviewedAt) : null,
+		sources: values.sources as SourceEntry[],
+	};
+}
+
+export const getAdminPosts = createServerFn({ method: 'GET' }).handler(
+	async () => {
+		await requireSession();
+		const rows = await db.post.findMany({
+			orderBy: [{ createdAt: 'desc' }],
+			select: {
+				id: true,
+				title: true,
+				slug: true,
+				category: true,
+				status: true,
+				featured: true,
+				publishedAt: true,
+				updatedAt: true,
+				readingMinutes: true,
+				views: true,
+			},
+		});
+
+		return rows.map((row) => ({
+			...row,
+			publishedAt: row.publishedAt?.toISOString() ?? null,
+			updatedAt: row.updatedAt.toISOString(),
+		}));
+	},
+);
+
+const idSchema = z.object({ id: z.string().uuid() });
+
+export const getAdminPost = createServerFn({ method: 'GET' })
+	.validator((input: unknown) => idSchema.parse(input))
+	.handler(async ({ data }) => {
+		await requireSession();
+		const post = await db.post.findUnique({ where: { id: data.id } });
+		if (!post) return null;
+
+		return {
+			...post,
+			publishedAt: post.publishedAt?.toISOString() ?? null,
+			createdAt: post.createdAt.toISOString(),
+			updatedAt: post.updatedAt.toISOString(),
+			reviewedAt: post.reviewedAt?.toISOString().slice(0, 10) ?? '',
+			faqs: (Array.isArray(post.faqs) ? post.faqs : []) as FaqEntry[],
+			sources: (Array.isArray(post.sources)
+				? post.sources
+				: []) as SourceEntry[],
+			category: post.category as PostCategory,
+		};
+	});
+
+const createSchema = postSchema;
+const updateSchema = postSchema.extend({ id: z.string().uuid() });
+
+export const createPost = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => createSchema.parse(input))
+	.handler(async ({ data }) => {
+		await requireSession();
+		await db.post.create({
+			data: {
+				...toData(data),
+				...(data.status === 'published' ? { publishedAt: new Date() } : {}),
+			},
+		});
+		return { ok: true };
+	});
+
+export const updatePost = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => updateSchema.parse(input))
+	.handler(async ({ data }) => {
+		await requireSession();
+		const { id, ...values } = data;
+		await db.post.update({ where: { id }, data: toData(values) });
+		return { ok: true };
+	});
+
+const statusSchema = z.object({
+	id: z.string().uuid(),
+	status: z.enum(['draft', 'published']),
+});
+
+export const setPostStatus = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => statusSchema.parse(input))
+	.handler(async ({ data }) => {
+		await requireSession();
+		const post = await db.post.findUnique({ where: { id: data.id } });
+		if (!post) throw new Error('Post not found');
+
+		// Stamp publishedAt once, on first publish, and keep it stable.
+		const publishedAt =
+			data.status === 'published' && !post.publishedAt
+				? new Date()
+				: post.publishedAt;
+
+		await db.post.update({
+			where: { id: data.id },
+			data: { status: data.status, publishedAt },
+		});
+		return { ok: true };
+	});
+
+const featuredSchema = z.object({
+	id: z.string().uuid(),
+	featured: z.boolean(),
+});
+
+export const setPostFeatured = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => featuredSchema.parse(input))
+	.handler(async ({ data }) => {
+		await requireSession();
+		await db.post.update({
+			where: { id: data.id },
+			data: { featured: data.featured },
+		});
+		return { ok: true };
+	});
+
+export const deletePost = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => idSchema.parse(input))
+	.handler(async ({ data }) => {
+		await requireSession();
+		await db.post.delete({ where: { id: data.id } });
+		return { ok: true };
+	});
+
+/** Used by the article page; sanitized HTML is produced here, never in the client. */
+export const renderPostPreview = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => z.object({ body: z.string() }).parse(input))
+	.handler(async ({ data }) => renderMarkdown(data.body));
