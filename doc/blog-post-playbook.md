@@ -54,29 +54,49 @@ sales page.
 
 ---
 
-## 3. Current Tier 2 pipeline
+## 3. Editorial calendar and what to skip
 
-| Publish date    | Type      | Pillar / cluster       | Working title                                                     | Focus keyword                 | Stage | Format            | Words   | Notes                                |
-| --------------- | --------- | ---------------------- | ----------------------------------------------------------------- | ----------------------------- | ----- | ----------------- | ------- | ------------------------------------ |
-| Sun 15 Nov 2026 | Evergreen | Custom Software & SaaS | Custom Software and SaaS Development: The Complete Guide          | `custom software development` | TOFU  | Pillar guide      | 3000+   | PILLAR — link all cluster posts here |
-| Sun 15 Nov 2026 | News      | Web Development        | TREND SLOT: pick a same-day story — Web Design & Development News | same-day trending keyword     | TOFU  | News / trend post | 350–600 | Link to the Web Development pillar   |
-| Mon 16 Nov 2026 | Evergreen | AI Chatbots & Agents   | AI Chatbots and AI Agents for Business: The Complete Guide        | `ai chatbot for business`     | TOFU  | Pillar guide      | 3000+   | PILLAR — link all cluster posts here |
-| Mon 16 Nov 2026 | Evergreen | Business Automation    | Business Process Automation: The Complete Guide                   | `business process automation` | TOFU  | Pillar guide      | 3000+   | PILLAR — link all cluster posts here |
+The full plan is the 12-week content calendar TSV (868 rows). One row is one
+planned piece, with these columns: `Date`, `Week`, `Day #`, `Slot`, `Type`,
+`Cluster`, `Category`, `Title / Topic (H1 seed)`, `Primary Keyword`, `Funnel`,
+`Format`, `Target Words`, `Internal Linking`, `Owner`, `Status`, `Live URL`.
+
+### Rows we do not write
+
+- **News / trend slots with placeholder titles and keywords.** A row whose
+  title starts with `TREND SLOT:` and whose keyword is
+  `trending news keyword (same-day)` is a placeholder, not a brief. Skip it.
+  Never invent a news story to fill one. If a real story is supplied later,
+  write it then using the news structure in section 5.
+- **Core pages that duplicate an existing public page.** The site already has
+  `/about`, `/services`, `/work` and `/contact`. Do not publish blog posts
+  called "About Zenox Core", "Services Overview", "Portfolio and Case Studies
+  Hub" or "Book a Free Consultation" — they would compete with the real pages.
+- **Core pages with no equivalent page are fine.** Topics such as "Our Process"
+  and "How We Price Projects" can be written as standalone explainer articles,
+  at their 800–1,200 word target.
+
+### Current Tier 2 pipeline
+
+| Publish date    | Type      | Pillar / cluster       | Working title                                                    | Focus keyword                 | Stage | Format       | Words | Notes                                |
+| --------------- | --------- | ---------------------- | ---------------------------------------------------------------- | ----------------------------- | ----- | ------------ | ----- | ------------------------------------ |
+| Sun 15 Nov 2026 | Evergreen | Custom Software & SaaS | Custom Software and SaaS Development: The Complete Guide         | `custom software development` | TOFU  | Pillar guide | 3000+ | PILLAR — link all cluster posts here |
+| Mon 16 Nov 2026 | Evergreen | AI Chatbots & Agents   | AI Chatbots and AI Agents for Business: The Complete Guide       | `ai chatbot for business`     | TOFU  | Pillar guide | 3000+ | PILLAR — link all cluster posts here |
+| Mon 16 Nov 2026 | Evergreen | Business Automation    | Business Process Automation: The Complete Guide                  | `business process automation` | TOFU  | Pillar guide | 3000+ | PILLAR — link all cluster posts here |
 
 ### Category mapping
 
-The editorial pillar names above are not the database categories. Map them
-like this when filling the form:
+The editorial cluster names in the calendar are not database categories. Map
+them like this when filling the form:
 
-| Editorial pillar           | `category` value |
-| -------------------------- | ---------------- |
-| Web Development            | `development`    |
-| Custom Software & SaaS     | `development`    |
-| AI Chatbots & Agents       | `ai`             |
-| Business Automation        | `automation`     |
-| Digital Marketing / SEO    | `marketing`      |
-| Growth                     | `growth`         |
-| Company announcements only | `company_news`   |
+| Editorial cluster                                                | `category` value |
+| ---------------------------------------------------------------- | ---------------- |
+| Web Development, Custom Software & SaaS, Website Care & Analytics, E-commerce | `development`    |
+| AI Chatbots & Agents                                             | `ai`             |
+| Business Automation                                              | `automation`     |
+| SEO, Paid Advertising, Lead Generation & Email, Content & Social Media | `marketing`      |
+| Conversion & Landing Pages, Business Systems & Consulting        | `growth`         |
+| Company announcements and process / pricing explainers           | `company_news`   |
 
 Use tags for the narrower topic (e.g. `SaaS`, `AI agents`, `Workflow`).
 

@@ -1,15 +1,24 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { PostsTable } from '@/components/pages/dashboard/blog/posts-table';
 import { buttonVariants } from '@/components/ui/button';
-import { getAdminPosts } from '@/server/admin/posts';
+import { getAdminPostsPage } from '@/server/admin/posts';
+
+type BlogSearch = { page?: number };
 
 export const Route = createFileRoute('/dashboard/blog/')({
-	loader: () => getAdminPosts(),
+	validateSearch: (search: Record<string, unknown>): BlogSearch => {
+		const page = Number(search.page);
+		return {
+			page: Number.isFinite(page) && page > 0 ? Math.floor(page) : undefined,
+		};
+	},
+	loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+	loader: ({ deps }) => getAdminPostsPage({ data: { page: deps.page } }),
 	component: BlogPostsPage,
 });
 
 function BlogPostsPage() {
-	const posts = Route.useLoaderData();
+	const { items, page, perPage, total, totalPages } = Route.useLoaderData();
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
@@ -26,7 +35,13 @@ function BlogPostsPage() {
 					</Link>
 				</div>
 				<div className='mt-8 space-y-4'>
-					<PostsTable posts={posts} />
+					<PostsTable
+						posts={items}
+						page={page}
+						perPage={perPage}
+						total={total}
+						totalPages={totalPages}
+					/>
 					<Link
 						to='/dashboard/blog/categories'
 						className='inline-block text-sm text-muted-foreground hover:text-primary'

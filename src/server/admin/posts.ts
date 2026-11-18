@@ -76,6 +76,54 @@ export const getAdminPosts = createServerFn({ method: 'GET' }).handler(
 	},
 );
 
+const ADMIN_PAGE_SIZE = 10;
+const adminListSchema = z.object({
+	page: z.number().int().min(1).max(1000).optional(),
+	perPage: z.number().int().min(1).max(50).optional(),
+});
+
+/** Paginated variant used by the blog list; the full list stays for category counts. */
+export const getAdminPostsPage = createServerFn({ method: 'GET' })
+	.validator((input: unknown) => adminListSchema.parse(input ?? {}))
+	.handler(async ({ data }) => {
+		await requireSession();
+		const page = data.page ?? 1;
+		const perPage = data.perPage ?? ADMIN_PAGE_SIZE;
+
+		const [total, rows] = await Promise.all([
+			db.post.count(),
+			db.post.findMany({
+				orderBy: [{ createdAt: 'desc' }],
+				skip: (page - 1) * perPage,
+				take: perPage,
+				select: {
+					id: true,
+					title: true,
+					slug: true,
+					category: true,
+					status: true,
+					featured: true,
+					publishedAt: true,
+					updatedAt: true,
+					readingMinutes: true,
+					views: true,
+				},
+			}),
+		]);
+
+		return {
+			items: rows.map((row) => ({
+				...row,
+				publishedAt: row.publishedAt?.toISOString() ?? null,
+				updatedAt: row.updatedAt.toISOString(),
+			})),
+			total,
+			page,
+			perPage,
+			totalPages: Math.max(1, Math.ceil(total / perPage)),
+		};
+	});
+
 const idSchema = z.object({ id: z.string().uuid() });
 
 export const getAdminPost = createServerFn({ method: 'GET' })
