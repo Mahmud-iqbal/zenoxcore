@@ -25,7 +25,7 @@ function Intro() {
 				aria-hidden
 				className='pointer-events-none absolute -top-56 left-1/4 size-[34rem] rounded-full bg-primary/25 blur-[140px]'
 			/>
-			<div className='container relative mx-auto py-20 lg:py-28'>
+			<div data-reveal className='container relative mx-auto py-20 lg:py-28'>
 				<Badge
 					variant='outline'
 					className='gap-2 bg-card/60 px-3 py-1 backdrop-blur'
@@ -58,7 +58,7 @@ function Story() {
 	return (
 		<section className='section-light border-b border-border bg-background py-20 lg:py-28'>
 			<div className='container mx-auto grid gap-14 px-4 lg:grid-cols-2 lg:items-center lg:gap-20'>
-				<div>
+				<div data-reveal>
 					<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
 						Why we exist
 					</p>
@@ -82,7 +82,11 @@ function Story() {
 						</p>
 					</div>
 				</div>
-				<div className='relative aspect-[4/3] overflow-hidden rounded-3xl border border-border'>
+				<div
+					data-reveal
+					data-reveal-delay='100'
+					className='relative aspect-[4/3] overflow-hidden rounded-3xl border border-border'
+				>
 					<Image
 						src={TEAM_PHOTO}
 						alt='The ZenoxCore team working together'
@@ -114,8 +118,13 @@ function Values() {
 					The principles behind the work.
 				</h2>
 				<div className='mt-12 grid gap-5 sm:grid-cols-2'>
-					{values.map((value) => (
-						<Card key={value.title} className='border border-border'>
+					{values.map((value, index) => (
+						<Card
+							key={value.title}
+							data-reveal
+							data-reveal-delay={index * 70}
+							className='border border-border transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5'
+						>
 							<CardHeader>
 								<span className='flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
 									<value.icon className='size-5' stroke={1.75} aria-hidden />
@@ -139,7 +148,10 @@ function HowWeWork() {
 	return (
 		<section className='section-light border-b border-border bg-background py-20 lg:py-28'>
 			<div className='container mx-auto px-4'>
-				<div className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'>
+				<div
+					data-reveal
+					className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'
+				>
 					<div>
 						<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
 							How we work
@@ -160,7 +172,9 @@ function HowWeWork() {
 					{workSteps.map((step, i) => (
 						<div
 							key={step.title}
-							className='rounded-2xl border border-border bg-card p-6'
+							data-reveal
+							data-reveal-delay={i * 70}
+							className='rounded-2xl border border-border bg-card p-6 transition-transform duration-300 hover:-translate-y-0.5'
 						>
 							<div className='flex items-center justify-between'>
 								<span className='flex size-10 items-center justify-center rounded-full bg-primary font-mono text-xs text-primary-foreground'>
@@ -189,21 +203,25 @@ function Industries() {
 	return (
 		<section className='border-b border-border bg-background py-20 lg:py-28'>
 			<div className='container mx-auto px-4'>
-				<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
-					Where we fit
-				</p>
-				<h2 className='mt-4 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl'>
-					The kinds of teams we help.
-				</h2>
-				<p className='mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground'>
-					We work across a mix of industries — the common thread is a need for
-					work that is clear, fast and built to last.
-				</p>
+				<div data-reveal>
+					<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
+						Where we fit
+					</p>
+					<h2 className='mt-4 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl'>
+						The kinds of teams we help.
+					</h2>
+					<p className='mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground'>
+						We work across a mix of industries — the common thread is a need for
+						work that is clear, fast and built to last.
+					</p>
+				</div>
 				<div className='mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-					{industries.map((industry) => (
+					{industries.map((industry, index) => (
 						<div
 							key={industry.title}
-							className='rounded-2xl border border-border bg-card p-6'
+							data-reveal
+							data-reveal-delay={index * 70}
+							className='rounded-2xl border border-border bg-card p-6 transition-transform duration-300 hover:-translate-y-0.5'
 						>
 							<span className='flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
 								<industry.icon className='size-5' stroke={1.75} aria-hidden />
@@ -226,7 +244,7 @@ function Boundaries() {
 	return (
 		<section className='section-light border-b border-border bg-background py-20 lg:py-28'>
 			<div className='container mx-auto grid gap-12 px-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20'>
-				<div>
+				<div data-reveal>
 					<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
 						Our boundaries
 					</p>
@@ -239,10 +257,12 @@ function Boundaries() {
 					</p>
 				</div>
 				<div className='grid gap-4 sm:grid-cols-2'>
-					{boundaries.map((boundary) => (
+					{boundaries.map((boundary, index) => (
 						<div
 							key={boundary.title}
-							className='rounded-2xl border border-border bg-card p-6'
+							data-reveal
+							data-reveal-delay={index * 70}
+							className='rounded-2xl border border-border bg-card p-6 transition-transform duration-300 hover:-translate-y-0.5'
 						>
 							<h3 className='font-heading text-base font-semibold text-foreground'>
 								{boundary.title}
@@ -261,7 +281,7 @@ function Boundaries() {
 function Faq() {
 	return (
 		<section className='border-b border-border bg-background py-20 lg:py-28'>
-			<div className='container mx-auto max-w-4xl px-4'>
+			<div data-reveal className='container mx-auto max-w-4xl px-4'>
 				<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
 					Before we start
 				</p>
@@ -290,9 +310,11 @@ function Stats() {
 		<section className='section-light border-b border-border bg-background py-20 lg:py-24'>
 			<div className='container mx-auto px-4'>
 				<div className='grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border/60 lg:grid-cols-4'>
-					{aboutStats.map((stat) => (
+					{aboutStats.map((stat, index) => (
 						<div
 							key={stat.label}
+							data-reveal
+							data-reveal-delay={index * 70}
 							className='bg-background px-6 py-10 text-center sm:py-12'
 						>
 							<div className='font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl'>

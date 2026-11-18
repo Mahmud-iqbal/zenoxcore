@@ -22,7 +22,7 @@ export function Values() {
 						}
 						description='Strategy, design and engineering for brands serious about their digital presence.'
 					/>
-					<ul className='mt-9 space-y-4'>
+					<ul data-reveal data-reveal-delay='80' className='mt-9 space-y-4'>
 						{homePromises.map((promise) => (
 							<li key={promise} className='flex items-start gap-3'>
 								<span className='mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary'>
@@ -35,8 +35,13 @@ export function Values() {
 				</div>
 
 				<div className='grid gap-4 sm:grid-cols-2'>
-					{homeValues.map((value) => (
-						<Card key={value.title} className='border border-border'>
+					{homeValues.map((value, index) => (
+						<Card
+							key={value.title}
+							data-reveal
+							data-reveal-delay={index * 70}
+							className='border border-border transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5'
+						>
 							<CardHeader>
 								<span className='flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary'>
 									<value.icon className='size-5' stroke={1.75} aria-hidden />

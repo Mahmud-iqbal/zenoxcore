@@ -1,13 +1,10 @@
 /*
- * Server-side Markdown rendering for blog posts: render with marked, add
- * heading IDs, then sanitize. Never import this module from client code —
- * `sanitize-html` is Node-only. The editor preview uses a client-safe path.
+ * Server-side Markdown rendering for blog posts: render with the shared article
+ * syntax, then sanitize. Never import this module from client code —
+ * `sanitize-html` is Node-only. The editor preview uses the client-safe path.
  */
-import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import { slugify } from '@/components/pages/blog/types';
-
-marked.setOptions({ gfm: true, breaks: false });
+import { renderArticleHtml } from '@/components/pages/blog/markdown-syntax';
 
 const ALLOWED_TAGS = [
 	...sanitizeHtml.defaults.allowedTags,
@@ -21,43 +18,34 @@ const ALLOWED_TAGS = [
 	'figure',
 	'figcaption',
 	'del',
+	'span',
+	'table',
+	'thead',
+	'tbody',
+	'tfoot',
+	'tr',
+	'th',
+	'td',
 ];
-
-/** Render Markdown to HTML with stable heading IDs for the table of contents. */
-export function transformMarkdown(markdown: string): string {
-	const html = marked.parse(markdown) as string;
-	const used = new Set<string>();
-
-	return html.replace(
-		/<h([1-6])>([\s\S]*?)<\/h\1>/g,
-		(_match, level, inner) => {
-			const text = String(inner)
-				.replace(/<[^>]+>/g, '')
-				.trim();
-			const base = slugify(text) || 'section';
-			let id = base;
-			let suffix = 2;
-			while (used.has(id)) id = `${base}-${suffix++}`;
-			used.add(id);
-			return `<h${level} id="${id}">${inner}</h${level}>`;
-		},
-	);
-}
 
 /** Sanitized, safe HTML ready to render in an article. */
 export function renderMarkdown(markdown: string): string {
-	return sanitizeHtml(transformMarkdown(markdown), {
+	return sanitizeHtml(renderArticleHtml(markdown), {
 		allowedTags: ALLOWED_TAGS,
 		allowedAttributes: {
 			a: ['href', 'title', 'rel', 'target'],
 			div: ['class'],
+			span: ['class'],
 			img: ['src', 'alt', 'title', 'loading', 'decoding', 'width', 'height'],
-			h1: ['id'],
-			h2: ['id'],
-			h3: ['id'],
-			h4: ['id'],
-			h5: ['id'],
-			h6: ['id'],
+			h1: ['id', 'class'],
+			h2: ['id', 'class'],
+			h3: ['id', 'class'],
+			h4: ['id', 'class'],
+			h5: ['id', 'class'],
+			h6: ['id', 'class'],
+			table: ['class'],
+			th: ['align', 'colspan', 'rowspan'],
+			td: ['align', 'colspan', 'rowspan'],
 		},
 		allowedSchemes: ['http', 'https', 'mailto', 'tel'],
 		allowedSchemesByTag: { img: ['http', 'https', 'data'] },

@@ -42,6 +42,8 @@ export function Services() {
 					{homeServiceCards.map((service, index) => (
 						<Card
 							key={service.title}
+							data-reveal
+							data-reveal-delay={index * 60}
 							className='group h-full border border-border transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5'
 						>
 							<CardHeader>

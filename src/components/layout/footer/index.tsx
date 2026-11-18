@@ -60,7 +60,7 @@ export function Footer() {
 									target='_blank'
 									rel='noreferrer'
 									aria-label={label}
-									className='flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary'
+									className='flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary'
 								>
 									<Icon className='size-4' stroke={1.75} aria-hidden />
 								</a>

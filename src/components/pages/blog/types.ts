@@ -75,6 +75,7 @@ export type PostDetail = PostSummary & {
 	/** Sanitized HTML rendered from the stored Markdown on the server. */
 	bodyHtml: string;
 	updatedAt: string;
+	views: number;
 	shortAnswer: string | null;
 	keyTakeaways: string[];
 	faqs: FaqEntry[];

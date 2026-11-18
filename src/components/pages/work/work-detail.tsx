@@ -22,7 +22,10 @@ function Cover({ project }: { project: Project }) {
 				aria-hidden
 				className='pointer-events-none absolute -top-40 -right-24 size-[28rem] rounded-full bg-primary/20 blur-[130px]'
 			/>
-			<div className='container relative mx-auto grid gap-10 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20'>
+			<div
+				data-reveal
+				className='container relative mx-auto grid gap-10 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20'
+			>
 				<div>
 					<Link
 						to='/work'
@@ -71,7 +74,10 @@ function Cover({ project }: { project: Project }) {
 function Meta({ project }: { project: Project }) {
 	return (
 		<section className='border-b border-border bg-background'>
-			<div className='container mx-auto grid gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:py-12'>
+			<div
+				data-reveal
+				className='container mx-auto grid gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:py-12'
+			>
 				<div>
 					<p className='text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground'>
 						Client

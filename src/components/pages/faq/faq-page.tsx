@@ -69,7 +69,7 @@ export function FaqPage() {
 					aria-hidden
 					className='pointer-events-none absolute -top-40 left-1/4 size-[30rem] rounded-full bg-primary/20 blur-[130px]'
 				/>
-				<div className='container relative mx-auto py-16 lg:py-24'>
+				<div data-reveal className='container relative mx-auto py-16 lg:py-24'>
 					<Badge
 						variant='outline'
 						className='gap-2 bg-card/60 px-3 py-1 backdrop-blur'
@@ -116,7 +116,7 @@ export function FaqPage() {
 
 			{/* Main content */}
 			<section className='bg-background py-16 lg:py-24'>
-				<div className='container mx-auto px-4'>
+				<div data-reveal className='container mx-auto px-4'>
 					{normalized ? (
 						filtered.length ? (
 							<div className='mx-auto grid max-w-4xl gap-10 lg:grid-cols-[220px_1fr] lg:items-start lg:gap-14'>
@@ -238,7 +238,7 @@ export function FaqPage() {
 
 			{/* Contact card */}
 			<section className='section-light border-t border-border bg-background py-16 lg:py-20'>
-				<div className='container mx-auto px-4'>
+				<div data-reveal className='container mx-auto px-4'>
 					<Card className='flex flex-col gap-6 border-border p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10'>
 						<CardContent className='flex flex-col gap-2 p-0'>
 							<h2 className='font-heading text-xl font-semibold text-foreground sm:text-2xl'>

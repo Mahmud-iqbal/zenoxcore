@@ -21,7 +21,10 @@ export function Faq() {
 					description='Still wondering about something? Just ask — we reply to every enquiry.'
 				/>
 
-				<Accordion className='mt-12 rounded-2xl border border-border bg-card px-6 shadow-sm sm:px-8'>
+				<Accordion
+					data-reveal
+					className='mt-12 rounded-2xl border border-border bg-card px-6 shadow-sm sm:px-8'
+				>
 					{homeFaqs.map((faq) => (
 						<AccordionItem key={faq.q} value={faq.q}>
 							<AccordionTrigger className='text-left text-base font-medium text-foreground'>

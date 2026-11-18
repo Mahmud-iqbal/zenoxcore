@@ -29,11 +29,14 @@ function Dashboard() {
 	return (
 		<div className='relative mx-auto w-full max-w-lg'>
 			{/* Floating signals */}
-			<div className='absolute -top-6 -left-4 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-left-10'>
+			<div className='float-soft absolute -top-6 -left-4 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-left-10'>
 				<span className='size-2 rounded-full bg-chart-1' />
 				+38% conversions
 			</div>
-			<div className='absolute -right-2 -bottom-6 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-right-8'>
+			<div
+				style={{ animationDelay: '-3.5s' }}
+				className='float-soft absolute -right-2 -bottom-6 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-right-8'
+			>
 				<IconRobot className='size-3.5 text-primary' stroke={1.75} />
 				AI agent online
 			</div>
@@ -150,21 +153,30 @@ export function Hero() {
 				<div>
 					<h1
 						id='hero-heading'
+						data-reveal
 						className='mt-7 font-heading text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl'
 					>
 						We build websites that{' '}
-						<span className='bg-linear-to-r from-brand-accent via-primary to-chart-1 bg-clip-text text-transparent'>
+						<span className='text-shimmer bg-linear-to-r from-brand-accent via-primary to-chart-1 bg-clip-text text-transparent'>
 							actually sell.
 						</span>
 					</h1>
 
-					<p className='mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground'>
+					<p
+						data-reveal
+						data-reveal-delay='90'
+						className='mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground'
+					>
 						Strategy, design and engineering in one team. We launch sites that
 						convert, then layer on analytics, AI and automation so they keep
 						getting better.
 					</p>
 
-					<div className='mt-9 flex flex-wrap items-center gap-3'>
+					<div
+						data-reveal
+						data-reveal-delay='160'
+						className='mt-9 flex flex-wrap items-center gap-3'
+					>
 						<a
 							href={`mailto:${site.email}`}
 							className={buttonVariants({ size: 'lg' })}
@@ -181,6 +193,8 @@ export function Hero() {
 
 					<ul
 						aria-label='What we do'
+						data-reveal
+						data-reveal-delay='230'
 						className='mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground'
 					>
 						{heroServices.map(({ label, icon: Icon }) => (
@@ -195,7 +209,11 @@ export function Hero() {
 						))}
 					</ul>
 
-					<div className='mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-border pt-8'>
+					<div
+						data-reveal
+						data-reveal-delay='300'
+						className='mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-border pt-8'
+					>
 						{heroStats.map((stat) => (
 							<div key={stat.label}>
 								<div className='font-heading text-2xl font-semibold text-foreground'>
@@ -209,7 +227,7 @@ export function Hero() {
 					</div>
 				</div>
 
-				<div className='relative'>
+				<div data-reveal data-reveal-delay='180' className='relative'>
 					<Dashboard />
 				</div>
 			</div>

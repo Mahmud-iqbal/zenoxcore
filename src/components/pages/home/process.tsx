@@ -23,7 +23,9 @@ export function Process() {
 					{homeProcessSteps.map((step, index) => (
 						<div
 							key={step.title}
-							className='relative rounded-xl border border-border bg-card p-5 shadow-sm'
+							data-reveal
+							data-reveal-delay={index * 70}
+							className='relative rounded-xl border border-border bg-card p-5 shadow-sm transition-transform duration-300 hover:-translate-y-0.5'
 						>
 							<div className='flex items-center justify-between'>
 								<span className='relative z-10 flex size-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground'>

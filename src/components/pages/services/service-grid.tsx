@@ -41,7 +41,7 @@ function ServiceTile({
 	};
 
 	return (
-		<li className={span.className}>
+		<li data-reveal data-reveal-delay={index * 60} className={span.className}>
 			<Link
 				to='/services/$slug'
 				params={{ slug: service.slug }}
@@ -127,7 +127,10 @@ export function ServiceGrid({ services }: { services: ServiceCategory[] }) {
 			className='scroll-mt-24 bg-background py-20 lg:py-28'
 		>
 			<div className='container mx-auto px-4'>
-				<div className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'>
+				<div
+					data-reveal
+					className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'
+				>
 					<div>
 						<Badge
 							variant='outline'

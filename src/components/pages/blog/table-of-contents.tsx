@@ -1,7 +1,14 @@
+import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 import type { PostHeading } from './types';
 
-export function TableOfContents({ headings }: { headings: PostHeading[] }) {
+export function TableOfContents({
+	headings,
+	bare = false,
+}: {
+	headings: PostHeading[];
+	bare?: boolean;
+}) {
 	const [active, setActive] = useState<string | null>(headings[0]?.id ?? null);
 	const listRef = useRef<HTMLUListElement>(null);
 
@@ -51,7 +58,10 @@ export function TableOfContents({ headings }: { headings: PostHeading[] }) {
 	return (
 		<nav
 			aria-label='On this page'
-			className='rounded-xl border border-border bg-card p-5'
+			className={cn(
+				'rounded-xl border border-border bg-card p-5',
+				bare && 'border-0 bg-transparent p-0',
+			)}
 		>
 			<p className='text-xs font-semibold uppercase tracking-[0.16em] text-foreground'>
 				On this page

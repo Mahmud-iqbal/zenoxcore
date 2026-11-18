@@ -6,7 +6,10 @@ export function CTA() {
 	return (
 		<section className='bg-background py-14'>
 			<div className='container mx-auto px-4'>
-				<div className='flex flex-col gap-6 rounded-2xl border border-border bg-card px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-7'>
+				<div
+					data-reveal
+					className='flex flex-col gap-6 rounded-2xl border border-border bg-card px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-7'
+				>
 					<div>
 						<h2 className='font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl'>
 							Have a project in mind? Let's talk.

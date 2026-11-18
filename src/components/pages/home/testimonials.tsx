@@ -26,9 +26,13 @@ export function Testimonials() {
 					className='px-1 sm:px-12'
 				>
 					<CarouselContent>
-						{homeTestimonials.map(({ quote, name, role }) => (
+						{homeTestimonials.map(({ quote, name, role }, index) => (
 							<CarouselItem key={name} className='md:basis-1/2 lg:basis-1/2'>
-								<Card className='h-full border border-border'>
+								<Card
+									data-reveal
+									data-reveal-delay={index * 80}
+									className='h-full border border-border transition-shadow duration-300 hover:shadow-md'
+								>
 									<CardContent className='flex h-full flex-col'>
 										<IconQuote
 											className='size-7 text-primary/40'

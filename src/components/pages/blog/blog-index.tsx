@@ -43,7 +43,7 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 			<div className='container mx-auto px-4 sm:px-6 lg:px-8'>
 				{/* Featured article */}
 				{showFeatured ? (
-					<section aria-label='Featured article'>
+					<section data-reveal aria-label='Featured article'>
 						<Link
 							to='/blog/$slug'
 							params={{ slug: featured.slug }}
@@ -191,7 +191,10 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 					</div>
 
 					{posts.items.length ? (
-						<div className='mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3'>
+						<div
+							data-reveal
+							className='mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3'
+						>
 							{posts.items.map((post) => (
 								<PostCard key={post.id} post={post} />
 							))}

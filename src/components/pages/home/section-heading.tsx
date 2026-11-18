@@ -20,6 +20,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
 	return (
 		<div
+			data-reveal
 			className={cn(
 				align === 'center' && 'mx-auto max-w-2xl text-center',
 				className,

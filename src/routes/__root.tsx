@@ -65,6 +65,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		<html lang='en'>
 			<head>
 				<HeadContent />
+				{/* Without JS the reveal controller never runs — show everything. */}
+				<noscript>
+					<style>{'[data-reveal]{opacity:1 !important}'}</style>
+				</noscript>
 			</head>
 			<body>
 				{children}

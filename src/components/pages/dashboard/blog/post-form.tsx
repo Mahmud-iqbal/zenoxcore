@@ -6,9 +6,9 @@ import {
 	IconTrash,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import { marked } from 'marked';
 import { useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { renderArticleHtml } from '@/components/pages/blog/markdown-syntax';
 import type { ScoreInput } from '@/components/pages/blog/seo-score';
 import {
 	POST_CATEGORY_OPTIONS,
@@ -109,7 +109,7 @@ export function PostForm({
 	});
 
 	const html = useMemo(
-		() => marked.parse(scoreValues.body) as string,
+		() => renderArticleHtml(scoreValues.body),
 		[scoreValues.body],
 	);
 

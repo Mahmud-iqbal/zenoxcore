@@ -201,11 +201,56 @@
       background-position: 200% center;
     }
   }
+
+  /*
+   * Scroll reveal. Elements start faded and are animated in once the
+   * ScrollReveal controller sets data-visible. Using an animation (rather than
+   * a transition) keeps it from overriding the hover transitions that cards
+   * already declare. `backwards` fill holds the start state during the delay,
+   * then hands control back to normal styles so hover transforms still work.
+   */
+  [data-reveal] {
+    opacity: 0;
+  }
+  [data-reveal][data-visible='true'] {
+    opacity: 1;
+    animation: reveal-in 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) backwards;
+  }
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* A barely-there drift for decorative, aria-hidden details. */
+  .float-soft {
+    animation: float-soft 7s ease-in-out infinite alternate;
+  }
+  @keyframes float-soft {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -6px, 0);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .text-shimmer {
+  .text-shimmer,
+  .float-soft {
     animation: none;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+  }
+  [data-reveal][data-visible='true'] {
+    animation: none !important;
   }
 }
 
@@ -285,4 +330,139 @@
 }
 .prose-article hr {
   border-top: 1px solid var(--border);
+}
+
+/* Rich article blocks: tables, callouts, stat bands and numbered steps. */
+.prose-article table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+.prose-article th,
+.prose-article td {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.prose-article thead th {
+  background: var(--muted);
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.prose-article tbody tr:last-child td {
+  border-bottom: 0;
+}
+.prose-article tbody tr:nth-child(even) {
+  background: color-mix(in oklch, var(--muted) 55%, transparent);
+}
+.prose-article li::marker {
+  color: var(--primary);
+}
+
+.prose-article blockquote {
+  background: var(--muted);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1rem 1.25rem;
+}
+.prose-article .callout {
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.35rem;
+  background: var(--muted);
+}
+.prose-article .callout-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.prose-article .callout > p:last-child {
+  margin-bottom: 0;
+}
+.prose-article .callout > * + * {
+  margin-top: 0.75rem;
+}
+.prose-article .callout-note {
+  border-left-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 7%, var(--card));
+}
+.prose-article .callout-tip {
+  border-left-color: var(--chart-1);
+  background: color-mix(in oklch, var(--chart-1) 9%, var(--card));
+}
+.prose-article .callout-tip .callout-title {
+  color: color-mix(in oklch, var(--chart-1) 70%, var(--foreground));
+}
+.prose-article .callout-warning {
+  border-left-color: var(--destructive);
+  background: color-mix(in oklch, var(--destructive) 7%, var(--card));
+}
+.prose-article .callout-warning .callout-title {
+  color: var(--destructive);
+}
+
+.prose-article .stat-band {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--border);
+}
+.prose-article .stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  background: var(--card);
+  padding: 1.25rem 1rem;
+  text-align: center;
+}
+.prose-article .stat-value {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.prose-article .stat-label {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.prose-article .step-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2.5em;
+}
+.prose-article .step-num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .prose-article .stat-band {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

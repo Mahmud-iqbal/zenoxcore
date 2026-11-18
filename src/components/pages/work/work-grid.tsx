@@ -8,7 +8,10 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
 	return (
 		<section className='bg-background py-20 lg:py-28'>
 			<div className='container mx-auto px-4'>
-				<div className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'>
+				<div
+					data-reveal
+					className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'
+				>
 					<div>
 						<Badge
 							variant='outline'
@@ -34,11 +37,13 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
 				</div>
 
 				<div className='mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
-					{projects.map((project) => (
+					{projects.map((project, index) => (
 						<Link
 							key={project.slug}
 							to='/work/$slug'
 							params={{ slug: project.slug }}
+							data-reveal
+							data-reveal-delay={index * 70}
 							className='group overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 						>
 							<div className='relative aspect-[4/3] overflow-hidden'>

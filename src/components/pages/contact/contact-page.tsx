@@ -373,7 +373,10 @@ function ContactForm() {
 function ContactCta() {
 	return (
 		<section className='bg-background px-4 py-16 lg:px-10 lg:py-20'>
-			<div className='container relative mx-auto overflow-hidden rounded-2xl border border-primary/25 bg-card px-6 py-9 shadow-sm sm:px-10 lg:px-12 lg:py-12'>
+			<div
+				data-reveal
+				className='container relative mx-auto overflow-hidden rounded-2xl border border-primary/25 bg-card px-6 py-9 shadow-sm sm:px-10 lg:px-12 lg:py-12'
+			>
 				<div
 					aria-hidden
 					className='pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] opacity-[0.05] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]'
@@ -476,7 +479,10 @@ export function ContactPage() {
 						}
 						description="Share a few details and we'll come back with a clear next step — scope, timeline and how we can help."
 					/>
-					<div className='mt-10 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8'>
+					<div
+						data-reveal
+						className='mt-10 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8'
+					>
 						<ContactForm />
 						<div className='flex flex-col gap-6'>
 							<DirectLines />

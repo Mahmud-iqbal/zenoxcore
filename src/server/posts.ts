@@ -164,7 +164,7 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 			if (!row) return null;
 
 			const cursor = row.publishedAt ?? row.createdAt;
-			const [relatedRows, olderRow, newerRow] = await Promise.all([
+			const [tagMatches, olderRow, newerRow] = await Promise.all([
 				db.post.findMany({
 					where: {
 						status: 'published',
@@ -187,11 +187,24 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 				}),
 			]);
 
+			// A new blog often has no tag matches yet — fall back to the latest
+			// articles so the "Related articles" rail is never empty.
+			const relatedRows =
+				tagMatches.length > 0
+					? tagMatches
+					: await db.post.findMany({
+							where: { status: 'published', slug: { not: row.slug } },
+							orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+							take: 3,
+							select: SUMMARY_SELECT,
+						});
+
 			const summary = toSummary(row as SummaryRow);
 			const post: PostDetail = {
 				...summary,
 				bodyHtml: renderMarkdown(row.body),
 				updatedAt: row.updatedAt.toISOString(),
+				views: row.views,
 				shortAnswer: row.shortAnswer,
 				keyTakeaways: row.keyTakeaways,
 				faqs: toFaqs(row.faqs),

@@ -87,7 +87,10 @@ function DetailHero({ service }: { service: ServiceCategory }) {
 				aria-hidden
 				className='pointer-events-none absolute -top-56 left-1/4 size-[30rem] rounded-full bg-primary/30 blur-[140px]'
 			/>
-			<div className='container relative mx-auto grid items-center gap-12 px-4 pt-10 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:pb-24'>
+			<div
+				data-reveal
+				className='container relative mx-auto grid items-center gap-12 px-4 pt-10 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:pb-24'
+			>
 				<div>
 					<Link
 						to='/services'

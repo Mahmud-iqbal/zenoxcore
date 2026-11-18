@@ -32,9 +32,10 @@ export function Work() {
 					/>
 					<Link
 						to='/work'
-						className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
+						className='group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
 					>
-						View all work <IconArrowUpRight className='size-4' />
+						View all work{' '}
+						<IconArrowUpRight className='size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
 					</Link>
 				</div>
 
@@ -44,12 +45,16 @@ export function Work() {
 					className='px-1 sm:px-12'
 				>
 					<CarouselContent>
-						{homeProjectCards.map((project) => (
+						{homeProjectCards.map((project, index) => (
 							<CarouselItem
 								key={project.title}
 								className='md:basis-1/2 lg:basis-1/3'
 							>
-								<article className='group h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm'>
+								<article
+									data-reveal
+									data-reveal-delay={index * 70}
+									className='group h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-transform duration-300 hover:-translate-y-1'
+								>
 									<div
 										className={`relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${project.gradient}`}
 									>

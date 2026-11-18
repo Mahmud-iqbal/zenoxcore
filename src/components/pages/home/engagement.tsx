@@ -18,7 +18,11 @@ export function Engagement() {
 					description='A one-off build with a clear finish line, or a team that stays on and keeps improving things.'
 				/>
 
-				<Tabs defaultValue={engagementOptions[0]?.value} className='mt-12'>
+				<Tabs
+					data-reveal
+					defaultValue={engagementOptions[0]?.value}
+					className='mt-12'
+				>
 					<TabsList className='mx-auto'>
 						{engagementOptions.map((option) => (
 							<TabsTrigger key={option.value} value={option.value}>

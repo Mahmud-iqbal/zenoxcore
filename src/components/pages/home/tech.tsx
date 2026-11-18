@@ -63,7 +63,7 @@ function Tool({ name, icon: IconComponent }: { name: string; icon: Icon }) {
 export function Tech() {
 	return (
 		<section className='section-light overflow-hidden border-b border-border bg-background py-20 lg:py-24'>
-			<div className='container mx-auto px-4 text-center'>
+			<div data-reveal className='container mx-auto px-4 text-center'>
 				<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
 					Tools we work with
 				</p>

@@ -96,7 +96,7 @@ export function Newsletter() {
 	return (
 		<section className='section-light border-b border-border bg-background py-20 lg:py-24'>
 			<div className='container mx-auto grid items-center gap-10 px-4 lg:grid-cols-[1fr_1.1fr]'>
-				<div>
+				<div data-reveal>
 					<p className='text-xs font-semibold uppercase tracking-[0.2em] text-primary'>
 						Newsletter
 					</p>
@@ -109,7 +109,11 @@ export function Newsletter() {
 					</p>
 				</div>
 
-				<div className='rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6'>
+				<div
+					data-reveal
+					data-reveal-delay='100'
+					className='rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6'
+				>
 					<SubscribeForm />
 					<p className='mt-3 flex items-center gap-1.5 text-xs text-muted-foreground'>
 						<IconMail className='size-3.5' stroke={1.75} aria-hidden />

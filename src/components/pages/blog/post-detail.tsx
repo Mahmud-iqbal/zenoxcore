@@ -1,4 +1,10 @@
-import { IconArrowLeft, IconExternalLink, IconMail } from '@tabler/icons-react';
+import {
+	IconArrowLeft,
+	IconChevronRight,
+	IconExternalLink,
+	IconEye,
+	IconMail,
+} from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import {
@@ -25,7 +31,65 @@ import {
 	POST_CATEGORY_LABELS,
 	type PostDetail,
 	type PostSummary,
+	slugify,
 } from './types';
+
+function authorHostname(url: string) {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return 'Website';
+	}
+}
+
+function AuthorLine({
+	post,
+	large = false,
+}: {
+	post: PostDetail;
+	large?: boolean;
+}) {
+	const name = post.authorName || BLOG_AUTHOR.name;
+	const role = post.authorRole || BLOG_AUTHOR.role;
+
+	return (
+		<div className='flex flex-wrap items-center gap-x-6 gap-y-3'>
+			<div className='flex items-center gap-3'>
+				<Avatar className={large ? 'size-10 bg-black' : 'size-9 bg-black'}>
+					<AvatarImage src='/logo.png' alt='' className='object-contain p-1' />
+					<AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
+						{name.slice(0, 2).toUpperCase()}
+					</AvatarFallback>
+				</Avatar>
+				<div>
+					<p className='text-sm font-medium'>{name}</p>
+					<p className='text-xs text-muted-foreground'>{role}</p>
+					{post.authorCredentials ? (
+						<p className='mt-1 text-xs text-muted-foreground'>
+							{post.authorCredentials}
+						</p>
+					) : null}
+				</div>
+			</div>
+			{post.authorSameAs.length ? (
+				<div className='flex flex-wrap items-center gap-3'>
+					{post.authorSameAs.map((url) => (
+						<a
+							key={url}
+							href={url}
+							target='_blank'
+							rel='noreferrer'
+							className='inline-flex items-center gap-1 text-xs text-primary hover:underline'
+						>
+							<IconExternalLink className='size-3' aria-hidden />
+							{authorHostname(url)}
+						</a>
+					))}
+				</div>
+			) : null}
+		</div>
+	);
+}
 
 export function PostDetailPage({
 	post,
@@ -38,9 +102,21 @@ export function PostDetailPage({
 	newer: PostSummary | null;
 	older: PostSummary | null;
 }) {
-	const headings = extractHeadings(post.bodyHtml);
+	const headings = [
+		...extractHeadings(post.bodyHtml),
+		...post.faqs.map((faq) => ({
+			id: slugify(faq.q),
+			text: faq.q,
+			level: 3 as const,
+		})),
+	];
 	const path = `/blog/${post.slug}`;
 	const section = POST_CATEGORY_LABELS[post.category];
+	const wasUpdated = Boolean(
+		post.publishedAt &&
+			new Date(post.updatedAt).toDateString() !==
+				new Date(post.publishedAt).toDateString(),
+	);
 
 	// Count one view per browser session; bots that don't run JS are skipped.
 	useEffect(() => {
@@ -59,9 +135,38 @@ export function PostDetailPage({
 			<ReadingProgress />
 			<article className='section-light bg-background'>
 				{/* Article header */}
-				<header className='pt-12 pb-10 lg:pt-16 lg:pb-14'>
+				<header data-reveal className='pt-12 pb-10 lg:pt-16 lg:pb-14'>
 					<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
-						<div className='flex flex-wrap items-center justify-between gap-4'>
+						<nav
+							aria-label='Breadcrumb'
+							className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'
+						>
+							<Link to='/' className='hover:text-primary'>
+								Home
+							</Link>
+							<IconChevronRight className='size-3' aria-hidden />
+							<Link
+								to='/blog'
+								search={{ page: 1 }}
+								className='hover:text-primary'
+							>
+								Blog
+							</Link>
+							<IconChevronRight className='size-3' aria-hidden />
+							<Link
+								to='/blog'
+								search={{ page: 1, category: post.category }}
+								className='hover:text-primary'
+							>
+								{section}
+							</Link>
+							<IconChevronRight className='size-3' aria-hidden />
+							<span className='max-w-52 truncate text-foreground/80'>
+								{post.title}
+							</span>
+						</nav>
+
+						<div className='mt-6 flex flex-wrap items-center justify-between gap-4'>
 							<Link
 								to='/blog'
 								search={{ page: 1 }}
@@ -81,21 +186,39 @@ export function PostDetailPage({
 							/>
 						) : null}
 
-						<div className='mt-10 flex flex-wrap items-center gap-3'>
-							<Badge
-								variant='outline'
-								className='gap-2 bg-card/60 px-3 py-1 backdrop-blur'
+						<div className='mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground'>
+							<Link
+								to='/blog'
+								search={{ page: 1, category: post.category }}
+								className='hover:text-primary'
 							>
-								<span className='size-2 rounded-full bg-chart-1' aria-hidden />
-								{section}
-							</Badge>
-							<span className='text-xs text-muted-foreground'>
+								<Badge
+									variant='outline'
+									className='gap-2 bg-card/60 px-3 py-1 backdrop-blur'
+								>
+									<span
+										className='size-2 rounded-full bg-chart-1'
+										aria-hidden
+									/>
+									{section}
+								</Badge>
+							</Link>
+							<span>
 								{post.publishedAt ? formatPostDate(post.publishedAt) : 'Draft'}
 							</span>
+							{wasUpdated ? (
+								<>
+									<span className='size-1 rounded-full bg-border' aria-hidden />
+									<span>Updated {formatPostDate(post.updatedAt)}</span>
+								</>
+							) : null}
 							<span className='size-1 rounded-full bg-border' aria-hidden />
-							<span className='text-xs text-muted-foreground'>
-								{post.readingMinutes} min read
+							<span className='inline-flex items-center gap-1.5'>
+								<IconEye className='size-3.5' aria-hidden />
+								{post.views.toLocaleString()} views
 							</span>
+							<span className='size-1 rounded-full bg-border' aria-hidden />
+							<span>{post.readingMinutes} min read</span>
 						</div>
 
 						<h1 className='mt-5 font-heading text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl'>
@@ -107,28 +230,39 @@ export function PostDetailPage({
 							</p>
 						) : null}
 
-						<div className='mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6'>
-							<div className='flex items-center gap-3'>
-								<Avatar className='size-10 bg-black'>
-									<AvatarImage
-										src='/logo.png'
-										alt=''
-										className='object-contain p-1'
-									/>
-									<AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
-										{BLOG_AUTHOR.name.slice(0, 2).toUpperCase()}
-									</AvatarFallback>
-								</Avatar>
-								<div>
-									<p className='text-sm font-medium'>{BLOG_AUTHOR.name}</p>
-									<p className='text-xs text-muted-foreground'>
-										{BLOG_AUTHOR.role}
-									</p>
-								</div>
+						{post.tags.length ? (
+							<div className='mt-6 flex flex-wrap gap-2'>
+								{post.tags.map((tag) => (
+									<Link
+										key={tag}
+										to='/blog'
+										search={{ page: 1, q: tag }}
+										className='rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary'
+									>
+										{tag}
+									</Link>
+								))}
 							</div>
+						) : null}
+
+						<div className='mt-10 border-t border-border pt-6'>
+							<AuthorLine post={post} large />
 						</div>
 					</div>
 				</header>
+
+				{headings.length > 0 ? (
+					<div className='container mx-auto px-4 pt-10 sm:px-6 lg:hidden'>
+						<details className='rounded-xl border border-border bg-card px-4 py-3'>
+							<summary className='cursor-pointer text-sm font-semibold'>
+								On this page ({headings.length} sections)
+							</summary>
+							<div className='mt-4'>
+								<TableOfContents headings={headings} bare />
+							</div>
+						</details>
+					</div>
+				) : null}
 
 				{/* Body + sidebar */}
 				<div className='container mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:py-16'>
@@ -183,7 +317,11 @@ export function PostDetailPage({
 								</h2>
 								<Accordion className='mt-6 rounded-2xl border border-border bg-card px-6'>
 									{post.faqs.map((faq) => (
-										<AccordionItem key={faq.q} value={faq.q}>
+										<AccordionItem
+											key={faq.q}
+											value={faq.q}
+											id={slugify(faq.q)}
+										>
 											<AccordionTrigger className='text-left'>
 												{faq.q}
 											</AccordionTrigger>
@@ -231,25 +369,8 @@ export function PostDetailPage({
 						) : null}
 
 						{/* Author strip + CTA */}
-						<div className='mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4'>
-							<div className='flex items-center gap-3'>
-								<Avatar className='size-9 bg-black'>
-									<AvatarImage
-										src='/logo.png'
-										alt=''
-										className='object-contain p-1'
-									/>
-									<AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
-										{BLOG_AUTHOR.name.slice(0, 2).toUpperCase()}
-									</AvatarFallback>
-								</Avatar>
-								<div>
-									<p className='text-sm font-medium'>{BLOG_AUTHOR.name}</p>
-									<p className='text-xs text-muted-foreground'>
-										{BLOG_AUTHOR.role}
-									</p>
-								</div>
-							</div>
+						<div className='mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-border py-6'>
+							<AuthorLine post={post} />
 							<Link
 								to='/contact'
 								className={buttonVariants({ variant: 'outline', size: 'sm' })}
