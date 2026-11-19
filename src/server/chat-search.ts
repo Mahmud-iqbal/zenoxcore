@@ -1,3 +1,4 @@
+import type { ChatLanguage } from '@/lib/chat';
 import { absoluteUrl } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { siteDataChunks } from '@/server/chat-knowledge';
@@ -12,7 +13,14 @@ export type ChatChunk = {
 };
 
 export type ChatSource = { url: string; label: string; isNew?: boolean };
-export type ChatReply = { answer: string; sources: ChatSource[] };
+export type ChatReply = {
+	answer: string;
+	sources: ChatSource[];
+	/** Set when search found no page; surfaced as a content gap. */
+	unanswered?: boolean;
+	/** Logged question id, used for 👍/👎 feedback. */
+	id?: string;
+};
 
 /** The reference covers more body text than we want to rank on. */
 const BODY_LIMIT = 3000;
@@ -80,13 +88,45 @@ export type ChatIndex = {
 export function normalize(value: string): string {
 	return value
 		.toLowerCase()
-		.replace(/[^a-z0-9\s]/g, ' ')
+		.replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ')
 		.replace(/\s+/g, ' ')
 		.trim();
 }
 
 export function tokenize(value: string): string[] {
-	return value.toLowerCase().match(/[a-z0-9][a-z0-9'+-]*/g) ?? [];
+	return (
+		value.toLowerCase().match(/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'+-]*/gu) ?? []
+	);
+}
+
+/** Common Bangla words mapped to the English terms used in site content. */
+const BENGALI_TERMS: Record<string, string[]> = {
+	কাজ: ['work', 'projects', 'portfolio', 'case', 'study'],
+	সেবা: ['services'],
+	সেবাসমূহ: ['services'],
+	প্রবন্ধ: ['blog', 'article'],
+	ব্লগ: ['blog', 'article'],
+	যোগাযোগ: ['contact'],
+	এআই: ['ai'],
+	সাইট: ['website', 'site'],
+	ওয়েবসাইট: ['website'],
+	ওয়েব: ['web'],
+	মার্কেটিং: ['marketing'],
+	অটোমেশন: ['automation'],
+	ডিজাইন: ['design'],
+	বিজনেস: ['business'],
+	দাম: ['pricing', 'cost'],
+	মূল্য: ['pricing', 'cost'],
+	সম্পর্কে: ['about'],
+};
+
+/** Bangla questions can match English content via a small term map. */
+export function expandTerms(terms: Iterable<string>): Set<string> {
+	const expanded = new Set(terms);
+	for (const term of [...expanded]) {
+		for (const english of BENGALI_TERMS[term] ?? []) expanded.add(english);
+	}
+	return expanded;
 }
 
 function contentTokens(value: string): string[] {
@@ -284,7 +324,7 @@ export function search(
 ): ChatChunk[] {
 	const scores = new Float64Array(index.chunks.length);
 	const total = index.chunks.length;
-	const terms = new Set(contentTokens(question));
+	const terms = expandTerms(contentTokens(question));
 
 	for (const term of terms) {
 		scoreTerm(
@@ -374,16 +414,36 @@ export function labelFromChunk(chunk: ChatChunk): string {
 }
 
 /** Turn matching chunks into links to real pages, with no model involved. */
-export function localFind(chunks: ChatChunk[]): ChatReply {
+export function localFind(
+	chunks: ChatChunk[],
+	language: ChatLanguage = 'en',
+): ChatReply {
+	const bn = language === 'bn';
 	if (chunks.length === 0) {
 		return {
-			answer: `I couldn't find a page about that on ${site.name}. These pages are a good place to start, or you can contact us and we'll help:`,
-			sources: [
-				{ url: absoluteUrl('/services'), label: 'Service · Services' },
-				{ url: absoluteUrl('/work'), label: 'Case study · Our work' },
-				{ url: absoluteUrl('/faq'), label: 'FAQ · Common questions' },
-				{ url: absoluteUrl('/contact'), label: 'Contact · Ask us directly' },
-			],
+			answer: bn
+				? 'এই সাইটে আপনার প্রশ্নের উত্তর পাইনি। এই পেজগুলো দিয়ে শুরু করুন, অথবা আমাদের সাথে যোগাযোগ করুন:'
+				: `I couldn't find a page about that on ${site.name}. These pages are a good place to start, or you can contact us and we'll help:`,
+			sources: bn
+				? [
+						{ url: absoluteUrl('/services'), label: 'সেবা · সেবাসমূহ' },
+						{ url: absoluteUrl('/work'), label: 'কাজ · আমাদের কাজ' },
+						{ url: absoluteUrl('/faq'), label: 'প্রশ্নোত্তর · সাধারণ প্রশ্ন' },
+						{
+							url: absoluteUrl('/contact'),
+							label: 'যোগাযোগ · সরাসরি জিজ্ঞাসা করুন',
+						},
+					]
+				: [
+						{ url: absoluteUrl('/services'), label: 'Service · Services' },
+						{ url: absoluteUrl('/work'), label: 'Case study · Our work' },
+						{ url: absoluteUrl('/faq'), label: 'FAQ · Common questions' },
+						{
+							url: absoluteUrl('/contact'),
+							label: 'Contact · Ask us directly',
+						},
+					],
+			unanswered: true,
 		};
 	}
 
@@ -401,7 +461,9 @@ export function localFind(chunks: ChatChunk[]): ChatReply {
 	}
 
 	return {
-		answer: `Here are the ${site.name} pages that match your question:`,
+		answer: bn
+			? `আপনার প্রশ্নের সাথে মিলে যাওয়া ${site.name} পেজগুলো:`
+			: `Here are the ${site.name} pages that match your question:`,
 		sources,
 	};
 }
