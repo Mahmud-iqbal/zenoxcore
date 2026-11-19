@@ -22,7 +22,11 @@ export const Route = createFileRoute('/_public/unsubscribe')({
 		}),
 	validateSearch: (search: Record<string, unknown>) => {
 		const token = typeof search.token === 'string' ? search.token : '';
-		return { token: /^[\da-f-]{36}$/i.test(token) ? token : '' };
+		const isUuid =
+			/^[\da-f]{8}-[\da-f]{4}-[1-5][\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(
+				token,
+			);
+		return { token: isUuid ? token : '' };
 	},
 	loader: ({ location }) => {
 		const token = (location.search as { token?: string }).token;

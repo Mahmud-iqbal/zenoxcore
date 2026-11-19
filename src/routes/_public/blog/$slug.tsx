@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { PostDetailPage } from '@/components/pages/blog/post-detail';
 import { POST_CATEGORY_LABELS } from '@/components/pages/blog/types';
+import { NotFoundPage } from '@/components/pages/not-found';
 import {
 	blogPostingSchema,
 	breadcrumbSchema,
@@ -10,6 +11,7 @@ import {
 import { getPublishedPostBySlug } from '@/server/posts';
 
 export const Route = createFileRoute('/_public/blog/$slug')({
+	notFoundComponent: NotFoundPage,
 	loader: async ({ params }) => {
 		const result = await getPublishedPostBySlug({
 			data: { slug: params.slug },

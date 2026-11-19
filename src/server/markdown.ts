@@ -66,7 +66,7 @@ export function renderMarkdown(markdown: string): string {
 					...attribs,
 					src:
 						attribs.src?.startsWith('data:') &&
-						!attribs.src.startsWith('data:image/')
+						!/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(attribs.src)
 							? ''
 							: (attribs.src ?? ''),
 					loading: 'lazy',

@@ -6,6 +6,7 @@ import { ContactNotification } from '@/emails/contact-notification';
 import { site } from '@/lib/site';
 import { db } from '@/server/db';
 import { sendEmail } from '@/server/email';
+import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { requireSession } from '@/server/session';
 
 const enquirySchema = z.object({
@@ -31,6 +32,10 @@ const labelFor = (
 export const submitEnquiry = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => enquirySchema.parse(input))
 	.handler(async ({ data }) => {
+		if (!originAllowed()) throw new Error('Forbidden');
+		if (rateLimited(`enquiry:${requestIp()}`, 3)) {
+			throw new Error('Too many enquiries. Please try again later.');
+		}
 		const email = data.email.toLowerCase().trim();
 		const enquiry = await db.enquiry.create({
 			data: {
