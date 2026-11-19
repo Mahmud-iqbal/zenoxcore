@@ -1,4 +1,5 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
+import type { ChatLanguage } from '@/lib/chat';
 import { absoluteUrl } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { getIndexVersion } from '@/server/chat-index';
@@ -24,13 +25,39 @@ type ChatIndex = {
 };
 
 export type ChatSource = { url: string; label: string; isNew?: boolean };
-export type ChatReply = { answer: string; sources: ChatSource[] };
+export type ChatReply = {
+	answer: string;
+	sources: ChatSource[];
+	unanswered?: boolean;
+	/** Database id of the logged question, used for feedback. */
+	id?: string;
+};
 
 type ChatHistoryItem = { role: 'user' | 'assistant'; content: string };
 
 function tokenize(value: string): string[] {
-	return value.toLowerCase().match(/[a-z0-9][a-z0-9'+-]*/g) ?? [];
+	return (
+		value.toLowerCase().match(/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'+-]*/gu) ?? []
+	);
 }
+
+/** Common Bangla words mapped to the English terms used in site content. */
+const BENGALI_TERMS: Record<string, string[]> = {
+	কাজ: ['work', 'projects', 'portfolio', 'case', 'study'],
+	সেবা: ['services'],
+	সেবাসমূহ: ['services'],
+	প্রবন্ধ: ['blog', 'article'],
+	ব্লগ: ['blog', 'article'],
+	যোগাযোগ: ['contact'],
+	এআই: ['ai'],
+	সাইট: ['website', 'site'],
+	ওয়েবসাইট: ['website'],
+	ওয়েব: ['web'],
+	মার্কেটিং: ['marketing'],
+	অটোমেশন: ['automation'],
+	ডিজাইন: ['design'],
+	বিজনেস: ['business'],
+};
 
 /** Real top-level sections of the generated reference. Article bodies also
  * contain `##` headings, which must stay inside their article. */
@@ -213,7 +240,12 @@ function search(index: ChatIndex, question: string, limit = 6): ChatChunk[] {
 	const k1 = 1.5;
 	const b = 0.75;
 
-	for (const term of new Set(tokenize(question))) {
+	const terms = new Set(tokenize(question));
+	for (const term of [...terms]) {
+		for (const english of BENGALI_TERMS[term] ?? []) terms.add(english);
+	}
+
+	for (const term of terms) {
 		const list = index.postings.get(term);
 		if (!list) continue;
 		const idf = Math.log(1 + (total - list.length + 0.5) / (list.length + 0.5));
@@ -254,16 +286,27 @@ function labelFromChunk(chunk: ChatChunk): string {
  * No API key needed: turn the best matching sections into a list of real pages
  * the visitor can open. The page headlines are the links themselves.
  */
-function localFind(chunks: ChatChunk[]): ChatReply {
+function localFind(chunks: ChatChunk[], language: ChatLanguage): ChatReply {
 	if (chunks.length === 0) {
+		const bn = language === 'bn';
 		return {
-			answer: `I couldn't find a page about that on ${site.name}. These pages are a good place to start:`,
-			sources: [
-				{ url: absoluteUrl('/services'), label: 'Services' },
-				{ url: absoluteUrl('/work'), label: 'Our work' },
-				{ url: absoluteUrl('/blog'), label: 'Blog articles' },
-				{ url: absoluteUrl('/contact'), label: 'Contact us' },
-			],
+			answer: bn
+				? `এই সাইটে এটি খুঁজে পাইনি। এই পেজগুলো দিয়ে শুরু করুন:`
+				: `I couldn't find a page about that on ${site.name}. These pages are a good place to start:`,
+			sources: bn
+				? [
+						{ url: absoluteUrl('/services'), label: 'সেবাসমূহ' },
+						{ url: absoluteUrl('/work'), label: 'আমাদের কাজ' },
+						{ url: absoluteUrl('/blog'), label: 'ব্লগ প্রবন্ধ' },
+						{ url: absoluteUrl('/contact'), label: 'যোগাযোগ' },
+					]
+				: [
+						{ url: absoluteUrl('/services'), label: 'Services' },
+						{ url: absoluteUrl('/work'), label: 'Our work' },
+						{ url: absoluteUrl('/blog'), label: 'Blog articles' },
+						{ url: absoluteUrl('/contact'), label: 'Contact us' },
+					],
+			unanswered: true,
 		};
 	}
 
@@ -281,7 +324,10 @@ function localFind(chunks: ChatChunk[]): ChatReply {
 	}
 
 	return {
-		answer: `Here are the ${site.name} pages that match your question:`,
+		answer:
+			language === 'bn'
+				? `আপনার প্রশ্নের সাথে মিলে যাওয়া ${site.name} পেজগুলো:`
+				: `Here are the ${site.name} pages that match your question:`,
 		sources,
 	};
 }
@@ -298,10 +344,11 @@ function buildContext(chunks: ChatChunk[]): string {
 		.join('\n\n');
 }
 
-function systemPrompt(context: string): string {
+function systemPrompt(context: string, language: ChatLanguage): string {
 	return [
 		`You are the ${site.name} website assistant. Answer ONLY from the CONTEXT below, which comes from ${site.url}.`,
 		'Rules:',
+		`- Reply in the same language as the visitor's question: ${language === 'bn' ? 'Bengali' : 'English'}.`,
 		'- Be friendly and concise, at most 120 words.',
 		'- Never invent prices, timelines, client names or capabilities. If the context does not cover it, say "That is not covered on our site" and point visitors to the contact page.',
 		'- Only use full URLs that appear as Source lines in the CONTEXT. Never make up a URL.',
@@ -369,12 +416,16 @@ function parseReply(content: string, chunks: ChatChunk[]): ChatReply {
 
 /** Answer a visitor question using only sections of this website. */
 export const answerQuestion = createServerOnlyFn(
-	async (message: string, history: ChatHistoryItem[]): Promise<ChatReply> => {
+	async (
+		message: string,
+		history: ChatHistoryItem[],
+		language: ChatLanguage,
+	): Promise<ChatReply> => {
 		const index = await getIndex();
 		const matched = search(index, message);
 
 		const apiKey = process.env.AI_API_KEY;
-		if (!apiKey) return localFind(matched);
+		if (!apiKey) return localFind(matched, language);
 
 		const chunks = matched.length > 0 ? matched : fallbackChunks(index);
 		const baseUrl = (
@@ -393,7 +444,10 @@ export const answerQuestion = createServerOnlyFn(
 				temperature: 0.2,
 				max_tokens: 320,
 				messages: [
-					{ role: 'system', content: systemPrompt(buildContext(chunks)) },
+					{
+						role: 'system',
+						content: systemPrompt(buildContext(chunks), language),
+					},
 					...history.map((item) => ({
 						role: item.role,
 						content: item.content.slice(0, 800),
@@ -416,7 +470,11 @@ export const answerQuestion = createServerOnlyFn(
 		const content = payload.choices?.[0]?.message?.content?.trim();
 		if (!content) throw new Error('Empty AI response');
 
-		return parseReply(content, chunks);
+		const reply = parseReply(content, chunks);
+		if (/not covered|isn't covered|don't have|পাইনি/i.test(reply.answer)) {
+			reply.unanswered = true;
+		}
+		return reply;
 	},
 );
 
@@ -425,23 +483,57 @@ type ChatLogInput = {
 	answer: string;
 	sources: string[];
 	path?: string;
+	unanswered?: boolean;
 };
 
 /** Store a question for the dashboard. Never store IPs or personal details. */
 export const logChatQuestion = createServerOnlyFn(
-	async (entry: ChatLogInput): Promise<void> => {
+	async (entry: ChatLogInput): Promise<string | null> => {
 		try {
-			await db.chatQuestion.create({
+			const row = await db.chatQuestion.create({
 				data: {
 					question: entry.question.slice(0, 500),
 					answer: entry.answer.slice(0, 2000),
 					sources: entry.sources.slice(0, 5),
 					path: entry.path?.slice(0, 300) ?? null,
+					unanswered: entry.unanswered ?? false,
 				},
 			});
+			return row.id;
 		} catch (error) {
 			console.warn('[chat] could not log question', error);
+			return null;
 		}
+	},
+);
+
+/** Visitor feedback on an answer. Public, but no personal data is stored. */
+export const setChatQuestionFeedback = createServerOnlyFn(
+	async (id: string, helpful: boolean): Promise<void> => {
+		try {
+			await db.chatQuestion.update({ where: { id }, data: { helpful } });
+		} catch (error) {
+			console.warn('[chat] could not save feedback', error);
+		}
+	},
+);
+
+/** Recent published article titles, used as the chat's suggested questions. */
+export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
+	async (): Promise<{ label: string; query: string }[]> => {
+		const posts = await db.post.findMany({
+			where: { status: 'published' },
+			orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+			take: 4,
+			select: { title: true },
+		});
+		return posts.map((post) => ({
+			label:
+				post.title.length > 46
+					? `${post.title.slice(0, 45).trimEnd()}…`
+					: post.title,
+			query: post.title,
+		}));
 	},
 );
 

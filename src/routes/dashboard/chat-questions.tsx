@@ -42,9 +42,14 @@ function ChatQuestionsPage() {
 							details are stored.
 						</p>
 					</div>
-					<Badge variant='outline' className='shrink-0'>
-						{questions.length} total
-					</Badge>
+					<div className='flex shrink-0 gap-2'>
+						{questions.filter((item) => item.unanswered).length > 0 && (
+							<Badge variant='destructive'>
+								{questions.filter((item) => item.unanswered).length} no match
+							</Badge>
+						)}
+						<Badge variant='outline'>{questions.length} total</Badge>
+					</div>
 				</div>
 
 				<div className='mt-8 overflow-hidden rounded-xl border border-border bg-card'>
@@ -73,6 +78,28 @@ function ChatQuestionsPage() {
 									<TableRow key={item.id}>
 										<TableCell className='max-w-xs align-top'>
 											<div className='font-medium'>{item.question}</div>
+											{(item.unanswered || item.helpful !== null) && (
+												<div className='mt-2 flex flex-wrap gap-1'>
+													{item.unanswered && (
+														<Badge
+															variant='destructive'
+															className='text-[10px]'
+														>
+															No match
+														</Badge>
+													)}
+													{item.helpful === true && (
+														<Badge variant='outline' className='text-[10px]'>
+															Helpful
+														</Badge>
+													)}
+													{item.helpful === false && (
+														<Badge variant='outline' className='text-[10px]'>
+															Not helpful
+														</Badge>
+													)}
+												</div>
+											)}
 											{item.sources.length > 0 && (
 												<div className='mt-2 flex flex-wrap gap-1'>
 													{item.sources.map((source) => (

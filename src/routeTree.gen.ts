@@ -26,6 +26,7 @@ import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
 import { Route as PublicTermsRouteImport } from './routes/_public/terms'
 import { Route as PublicUnsubscribeRouteImport } from './routes/_public/unsubscribe'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiChatFeedbackRouteImport } from './routes/api/chat-feedback'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardChatQuestionsRouteImport } from './routes/dashboard/chat-questions'
 import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
@@ -143,6 +144,11 @@ const PublicUnsubscribeRoute = PublicUnsubscribeRouteImport.update({
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatFeedbackRoute = ApiChatFeedbackRouteImport.update({
+  id: '/api/chat-feedback',
+  path: '/api/chat-feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -333,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof PublicTermsRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/chat-feedback': typeof ApiChatFeedbackRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
@@ -383,6 +390,7 @@ export interface FileRoutesByTo {
   '/terms': typeof PublicTermsRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/chat-feedback': typeof ApiChatFeedbackRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
@@ -437,6 +445,7 @@ export interface FileRoutesById {
   '/_public/terms': typeof PublicTermsRoute
   '/_public/unsubscribe': typeof PublicUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/chat-feedback': typeof ApiChatFeedbackRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
@@ -492,6 +501,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/api/chat'
+    | '/api/chat-feedback'
     | '/dashboard/chat-questions'
     | '/dashboard/enquiries'
     | '/dashboard/media'
@@ -542,6 +552,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/api/chat'
+    | '/api/chat-feedback'
     | '/dashboard/chat-questions'
     | '/dashboard/enquiries'
     | '/dashboard/media'
@@ -595,6 +606,7 @@ export interface FileRouteTypes {
     | '/_public/terms'
     | '/_public/unsubscribe'
     | '/api/chat'
+    | '/api/chat-feedback'
     | '/dashboard/chat-questions'
     | '/dashboard/enquiries'
     | '/dashboard/media'
@@ -641,6 +653,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiChatFeedbackRoute: typeof ApiChatFeedbackRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -763,6 +776,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat-feedback': {
+      id: '/api/chat-feedback'
+      path: '/api/chat-feedback'
+      fullPath: '/api/chat-feedback'
+      preLoaderRoute: typeof ApiChatFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -1128,6 +1148,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiChatFeedbackRoute: ApiChatFeedbackRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

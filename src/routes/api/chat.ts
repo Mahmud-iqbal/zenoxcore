@@ -1,11 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
-import { isAllowedChatHost } from '@/lib/chat';
+import {
+	type ChatLanguage,
+	detectChatLanguage,
+	isAllowedChatHost,
+} from '@/lib/chat';
 import { answerQuestion, logChatQuestion } from '@/server/chat';
 
 const chatSchema = z.object({
 	message: z.string().trim().min(1).max(500),
 	path: z.string().max(300).optional(),
+	language: z.enum(['en', 'bn']).optional(),
 	history: z
 		.array(
 			z.object({
@@ -88,17 +93,21 @@ export const Route = createFileRoute('/api/chat')({
 				}
 
 				try {
+					const language: ChatLanguage =
+						input.language ?? detectChatLanguage(input.message);
 					const reply = await answerQuestion(
 						input.message,
 						input.history ?? [],
+						language,
 					);
-					await logChatQuestion({
+					const id = await logChatQuestion({
 						question: input.message,
 						answer: reply.answer,
 						sources: reply.sources.map((source) => source.url),
 						path: input.path,
+						unanswered: reply.unanswered,
 					});
-					return json(reply);
+					return json({ ...reply, id });
 				} catch {
 					return json({
 						answer:
