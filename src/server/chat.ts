@@ -10,6 +10,7 @@ import {
 	type ChatReply,
 	localFind,
 	search,
+	wasUnanswered,
 } from '@/server/chat-search';
 import { db } from '@/server/db';
 import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
@@ -98,7 +99,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			answer: reply.answer,
 			sources: reply.sources.map((source) => source.url),
 			path: data.path,
-			unanswered: reply.unanswered ?? chunks.length === 0,
+			unanswered: wasUnanswered(!!intent, reply, chunks),
 		});
 		return { ...reply, id: id ?? undefined };
 	});

@@ -413,6 +413,19 @@ export function labelFromChunk(chunk: ChatChunk): string {
 	return prefix ? `${prefix} · ${label}` : label;
 }
 
+/**
+ * Whether a reply represents a content gap. Curated answers are always
+ * answered, even though they are produced without a search chunk.
+ */
+export function wasUnanswered(
+	hasIntent: boolean,
+	reply: ChatReply,
+	chunks: ChatChunk[],
+): boolean {
+	if (hasIntent) return false;
+	return reply.unanswered ?? chunks.length === 0;
+}
+
 /** Turn matching chunks into links to real pages, with no model involved. */
 export function localFind(
 	chunks: ChatChunk[],

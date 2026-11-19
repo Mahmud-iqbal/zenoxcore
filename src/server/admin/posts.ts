@@ -257,7 +257,12 @@ export const deletePost = createServerFn({ method: 'POST' })
 		return { ok: true };
 	});
 
-/** Used by the article page; sanitized HTML is produced here, never in the client. */
+/** Sanitized preview for the editor. HTML is produced here, never in the client. */
 export const renderPostPreview = createServerFn({ method: 'POST' })
-	.validator((input: unknown) => z.object({ body: z.string() }).parse(input))
-	.handler(async ({ data }) => renderMarkdown(data.body));
+	.validator((input: unknown) =>
+		z.object({ body: z.string().max(100_000) }).parse(input),
+	)
+	.handler(async ({ data }) => {
+		await requireSession();
+		return renderMarkdown(data.body);
+	});

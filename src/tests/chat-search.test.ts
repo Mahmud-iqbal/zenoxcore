@@ -13,6 +13,7 @@ import {
 	localFind,
 	search,
 	tokenize,
+	wasUnanswered,
 } from '@/server/chat-search';
 
 const siteIndex = () => buildIndex(buildChunks(''));
@@ -168,5 +169,43 @@ describe('Bangla support', () => {
 		const reply = localFind([], 'bn');
 		expect(reply.unanswered).toBe(true);
 		expect(reply.answer).toContain('পাইনি');
+	});
+});
+
+describe('content-gap detection', () => {
+	test('curated answers are never content gaps', () => {
+		const reply = findIntent('What services do you offer?') ?? {
+			answer: '',
+			sources: [],
+		};
+		expect(wasUnanswered(true, reply, [])).toBe(false);
+	});
+
+	test('a no-match reply is a content gap', () => {
+		const reply = localFind([]);
+		expect(wasUnanswered(false, reply, [])).toBe(true);
+	});
+
+	test('a matched search is not a content gap', () => {
+		const chunk: ChatChunk = {
+			title: 'Services — Web development',
+			section: 'Services',
+			source: absoluteUrl('/services'),
+			text: 'Web development services',
+		};
+		expect(wasUnanswered(false, localFind([chunk]), [chunk])).toBe(false);
+	});
+
+	test('FAQ chunks keep their /faq source', () => {
+		const reference = [
+			'## Frequently asked questions',
+			'### Working together',
+			'How do we work?',
+			`Source: ${absoluteUrl('/faq')}`,
+		].join('\n');
+		const chunk = chunkReference(reference).find(
+			(item) => item.title === 'Working together',
+		);
+		expect(chunk?.source).toBe(absoluteUrl('/faq'));
 	});
 });

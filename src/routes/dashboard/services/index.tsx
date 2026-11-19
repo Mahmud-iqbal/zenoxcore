@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { DashboardPlaceholder } from '@/components/pages/dashboard/placeholder';
 
-export const Route = createFileRoute('/dashboard/services')({
+export const Route = createFileRoute('/dashboard/services/')({
 	component: () => (
 		<DashboardPlaceholder
 			title='Services'

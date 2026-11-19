@@ -6,9 +6,8 @@ import {
 	IconTrash,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { renderArticleHtml } from '@/components/pages/blog/markdown-syntax';
 import type { ScoreInput } from '@/components/pages/blog/seo-score';
 import {
 	POST_CATEGORY_OPTIONS,
@@ -28,6 +27,7 @@ import {
 	SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { renderPostPreview } from '@/server/admin/posts';
 import { CoverImageUpload } from './cover-image-upload';
 import { type PostFormValues, postSchema } from './schemas';
 import { SeoScorePanel } from './seo-score-panel';
@@ -56,6 +56,8 @@ export function PostForm({
 }) {
 	const [serverError, setServerError] = useState<string | null>(null);
 	const [preview, setPreview] = useState(false);
+	const [previewHtml, setPreviewHtml] = useState('');
+	const [previewError, setPreviewError] = useState<string | null>(null);
 	const form = useForm<PostFormValues>({
 		resolver: zodResolver(postSchema),
 		defaultValues,
@@ -108,10 +110,27 @@ export function PostForm({
 		}
 	});
 
-	const html = useMemo(
-		() => renderArticleHtml(scoreValues.body),
-		[scoreValues.body],
-	);
+	// Render through the server function so the preview uses the same sanitizer
+	// as the published article. Debounced to avoid a request per keystroke.
+	useEffect(() => {
+		if (!preview) return;
+		let cancelled = false;
+		const timer = setTimeout(() => {
+			renderPostPreview({ data: { body: scoreValues.body } })
+				.then((html) => {
+					if (cancelled) return;
+					setPreviewHtml(html);
+					setPreviewError(null);
+				})
+				.catch(() => {
+					if (!cancelled) setPreviewError('Could not render the preview.');
+				});
+		}, 250);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [preview, scoreValues.body]);
 
 	return (
 		<form
@@ -203,11 +222,21 @@ export function PostForm({
 								</div>
 							</div>
 							{preview ? (
-								<div
-									id='field-body'
-									className='prose-article min-h-80 rounded-lg border border-border p-4'
-									dangerouslySetInnerHTML={{ __html: html }}
-								/>
+								previewError ? (
+									<div
+										id='field-body'
+										role='alert'
+										className='min-h-80 rounded-lg border border-destructive p-4 text-sm text-destructive'
+									>
+										{previewError}
+									</div>
+								) : (
+									<div
+										id='field-body'
+										className='prose-article min-h-80 rounded-lg border border-border p-4'
+										dangerouslySetInnerHTML={{ __html: previewHtml }}
+									/>
+								)
 							) : (
 								<Textarea
 									id='field-body'
