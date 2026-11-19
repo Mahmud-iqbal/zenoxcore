@@ -285,7 +285,9 @@ Testimonial — ${project.testimonial.name}, ${project.testimonial.role}: "${pro
 
 ${category.description}
 
-${category.questions.map((item) => `- ${item.q} ${item.a}`).join('\n')}`,
+${category.questions.map((item) => `- ${item.q} ${item.a}`).join('\n')}
+
+Source: ${absoluteUrl('/faq')}`,
 		)
 		.join('\n\n');
 

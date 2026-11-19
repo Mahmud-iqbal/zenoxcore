@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { db } from '@/server/db';
 import { sendSubscribeConfirmation } from '@/server/email';
+import { requireSession } from '@/server/session';
 
 const subscribeSchema = z.object({
 	email: z.email(),
@@ -77,6 +78,7 @@ export const unsubscribe = createServerFn({ method: 'POST' })
 /** All newsletter subscribers, newest first. Dashboard use only. */
 export const getSubscribers = createServerFn({ method: 'GET' }).handler(
 	async () => {
+		await requireSession();
 		return db.subscriber.findMany({ orderBy: { createdAt: 'desc' } });
 	},
 );

@@ -1,7 +1,8 @@
 /*
  * Server-side Markdown rendering for blog posts: render with the shared article
  * syntax, then sanitize. Never import this module from client code —
- * `sanitize-html` is Node-only. The editor preview uses the client-safe path.
+ * `sanitize-html` is Node-only. The editor preview calls this module through
+ * the `renderPostPreview` server function so it gets the same sanitization.
  */
 import sanitizeHtml from 'sanitize-html';
 import { renderArticleHtml } from '@/components/pages/blog/markdown-syntax';
