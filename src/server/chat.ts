@@ -1,11 +1,6 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
-import { getRequestHeaders, getRequestIP } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import {
-	type ChatLanguage,
-	detectChatLanguage,
-	isAllowedChatHost,
-} from '@/lib/chat';
+import { type ChatLanguage, detectChatLanguage } from '@/lib/chat';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
 import {
@@ -18,6 +13,7 @@ import {
 	wasUnanswered,
 } from '@/server/chat-search';
 import { db } from '@/server/db';
+import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { getFullSeoPosts, renderLlmsFullTxt } from '@/server/seo';
 import { requireSession } from '@/server/session';
 
@@ -73,45 +69,7 @@ const feedbackSchema = z.object({
 	helpful: z.boolean(),
 });
 
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 8;
 const MAX_FEEDBACK_PER_WINDOW = 30;
-const buckets = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimited(key: string, max = MAX_PER_WINDOW): boolean {
-	const now = Date.now();
-	const bucket = buckets.get(key);
-	if (!bucket || bucket.resetAt <= now) {
-		buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
-		if (buckets.size > 5000) {
-			for (const [id, value] of buckets) {
-				if (value.resetAt <= now) buckets.delete(id);
-			}
-		}
-		return false;
-	}
-	if (bucket.count >= max) return true;
-	bucket.count += 1;
-	return false;
-}
-
-function requestIp(): string {
-	return getRequestIP({ xForwardedFor: true }) ?? 'unknown';
-}
-
-function originAllowed(): boolean {
-	const headers = getRequestHeaders();
-	for (const header of ['origin', 'referer']) {
-		const value = headers.get(header);
-		if (!value) continue;
-		try {
-			if (!isAllowedChatHost(new URL(value).hostname)) return false;
-		} catch {
-			return false;
-		}
-	}
-	return true;
-}
 
 /** Answer a visitor question using only sections of this website. */
 export const answerQuestion = createServerFn({ method: 'POST' })

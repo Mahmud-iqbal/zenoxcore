@@ -2,7 +2,7 @@
 
 Thanks for contributing! This file is the source of truth for how we work.
 
-> **New to Git?** Read [docs/GIT_GUIDE.md](docs/GIT_GUIDE.md) first — it walks you through the whole workflow step by step, including how to fix common mistakes.
+> **New to Git?** Read [doc/GIT_GUIDE.md](doc/GIT_GUIDE.md) first — it walks you through the whole workflow step by step, including how to fix common mistakes.
 
 ---
 
@@ -23,11 +23,9 @@ The dev server runs at http://localhost:3000.
 | ------------------------- | ----------------------------------------------------------------- |
 | `bun --bun run dev`       | Start the dev server on port 3000                                 |
 | `bun --bun run build`     | Build for production                                              |
-| `bun --bun run lint`      | Check for lint errors                                             |
-| `bun --bun run format`    | Format all files                                                  |
-| `bun --bun run fix`       | Auto-fix lint errors                                              |
 | `bun --bun run check`     | **Format + lint + fix everything — run this before every commit** |
 | `bun --bun run typecheck` | Type-check without emitting output                                |
+| `bun run test`            | Run the test suite                                                |
 | `bun run generate-routes` | Regenerate the route tree                                         |
 
 ## 3. Branching — the golden rule
@@ -58,7 +56,7 @@ Branch naming:
 
 1. Branch off `main` (see above).
 2. Make your changes.
-3. Run `bun --bun run check` and `bun --bun run typecheck`. Both must pass.
+3. Run `bun --bun run check`, `bun --bun run typecheck` and `bun run test`. All must pass.
 4. Commit with a Conventional Commit message (see below).
 5. Push your branch: `git push -u origin feat/my-change`.
 6. Open a Pull Request on GitHub.
@@ -132,6 +130,7 @@ Use the PR template checklist. Before requesting review:
 
 - [ ] `bun --bun run check` passes
 - [ ] `bun --bun run typecheck` passes
+- [ ] `bun run test` passes
 - [ ] No generated or shadcn files touched
 - [ ] Screenshots attached for UI changes
 

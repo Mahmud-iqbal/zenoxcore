@@ -4,8 +4,10 @@ Marketing site for ZenoxCore, a digital agency for web development, custom
 software, AI, automation and digital marketing.
 
 Built with [TanStack Start](https://tanstack.com/start), React 19, Tailwind CSS
-v4, shadcn/base-ui components and Biome. Content is static and lives in
-`src/data/` — there is no CMS or backend.
+v4, shadcn/base-ui components and Biome. Marketing copy lives in `src/data/`;
+blog posts, enquiries, subscribers, users and chat question logs are stored in
+Neon Postgres via Prisma. An authenticated dashboard manages posts and reviews
+enquiries, subscribers and chat questions. Forms send email through Resend.
 
 ## Getting Started
 
@@ -18,15 +20,21 @@ The dev server runs on <http://localhost:3000>.
 
 ## Scripts
 
-| Command                   | Description                                              |
-| ------------------------- | -------------------------------------------------------- |
-| `bun --bun run dev`       | Start the development server on port 3000                |
-| `bun --bun run build`     | Build for production into `.output/`                      |
-| `bun --bun run preview`   | Preview the production build                             |
-| `bun --bun run check`     | Run Biome checks and apply safe fixes/formatting         |
-| `bun --bun run generate-routes` | Build (regenerates `src/routeTree.gen.ts`)          |
-
-Types can be checked directly with `bun --bunx tsc --noEmit`.
+| Command                          | Description                                         |
+| -------------------------------- | --------------------------------------------------- |
+| `bun --bun run dev`              | Start the development server on port 3000           |
+| `bun --bun run build`            | Build for production into `.output/`                 |
+| `bun --bun run preview`          | Preview the production build                        |
+| `bun --bun run check`            | Run Biome checks and apply safe fixes/formatting    |
+| `bun --bun run typecheck`        | Type-check without emitting output                   |
+| `bun run test`                   | Run the test suite                                   |
+| `bun --bun run generate-routes`  | Build (regenerates `src/routeTree.gen.ts`)          |
+| `bun --bun run db:generate`      | Regenerate the Prisma client                         |
+| `bun --bun run db:migrate`       | Create/apply a migration in development             |
+| `bun --bun run db:deploy`        | Apply migrations in production                       |
+| `bun --bun run db:status`        | Show database migration status                       |
+| `bun --bun run db:seed`          | Create/update the single admin account               |
+| `bun --bun run db:studio`        | Open Prisma Studio                                   |
 
 ## Project structure
 
@@ -114,6 +122,9 @@ presets.
 
 ## Known placeholders
 
-The contact and newsletter forms currently only simulate submission, and the
-blog is a static placeholder. These will be replaced with real functionality
-later; everything else on the site is backed by the static files in `src/data/`.
+Several dashboard sections are still placeholders showing "Not enabled": Work,
+Services, Leads, Settings, Navigation, Media, Users and the Pages editors. The
+implemented areas are Blog (CRUD), Enquiries, Subscribers and Chat questions.
+The legal pages also contain draft disclaimers that need review before launch.
+Marketing content on the public pages is backed by the static files in
+`src/data/`.

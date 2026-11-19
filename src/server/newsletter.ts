@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { db } from '@/server/db';
 import { sendSubscribeConfirmation } from '@/server/email';
+import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { requireSession } from '@/server/session';
 
 const subscribeSchema = z.object({
@@ -16,10 +17,24 @@ const tokenSchema = z.object({
 export const subscribe = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => subscribeSchema.parse(input))
 	.handler(async ({ data }) => {
+		if (!originAllowed()) throw new Error('Forbidden');
 		const email = data.email.toLowerCase().trim();
-		const unsubscribeToken = crypto.randomUUID();
+		if (
+			rateLimited(`subscribe:${email}`, 3) ||
+			rateLimited(`subscribe-ip:${requestIp()}`, 8)
+		) {
+			throw new Error(
+				'Too many subscription attempts. Please try again later.',
+			);
+		}
 		const existing = await db.subscriber.findUnique({ where: { email } });
 
+		// Re-subscribing an active subscriber is a no-op: no new token, no email.
+		if (existing && !existing.unsubscribedAt) {
+			return { email, emailed: false };
+		}
+
+		const unsubscribeToken = existing?.unsubscribeToken ?? crypto.randomUUID();
 		if (existing) {
 			await db.subscriber.update({
 				where: { email },

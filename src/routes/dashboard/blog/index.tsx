@@ -17,7 +17,10 @@ export const Route = createFileRoute('/dashboard/blog/')({
 			.slice(0, 100);
 		const status = String(search.status ?? '');
 		return {
-			page: Number.isFinite(page) && page > 0 ? Math.floor(page) : undefined,
+			page:
+				Number.isFinite(page) && page > 0
+					? Math.min(Math.floor(page), 500)
+					: undefined,
 			q: q || undefined,
 			status: status === 'draft' || status === 'published' ? status : undefined,
 		};
