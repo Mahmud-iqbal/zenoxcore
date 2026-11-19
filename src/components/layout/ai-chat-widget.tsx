@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isAllowedChatHost } from '@/lib/chat';
 import { site } from '@/lib/site';
 
-type Source = { url: string; label: string };
+type Source = { url: string; label: string; isNew?: boolean };
 
 type Message = {
 	id: number;
@@ -189,7 +189,14 @@ export function AiChatWidget() {
 													rel='noreferrer'
 													className='group flex items-start gap-1.5 rounded-md px-1 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/10'
 												>
-													<span className='min-w-0 flex-1'>{source.label}</span>
+													<span className='min-w-0 flex-1'>
+														{source.label}
+														{source.isNew && (
+															<span className='ml-1.5 inline-block rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary'>
+																New
+															</span>
+														)}
+													</span>
 													<IconArrowUpRight
 														className='mt-0.5 size-3.5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5'
 														stroke={1.75}

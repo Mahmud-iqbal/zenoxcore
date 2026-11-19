@@ -68,6 +68,11 @@ default. On deploy, run `bun --bun run db:deploy` first.
   the server.
 - **Optional model answer:** with a key, chunks become a grounded prompt; only
   URLs on the site's own host are rendered.
+- **Freshness:** publishing, editing or deleting a post in the dashboard calls
+  `invalidateChatIndex()` (`src/server/chat-index.ts`), so the new article is
+  findable immediately instead of waiting for the one-hour cache. Articles
+  published in the last 7 days get a small ranking lift and a **New** badge in
+  the finder results.
 - **Limits:** messages 1–500 chars, 6 turns of history, 8 questions per IP per
   10 minutes, non-allowlisted origins get `403`.
 

@@ -1,6 +1,7 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { absoluteUrl } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { getIndexVersion } from '@/server/chat-index';
 import { siteDataChunks } from '@/server/chat-knowledge';
 import { db } from '@/server/db';
 import { getFullSeoPosts, renderLlmsFullTxt } from '@/server/seo';
@@ -11,6 +12,8 @@ export type ChatChunk = {
 	section: string;
 	source: string;
 	text: string;
+	/** ISO date for published articles; absent for static data sections. */
+	publishedAt?: string | null;
 };
 
 type ChatIndex = {
@@ -20,7 +23,7 @@ type ChatIndex = {
 	avgLength: number;
 };
 
-export type ChatSource = { url: string; label: string };
+export type ChatSource = { url: string; label: string; isNew?: boolean };
 export type ChatReply = { answer: string; sources: ChatSource[] };
 
 type ChatHistoryItem = { role: 'user' | 'assistant'; content: string };
@@ -51,7 +54,9 @@ function chunkReference(reference: string): ChatChunk[] {
 		const text = lines.join('\n').trim();
 		if (!text) return;
 		const source = text.match(/Source:\s*(https?:\/\/\S+)/)?.[1] ?? site.url;
-		chunks.push({ title, section, source, text });
+		const publishedAt =
+			text.match(/Published:\s*(\d{4}-\d{2}-\d{2}[^\s]*)/)?.[1] ?? null;
+		chunks.push({ title, section, source, text, publishedAt });
 	};
 
 	let section = 'About ZenoxCore';
@@ -141,8 +146,20 @@ function buildIndex(chunks: ChatChunk[]): ChatIndex {
 }
 
 const INDEX_TTL = 60 * 60 * 1000;
-let cached: { index: ChatIndex; at: number } | null = null;
+const NEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+let cached: { index: ChatIndex; at: number; version: number } | null = null;
 let inflight: Promise<ChatIndex> | null = null;
+
+/** An article published within the last week. */
+function isNewChunk(chunk: ChatChunk): boolean {
+	if (!chunk.publishedAt) return false;
+	const time = new Date(chunk.publishedAt).getTime();
+	return (
+		Number.isFinite(time) &&
+		time <= Date.now() &&
+		Date.now() - time <= NEW_WINDOW_MS
+	);
+}
 
 async function build(): Promise<ChatIndex> {
 	const reference = renderLlmsFullTxt(await getFullSeoPosts());
@@ -151,13 +168,23 @@ async function build(): Promise<ChatIndex> {
 	return buildIndex([...chunkReference(reference), ...siteDataChunks()]);
 }
 
-/** Build once, then reuse for an hour (or until the server restarts). */
+/**
+ * Reuse the index for an hour, but rebuild immediately when the dashboard
+ * publishes or edits a post (the version token changes).
+ */
 async function getIndex(): Promise<ChatIndex> {
-	if (cached && Date.now() - cached.at < INDEX_TTL) return cached.index;
+	const version = getIndexVersion();
+	if (
+		cached &&
+		cached.version === version &&
+		Date.now() - cached.at < INDEX_TTL
+	) {
+		return cached.index;
+	}
 	if (!inflight) {
 		inflight = build()
 			.then((index) => {
-				cached = { index, at: Date.now() };
+				cached = { index, at: Date.now(), version };
 				return index;
 			})
 			.finally(() => {
@@ -165,6 +192,18 @@ async function getIndex(): Promise<ChatIndex> {
 			});
 	}
 	return inflight;
+}
+
+/** Fresh articles get a small ranking lift so new writing surfaces first. */
+function recencyBoost(chunk: ChatChunk): number {
+	if (!chunk.publishedAt) return 1;
+	const time = new Date(chunk.publishedAt).getTime();
+	if (!Number.isFinite(time)) return 1;
+	const age = Date.now() - time;
+	if (age < 0) return 1;
+	if (age <= NEW_WINDOW_MS) return 1.25;
+	if (age <= 30 * 24 * 60 * 60 * 1000) return 1.1;
+	return 1;
 }
 
 /** BM25 ranking over the site's sections — no vector database needed. */
@@ -180,7 +219,10 @@ function search(index: ChatIndex, question: string, limit = 6): ChatChunk[] {
 		const idf = Math.log(1 + (total - list.length + 0.5) / (list.length + 0.5));
 		for (const { doc, tf } of list) {
 			const norm = 1 - b + (b * index.lengths[doc]) / index.avgLength;
-			scores[doc] += idf * ((tf * (k1 + 1)) / (tf + k1 * norm));
+			scores[doc] +=
+				idf *
+				((tf * (k1 + 1)) / (tf + k1 * norm)) *
+				recencyBoost(index.chunks[doc]);
 		}
 	}
 
@@ -230,7 +272,11 @@ function localFind(chunks: ChatChunk[]): ChatReply {
 	for (const chunk of chunks) {
 		if (seen.has(chunk.source)) continue;
 		seen.add(chunk.source);
-		sources.push({ url: chunk.source, label: labelFromChunk(chunk) });
+		sources.push({
+			url: chunk.source,
+			label: labelFromChunk(chunk),
+			isNew: isNewChunk(chunk),
+		});
 		if (sources.length === 5) break;
 	}
 
@@ -304,7 +350,13 @@ function parseReply(content: string, chunks: ChatChunk[]): ChatReply {
 		.slice(0, 5)
 		.map((url): ChatSource => {
 			const match = chunks.find((chunk) => chunk.source === url);
-			if (match) return { url, label: labelFromChunk(match) };
+			if (match) {
+				return {
+					url,
+					label: labelFromChunk(match),
+					isNew: isNewChunk(match),
+				};
+			}
 			const slug = new URL(url).pathname.split('/').filter(Boolean).pop();
 			const label = slug
 				? slug.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())

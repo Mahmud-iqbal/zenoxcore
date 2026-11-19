@@ -10,6 +10,7 @@ import {
 	type PostFormValues,
 	postSchema,
 } from '@/components/pages/dashboard/blog/schemas';
+import { invalidateChatIndex } from '@/server/chat-index';
 import { db } from '@/server/db';
 import { renderMarkdown } from '@/server/markdown';
 import { requireSession } from '@/server/session';
@@ -175,6 +176,7 @@ export const createPost = createServerFn({ method: 'POST' })
 				...(data.status === 'published' ? { publishedAt: new Date() } : {}),
 			},
 		});
+		invalidateChatIndex();
 		return { ok: true };
 	});
 
@@ -200,6 +202,7 @@ export const updatePost = createServerFn({ method: 'POST' })
 			where: { id },
 			data: { ...toData(values), ...firstPublish },
 		});
+		invalidateChatIndex();
 		return { ok: true };
 	});
 
@@ -225,6 +228,7 @@ export const setPostStatus = createServerFn({ method: 'POST' })
 			where: { id: data.id },
 			data: { status: data.status, publishedAt },
 		});
+		invalidateChatIndex();
 		return { ok: true };
 	});
 
@@ -249,6 +253,7 @@ export const deletePost = createServerFn({ method: 'POST' })
 	.handler(async ({ data }) => {
 		await requireSession();
 		await db.post.delete({ where: { id: data.id } });
+		invalidateChatIndex();
 		return { ok: true };
 	});
 
