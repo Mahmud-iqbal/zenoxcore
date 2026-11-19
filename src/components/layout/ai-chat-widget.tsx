@@ -2,6 +2,7 @@ import { IconArrowUpRight, IconSend, IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { isAllowedChatHost } from '@/lib/chat';
 import { site } from '@/lib/site';
+import { answerQuestion } from '@/server/chat';
 
 type Source = { url: string; label: string; isNew?: boolean };
 
@@ -74,37 +75,18 @@ export function AiChatWidget() {
 			...current,
 			{ id: nextId.current++, role: 'user', content: question, sources: [] },
 		]);
-		const history = messages
-			.filter((message) => message.id !== 0)
-			.slice(-6)
-			.map((message) => ({ role: message.role, content: message.content }));
-
 		setLoading(true);
 		try {
-			const response = await fetch('/api/chat', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({
-					message: question,
-					history,
-					path: window.location.pathname,
-				}),
+			const reply = await answerQuestion({
+				data: { message: question, path: window.location.pathname },
 			});
-			const data = (await response.json()) as {
-				answer?: string;
-				sources?: Source[];
-				error?: string;
-			};
 			setMessages((current) => [
 				...current,
 				{
 					id: nextId.current++,
 					role: 'assistant',
-					content:
-						data.answer ??
-						data.error ??
-						'Something went wrong. Please try again.',
-					sources: Array.isArray(data.sources) ? data.sources : [],
+					content: reply.answer,
+					sources: reply.sources,
 				},
 			]);
 		} catch {

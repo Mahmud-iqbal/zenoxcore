@@ -99,12 +99,15 @@ model Enquiry {
 /// Questions visitors ask the on-site site finder. No IP or personal data is
 /// stored — only the question, the answer and the page it came from.
 model ChatQuestion {
-  id        String   @id @default(uuid())
-  question  String
-  answer    String
-  sources   String[]
-  path      String?
-  createdAt DateTime @default(now())
+  id         String   @id @default(uuid())
+  question   String
+  answer     String
+  sources    String[]
+  path       String?
+  helpful    Boolean?
+  /// True when search found no matching page; these reveal content gaps.
+  unanswered Boolean? @default(false)
+  createdAt  DateTime @default(now())
 
   @@index([createdAt])
   @@map("chat_question")

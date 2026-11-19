@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "check": "biome check . --write",
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed",
