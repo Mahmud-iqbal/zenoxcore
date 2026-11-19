@@ -1,7 +1,11 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequestHeaders, getRequestIP } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { isAllowedChatHost } from '@/lib/chat';
+import {
+	type ChatLanguage,
+	detectChatLanguage,
+	isAllowedChatHost,
+} from '@/lib/chat';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
 import {
@@ -32,7 +36,7 @@ async function build(): Promise<ChatIndex> {
 }
 
 /**
- * Reuse the index for an hour, but rebuild immediately when the dashboard
+ * Reuse the index for a few minutes, but rebuild immediately when the dashboard
  * publishes or edits a post (the version token changes).
  */
 async function getIndex(): Promise<ChatIndex> {
@@ -60,13 +64,20 @@ async function getIndex(): Promise<ChatIndex> {
 const chatSchema = z.object({
 	message: z.string().trim().min(1).max(500),
 	path: z.string().max(300).optional(),
+	language: z.enum(['en', 'bn']).optional(),
+});
+
+const feedbackSchema = z.object({
+	id: z.string().uuid(),
+	helpful: z.boolean(),
 });
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 8;
+const MAX_FEEDBACK_PER_WINDOW = 30;
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
-function rateLimited(key: string): boolean {
+function rateLimited(key: string, max = MAX_PER_WINDOW): boolean {
 	const now = Date.now();
 	const bucket = buckets.get(key);
 	if (!bucket || bucket.resetAt <= now) {
@@ -78,32 +89,37 @@ function rateLimited(key: string): boolean {
 		}
 		return false;
 	}
-	if (bucket.count >= MAX_PER_WINDOW) return true;
+	if (bucket.count >= max) return true;
 	bucket.count += 1;
 	return false;
+}
+
+function requestIp(): string {
+	return getRequestIP({ xForwardedFor: true }) ?? 'unknown';
+}
+
+function originAllowed(): boolean {
+	const headers = getRequestHeaders();
+	for (const header of ['origin', 'referer']) {
+		const value = headers.get(header);
+		if (!value) continue;
+		try {
+			if (!isAllowedChatHost(new URL(value).hostname)) return false;
+		} catch {
+			return false;
+		}
+	}
+	return true;
 }
 
 /** Answer a visitor question using only sections of this website. */
 export const answerQuestion = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => chatSchema.parse(input))
-	.handler(async ({ data }): Promise<ChatReply> => {
-		const headers = getRequestHeaders();
-		for (const header of ['origin', 'referer']) {
-			const value = headers.get(header);
-			if (!value) continue;
-			let host: string;
-			try {
-				host = new URL(value).hostname;
-			} catch {
-				return { answer: 'That request is not allowed.', sources: [] };
-			}
-			if (!isAllowedChatHost(host)) {
-				return { answer: 'That request is not allowed.', sources: [] };
-			}
+	.handler(async ({ data }): Promise<ChatReply & { id?: string }> => {
+		if (!originAllowed()) {
+			return { answer: 'That request is not allowed.', sources: [] };
 		}
-
-		const ip = getRequestIP({ xForwardedFor: true }) ?? 'unknown';
-		if (rateLimited(ip)) {
+		if (rateLimited(requestIp())) {
 			return {
 				answer:
 					'Too many questions for now. Please try again in a few minutes.',
@@ -111,20 +127,22 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			};
 		}
 
+		const language: ChatLanguage =
+			data.language ?? detectChatLanguage(data.message);
 		const index = await getIndex();
 		// Curated answers win for the handful of exact, common questions;
 		// everything else falls through to weighted search over site content.
-		const intent = findIntent(data.message);
+		const intent = findIntent(data.message, language);
 		const chunks = intent ? [] : search(index, data.message);
-		const reply = intent ?? localFind(chunks);
-		await logChatQuestion({
+		const reply = intent ?? localFind(chunks, language);
+		const id = await logChatQuestion({
 			question: data.message,
 			answer: reply.answer,
 			sources: reply.sources.map((source) => source.url),
 			path: data.path,
-			unanswered: !intent && chunks.length === 0,
+			unanswered: reply.unanswered ?? chunks.length === 0,
 		});
-		return reply;
+		return { ...reply, id: id ?? undefined };
 	});
 
 type ChatLogInput = {
@@ -132,25 +150,77 @@ type ChatLogInput = {
 	answer: string;
 	sources: string[];
 	path?: string;
-	unanswered: boolean;
+	unanswered?: boolean;
 };
 
 /** Store a question for the dashboard. Never store IPs or personal details. */
 export const logChatQuestion = createServerOnlyFn(
-	async (entry: ChatLogInput): Promise<void> => {
+	async (entry: ChatLogInput): Promise<string | null> => {
 		try {
-			await db.chatQuestion.create({
+			const row = await db.chatQuestion.create({
 				data: {
 					question: entry.question.slice(0, 500),
 					answer: entry.answer.slice(0, 2000),
 					sources: entry.sources.slice(0, 5),
 					path: entry.path?.slice(0, 300) ?? null,
-					unanswered: entry.unanswered,
+					unanswered: entry.unanswered ?? false,
 				},
 			});
+			return row.id;
 		} catch (error) {
 			console.warn('[chat] could not log question', error);
+			return null;
 		}
+	},
+);
+
+/** Visitor feedback on an answer. Public, but no personal data is stored. */
+export const setChatQuestionFeedback = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => feedbackSchema.parse(input))
+	.handler(async ({ data }): Promise<{ ok: boolean }> => {
+		if (!originAllowed()) return { ok: false };
+		if (rateLimited(`feedback:${requestIp()}`, MAX_FEEDBACK_PER_WINDOW)) {
+			return { ok: false };
+		}
+		try {
+			await db.chatQuestion.update({
+				where: { id: data.id },
+				data: { helpful: data.helpful },
+			});
+			return { ok: true };
+		} catch (error) {
+			console.warn('[chat] could not save feedback', error);
+			return { ok: false };
+		}
+	});
+
+const FALLBACK_SUGGESTIONS = [
+	{
+		label: 'What services do you offer?',
+		query: 'What services do you offer?',
+	},
+	{ label: 'Show me your recent work', query: 'Show me your recent work' },
+	{ label: 'Find an article about AI', query: 'Find an article about AI' },
+	{ label: 'How can I contact you?', query: 'How can I contact you?' },
+];
+
+/** Recent published article titles, used as the chat's suggested questions. */
+export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
+	async (): Promise<{ label: string; query: string }[]> => {
+		const posts = await db.post.findMany({
+			where: { status: 'published' },
+			orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+			take: 4,
+			select: { title: true },
+		});
+		if (posts.length === 0) return FALLBACK_SUGGESTIONS;
+		return posts.map((post) => ({
+			label:
+				post.title.length > 46
+					? `${post.title.slice(0, 45).trimEnd()}…`
+					: post.title,
+			query: post.title,
+		}));
 	},
 );
 

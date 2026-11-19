@@ -1,8 +1,22 @@
-import { IconArrowUpRight, IconSend, IconX } from '@tabler/icons-react';
+import {
+	IconArrowUpRight,
+	IconSend,
+	IconThumbDown,
+	IconThumbUp,
+	IconX,
+} from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
-import { isAllowedChatHost } from '@/lib/chat';
+import {
+	type ChatLanguage,
+	detectChatLanguage,
+	isAllowedChatHost,
+} from '@/lib/chat';
 import { site } from '@/lib/site';
-import { answerQuestion } from '@/server/chat';
+import {
+	answerQuestion,
+	getChatSuggestions,
+	setChatQuestionFeedback,
+} from '@/server/chat';
 
 type Source = { url: string; label: string; isNew?: boolean };
 
@@ -11,13 +25,20 @@ type Message = {
 	role: 'user' | 'assistant';
 	content: string;
 	sources: Source[];
+	recordId?: string;
+	feedback?: 'up' | 'down';
 };
 
-const SUGGESTIONS = [
-	'What services do you offer?',
-	'Show me your recent work',
-	'Find an article about AI',
-	'How can I contact you?',
+type Suggestion = { label: string; query: string };
+
+const FALLBACK_SUGGESTIONS: Suggestion[] = [
+	{
+		label: 'What services do you offer?',
+		query: 'What services do you offer?',
+	},
+	{ label: 'Show me your recent work', query: 'Show me your recent work' },
+	{ label: 'Find an article about AI', query: 'Find an article about AI' },
+	{ label: 'How can I contact you?', query: 'How can I contact you?' },
 ];
 
 const GREETING: Message = {
@@ -37,6 +58,9 @@ export function AiChatWidget() {
 	const [messages, setMessages] = useState<Message[]>([GREETING]);
 	const [input, setInput] = useState('');
 	const [loading, setLoading] = useState(false);
+	const [language, setLanguage] = useState<ChatLanguage>('en');
+	const [suggestions, setSuggestions] =
+		useState<Suggestion[]>(FALLBACK_SUGGESTIONS);
 	const nextId = useRef(1);
 	const listRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -44,6 +68,17 @@ export function AiChatWidget() {
 	useEffect(() => {
 		setVisible(isAllowedChatHost(window.location.hostname));
 	}, []);
+
+	useEffect(() => {
+		if (!visible) return;
+		getChatSuggestions()
+			.then((items) => {
+				if (items.length > 0) setSuggestions(items);
+			})
+			.catch(() => {
+				// Keep the fallback chips if the request fails.
+			});
+	}, [visible]);
 
 	useEffect(() => {
 		if (open) inputRef.current?.focus();
@@ -69,6 +104,8 @@ export function AiChatWidget() {
 	const send = async (text: string) => {
 		const question = text.trim();
 		if (!question || loading) return;
+		const detected = detectChatLanguage(question);
+		setLanguage(detected);
 
 		setInput('');
 		setMessages((current) => [
@@ -78,7 +115,11 @@ export function AiChatWidget() {
 		setLoading(true);
 		try {
 			const reply = await answerQuestion({
-				data: { message: question, path: window.location.pathname },
+				data: {
+					message: question,
+					path: window.location.pathname,
+					language: detected,
+				},
 			});
 			setMessages((current) => [
 				...current,
@@ -87,6 +128,7 @@ export function AiChatWidget() {
 					role: 'assistant',
 					content: reply.answer,
 					sources: reply.sources,
+					recordId: reply.id,
 				},
 			]);
 		} catch {
@@ -101,6 +143,28 @@ export function AiChatWidget() {
 			]);
 		} finally {
 			setLoading(false);
+		}
+	};
+
+	const sendFeedback = async (message: Message, helpful: boolean) => {
+		if (!message.recordId || message.feedback) return;
+		const choice = helpful ? 'up' : 'down';
+		setMessages((current) =>
+			current.map((item) =>
+				item.id === message.id ? { ...item, feedback: choice } : item,
+			),
+		);
+		try {
+			const result = await setChatQuestionFeedback({
+				data: { id: message.recordId, helpful },
+			});
+			if (!result.ok) throw new Error('feedback failed');
+		} catch {
+			setMessages((current) =>
+				current.map((item) =>
+					item.id === message.id ? { ...item, feedback: undefined } : item,
+				),
+			);
 		}
 	};
 
@@ -126,7 +190,9 @@ export function AiChatWidget() {
 						<div className='min-w-0 flex-1'>
 							<p className='text-sm font-semibold'>Ask {site.name}</p>
 							<p className='text-[11px] text-primary-foreground/75'>
-								Find pages on this website
+								{language === 'bn'
+									? 'এই সাইটের পেজ খুঁজুন'
+									: 'Find pages on this website'}
 							</p>
 						</div>
 						<button
@@ -188,20 +254,55 @@ export function AiChatWidget() {
 											))}
 										</div>
 									)}
+									{message.role === 'assistant' && message.recordId && (
+										<div className='mt-2 flex items-center gap-1 border-t border-border/60 pt-2'>
+											<span className='mr-auto text-[10px] text-muted-foreground'>
+												{language === 'bn'
+													? 'এটি কি সাহায্য করেছে?'
+													: 'Was this helpful?'}
+											</span>
+											<button
+												type='button'
+												aria-label='Yes, helpful'
+												disabled={!!message.feedback}
+												onClick={() => void sendFeedback(message, true)}
+												className='rounded p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:cursor-default disabled:opacity-40'
+											>
+												<IconThumbUp
+													className={`size-3.5 ${message.feedback === 'up' ? 'text-primary' : ''}`}
+													stroke={1.75}
+													aria-hidden
+												/>
+											</button>
+											<button
+												type='button'
+												aria-label='No, not helpful'
+												disabled={!!message.feedback}
+												onClick={() => void sendFeedback(message, false)}
+												className='rounded p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:cursor-default disabled:opacity-40'
+											>
+												<IconThumbDown
+													className={`size-3.5 ${message.feedback === 'down' ? 'text-primary' : ''}`}
+													stroke={1.75}
+													aria-hidden
+												/>
+											</button>
+										</div>
+									)}
 								</div>
 							</div>
 						))}
 
 						{messages.length === 1 && (
 							<div className='flex flex-wrap gap-2 pt-1'>
-								{SUGGESTIONS.map((suggestion) => (
+								{suggestions.map((suggestion) => (
 									<button
-										key={suggestion}
+										key={suggestion.query}
 										type='button'
-										onClick={() => void send(suggestion)}
+										onClick={() => void send(suggestion.query)}
 										className='rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary'
 									>
-										{suggestion}
+										{suggestion.label}
 									</button>
 								))}
 							</div>
@@ -235,7 +336,11 @@ export function AiChatWidget() {
 							value={input}
 							onChange={(event) => setInput(event.target.value)}
 							maxLength={500}
-							placeholder='Ask about our work, services…'
+							placeholder={
+								language === 'bn'
+									? 'আপনার প্রশ্ন লিখুন…'
+									: 'Ask about our work, services…'
+							}
 							aria-label='Your question'
 							className='h-10 min-w-0 flex-1 rounded-full border border-input bg-background px-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40'
 						/>

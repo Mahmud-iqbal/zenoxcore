@@ -71,15 +71,25 @@ On deploy, run `bun --bun run db:deploy` first.
   copy and known-good links. Everything else gets `localFind()`: a short intro
   plus up to five matching pages as clickable, type-labelled links
   (`{ url, label }`). Nothing leaves the server.
+- **Language:** Bangla-script questions get Bangla answers. The tokenizer keeps
+  Unicode letters and a small Bangla→English term map lets those questions match
+  the English content. English is the default.
+- **Suggestions:** the four chips come from `getChatSuggestions()` (the newest
+  published post titles), with static fallbacks if there are no posts.
+- **Feedback:** every answer carries the logged question id so visitors can tap
+  👍/👎 through `setChatQuestionFeedback()`. Results with no good match are
+  flagged `unanswered` and shown as a count in the dashboard.
 - **Freshness:** publishing, editing or deleting a post in the dashboard calls
   `invalidateChatIndex()` (`src/server/chat-index.ts`), so the new article is
   findable immediately instead of waiting for the five-minute cache. Articles
   published in the last 7 days get a small ranking lift and a **New** badge in
   the finder results.
-- **Call path:** the widget sends `{ message, path }` to `answerQuestion`. The
-  server function validates the input, checks `origin`/`referer` against the
+- **Call path:** the widget sends `{ message, path, language }` to `answerQuestion`.
+  The server function validates the input, checks `origin`/`referer` against the
   host allowlist, applies the rate limit, searches the index and logs the
-  question. Conversation history is neither sent nor stored.
+  question. Feedback and suggestions use their own server functions in the same
+  module — there are no raw API routes any more. Conversation history is neither
+  sent nor stored.
 - **Limits:** messages 1–500 chars, 8 questions per IP per 10 minutes,
   non-allowlisted origins are rejected.
 

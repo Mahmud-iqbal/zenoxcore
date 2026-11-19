@@ -152,6 +152,16 @@ function ChatQuestionsPage() {
 														No match
 													</Badge>
 												)}
+												{item.helpful === true && (
+													<Badge variant='outline' className='text-[10px]'>
+														Helpful
+													</Badge>
+												)}
+												{item.helpful === false && (
+													<Badge variant='outline' className='text-[10px]'>
+														Not helpful
+													</Badge>
+												)}
 												{item.sources.map((source) => (
 													<a
 														key={source}
