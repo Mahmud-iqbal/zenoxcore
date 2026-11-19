@@ -12,24 +12,26 @@ if (!email || !password) {
 }
 
 const total = await db.user.count();
-if (total > 1) {
+let user = await db.user.findUnique({ where: { email } });
+
+// Email change: set ADMIN_EMAIL_PREVIOUS to the old address for one run.
+const previous =
+	!user && previousEmail
+		? await db.user.findUnique({ where: { email: previousEmail } })
+		: null;
+
+if (total > 1 || (total === 1 && !user && !previous)) {
 	throw new Error(
-		`Found ${total} users — expected at most one. Clean up the database before seeding.`,
+		`Found ${total} users — expected at most one matching admin. Clean up the database before seeding.`,
 	);
 }
 
-let user = await db.user.findUnique({ where: { email } });
 let renamed = false;
-
-// Email change: set ADMIN_EMAIL_PREVIOUS to the old address for one run.
-if (!user && previousEmail) {
-	const previous = await db.user.findUnique({ where: { email: previousEmail } });
-	if (previous) {
-		await db.user.update({ where: { id: previous.id }, data: { email } });
-		user = { ...previous, email };
-		renamed = true;
-		console.log(`Renamed ${previousEmail} -> ${email}`);
-	}
+if (!user && previous) {
+	await db.user.update({ where: { id: previous.id }, data: { email } });
+	user = { ...previous, email };
+	renamed = true;
+	console.log(`Renamed ${previousEmail} -> ${email}`);
 }
 
 if (!user) {
