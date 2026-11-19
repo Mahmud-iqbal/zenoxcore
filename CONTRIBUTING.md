@@ -142,4 +142,4 @@ Use the PR template checklist. Before requesting review:
 - Hand-edit `src/routeTree.gen.ts` or `src/components/ui/*`
 - Add a new dependency without asking first
 - Run `git reset --hard` when you have uncommitted work
--
+- Skipping or improvising any step in this file — always follow it for every change
