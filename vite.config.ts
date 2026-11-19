@@ -12,7 +12,6 @@ const config = defineConfig({
 	plugins: [
 		devtools(),
 		nitro({
-			rollupConfig: { external: [/^@sentry\//] },
 			routeRules: {
 				'/**': {
 					headers: {
