@@ -2,8 +2,9 @@ import { site } from '@/lib/site';
 
 /**
  * Host allowlist for the on-site finder bot. The widget only renders on these
- * hosts and /api/chat rejects requests from anywhere else. Localhost is
- * allowed in dev so the feature can be tested before deployment.
+ * hosts and the `answerQuestion` server function rejects requests from
+ * anywhere else. Localhost is allowed in dev so the feature can be tested
+ * before deployment.
  */
 const configuredHost =
 	import.meta.env.VITE_CHAT_HOST || new URL(site.url).hostname;

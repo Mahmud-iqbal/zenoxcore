@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts", "**/*.tsx", "src/components/pages/home"],
+  // Bun test files are run by `bun test`; excluding them keeps tsc from needing @types/bun.
+  "exclude": ["**/*.test.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
