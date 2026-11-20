@@ -4,12 +4,23 @@ import { type ChatLanguage, detectChatLanguage } from '@/lib/chat';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
 import {
+	answerCacheKey,
+	answerWithModel,
+	getCachedAnswer,
+	setCachedAnswer,
+} from '@/server/chat-model';
+import {
 	buildChunks,
 	buildIndex,
+	type ChatChunk,
 	type ChatIndex,
 	type ChatReply,
+	contentTokens,
+	expandTerms,
 	localFind,
+	normalize,
 	search,
+	searchScored,
 	wasUnanswered,
 } from '@/server/chat-search';
 import { db } from '@/server/db';
@@ -71,6 +82,19 @@ const feedbackSchema = z.object({
 
 const MAX_FEEDBACK_PER_WINDOW = 30;
 
+/**
+ * True when none of the question's meaningful terms appear in the best
+ * result's title — a far better "no good local answer" signal than raw BM25
+ * scores, which are inflated by long articles.
+ */
+function needsModel(question: string, chunks: ChatChunk[]): boolean {
+	const title = normalize(chunks[0]?.title ?? '');
+	if (!title) return true;
+	const terms = [...expandTerms(contentTokens(question))];
+	if (terms.length === 0) return true;
+	return !terms.some((term) => title.includes(term));
+}
+
 /** Answer a visitor question using only sections of this website. */
 export const answerQuestion = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => chatSchema.parse(input))
@@ -92,14 +116,44 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// Curated answers win for the handful of exact, common questions;
 		// everything else falls through to weighted search over site content.
 		const intent = findIntent(data.message, language);
-		const chunks = intent ? [] : search(index, data.message);
-		const reply = intent ?? localFind(chunks, language);
+		const modelEnabled = Boolean(
+			process.env.GEMINI_API_KEY || process.env.AI_API_KEY,
+		);
+		const scored =
+			!intent && modelEnabled ? searchScored(index, data.message) : null;
+		const chunks = intent
+			? []
+			: (scored?.chunks ?? search(index, data.message));
+		let reply: ChatReply = intent ?? localFind(chunks, language);
+		reply.source = intent ? 'intent' : 'local';
+
+		// Free-tier quota is precious: only call the model for weak local matches,
+		// reuse cached answers, and fall back to local results on any error.
+		if (scored && needsModel(data.message, scored.chunks)) {
+			const cacheKey = answerCacheKey(data.message, language);
+			const cached = getCachedAnswer(cacheKey);
+			if (cached) {
+				reply = cached;
+			} else {
+				const modelReply = await answerWithModel(
+					data.message,
+					language,
+					chunks,
+				);
+				if (modelReply) {
+					setCachedAnswer(cacheKey, modelReply);
+					reply = modelReply;
+				}
+			}
+		}
+
 		const id = await logChatQuestion({
 			question: data.message,
 			answer: reply.answer,
 			sources: reply.sources.map((source) => source.url),
 			path: data.path,
 			unanswered: wasUnanswered(!!intent, reply, chunks),
+			source: reply.source ?? 'local',
 		});
 		return { ...reply, id: id ?? undefined };
 	});
@@ -110,6 +164,7 @@ type ChatLogInput = {
 	sources: string[];
 	path?: string;
 	unanswered?: boolean;
+	source?: string;
 };
 
 /** Store a question for the dashboard. Never store IPs or personal details. */
@@ -123,6 +178,7 @@ export const logChatQuestion = createServerOnlyFn(
 					sources: entry.sources.slice(0, 5),
 					path: entry.path?.slice(0, 300) ?? null,
 					unanswered: entry.unanswered ?? false,
+					source: entry.source ?? 'local',
 				},
 			});
 			return row.id;

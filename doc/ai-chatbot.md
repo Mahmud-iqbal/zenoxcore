@@ -4,9 +4,12 @@ A floating **"Ask ZenoxCore"** shortcut on the public website. It helps visitors
 find the right page — services, case studies, articles or FAQs — using only
 this site's own content, and records each question for review in the dashboard.
 
-**No API key, no external service, no per-question cost.** The bot searches a
-local content index and returns matching pages with links. It uses TanStack
-Start server functions, like the rest of the app.
+**No API key is required.** The bot searches a local content index and returns
+matching pages with links. Optionally, a free Google AI Studio key enables
+natural-language answers for questions local search cannot answer well — with
+answer caching, a confidence gate and automatic fallback so the free quota is
+rarely spent and never blocks a visitor. It uses TanStack Start server
+functions, like the rest of the app.
 
 This replaced the earlier floating WhatsApp button. There is no WhatsApp
 shortcut in the UI any more.
@@ -46,6 +49,25 @@ Only one variable is needed:
 VITE_CHAT_HOST=www.zenoxcore.com
 ```
 
+**Optional (free Google AI Studio):** when local search is weak, the bot can ask
+a Gemini model for a natural-language answer. Get a key at
+https://aistudio.google.com/apikey and add:
+
+```bash
+GEMINI_API_KEY=AIza...
+GEMINI_MODEL=gemini-3.5-flash-lite
+AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+```
+
+Free keys have tight daily quotas, so the bot calls the model only when none of
+the question's meaningful terms appear in the best local result's title, caches
+answers for 24 hours, and silently falls back to the local result on quota or
+network errors. Check your key's available models
+with `curl https://generativelanguage.googleapis.com/v1beta/openai/models -H
+"Authorization: Bearer $GEMINI_API_KEY"` if `GEMINI_MODEL` changes.
+
+`AI_API_KEY` is accepted as a legacy alias for `GEMINI_API_KEY`.
+
 The host used for source URLs comes from `site.url` in `src/lib/site.ts` — the
 `SITE_URL` environment variable is not read by the app. Keep `site.url` and
 `VITE_CHAT_HOST` in sync when deploying to a new domain.
@@ -76,9 +98,15 @@ On deploy, run `bun --bun run db:deploy` first.
   the English content. English is the default.
 - **Suggestions:** the four chips come from `getChatSuggestions()` (the newest
   published post titles), with static fallbacks if there are no posts.
+- **Optional model (`src/server/chat-model.ts`):** with a Gemini key, weak local
+  matches are sent to an OpenAI-compatible Gemini endpoint with the matched
+  chunks as grounding context. Answers are cached for 24 hours; any error
+  returns `null` and the local answer is used instead. Only same-site URLs are
+  turned into links.
 - **Feedback:** every answer carries the logged question id so visitors can tap
   👍/👎 through `setChatQuestionFeedback()`. Results with no good match are
-  flagged `unanswered` and shown as a count in the dashboard.
+  flagged `unanswered` and shown as a count in the dashboard. Each row also
+  shows its source badge: `Curated`, `Gemini`, `Cached` or local.
 - **Freshness:** publishing, editing or deleting a post in the dashboard calls
   `invalidateChatIndex()` (`src/server/chat-index.ts`), so the new article is
   findable immediately instead of waiting for the five-minute cache. Articles

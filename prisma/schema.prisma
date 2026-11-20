@@ -107,6 +107,8 @@ model ChatQuestion {
   helpful    Boolean?
   /// True when search found no matching page; these reveal content gaps.
   unanswered Boolean? @default(false)
+  /// Where the answer came from: intent, local, model or cache.
+  source     String?  @default("local")
   createdAt  DateTime @default(now())
 
   @@index([createdAt])

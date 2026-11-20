@@ -152,6 +152,20 @@ function ChatQuestionsPage() {
 														No match
 													</Badge>
 												)}
+												{item.source && item.source !== 'local' && (
+													<Badge
+														variant={
+															item.source === 'model' ? 'default' : 'outline'
+														}
+														className='text-[10px]'
+													>
+														{item.source === 'model'
+															? 'Gemini'
+															: item.source === 'cache'
+																? 'Cached'
+																: 'Curated'}
+													</Badge>
+												)}
 												{item.helpful === true && (
 													<Badge variant='outline' className='text-[10px]'>
 														Helpful
