@@ -20,7 +20,6 @@ import { Separator } from '@/components/ui/separator';
 import { PostCard } from './post-card';
 import {
 	BLOG_AUTHOR,
-	formatPostDate,
 	type PaginatedPosts,
 	POST_CATEGORY_LABELS,
 	type PostCategory,
@@ -89,11 +88,7 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 									</div>
 									<CardContent className='flex flex-col justify-center gap-0 px-6 py-10 sm:px-10 lg:py-14'>
 										<div className='flex flex-wrap items-center gap-3 text-xs text-muted-foreground'>
-											<span>
-												{featured.publishedAt
-													? formatPostDate(featured.publishedAt)
-													: 'Draft'}
-											</span>
+											<span>{POST_CATEGORY_LABELS[featured.category]}</span>
 											<span
 												className='size-1 rounded-full bg-border'
 												aria-hidden

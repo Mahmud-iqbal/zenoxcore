@@ -2,7 +2,6 @@ import {
 	IconArrowLeft,
 	IconChevronRight,
 	IconExternalLink,
-	IconEye,
 	IconMail,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
@@ -212,11 +211,6 @@ export function PostDetailPage({
 									<span>Updated {formatPostDate(post.updatedAt)}</span>
 								</>
 							) : null}
-							<span className='size-1 rounded-full bg-border' aria-hidden />
-							<span className='inline-flex items-center gap-1.5'>
-								<IconEye className='size-3.5' aria-hidden />
-								{post.views.toLocaleString()} views
-							</span>
 							<span className='size-1 rounded-full bg-border' aria-hidden />
 							<span>{post.readingMinutes} min read</span>
 						</div>
