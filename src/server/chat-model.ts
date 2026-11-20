@@ -69,6 +69,7 @@ function systemPrompt(language: ChatLanguage, context: string): string {
 		`Reply in ${language === 'bn' ? 'Bengali' : 'English'}. Keep it friendly and under 100 words.`,
 		'Never invent prices, timelines or client names. If the context does not cover it, say it is not on the site.',
 		'Only use full URLs that appear as Source lines in the CONTEXT.',
+		'Cite inline with [1], [2] markers that match the order of the sources array. Never cite a number without a matching source.',
 		'Return ONLY JSON: {"answer": "...", "sources": ["https://..."]}. No markdown fences.',
 		'',
 		'CONTEXT:',
@@ -124,7 +125,23 @@ function parseModelReply(content: string, chunks: ChatChunk[]): ChatReply {
 		};
 	});
 
-	return { answer, sources, source: 'model' as ChatAnswerSource };
+	// Some models ignore the [n] instruction. Guarantee at least one inline
+	// citation so the widget can link the answer back to a real page.
+	if (sources.length > 0 && !/\[\d+\]/.test(answer)) {
+		answer = `${answer} [1]`;
+	}
+
+	const remaining = chunks.filter(
+		(chunk) => !sources.some((source) => source.url === chunk.source),
+	);
+	const followUps = remaining.slice(0, 2).map((chunk) => chunk.title);
+
+	return {
+		answer,
+		sources,
+		followUps,
+		source: 'model' as ChatAnswerSource,
+	};
 }
 
 /**

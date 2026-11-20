@@ -21,6 +21,8 @@ export type ChatReply = {
 	unanswered?: boolean;
 	/** Where the answer came from, shown in the dashboard. */
 	source?: ChatAnswerSource;
+	/** Related questions the visitor can tap to keep exploring. */
+	followUps?: string[];
 	/** Logged question id, used for 👍/👎 feedback. */
 	id?: string;
 };
@@ -474,6 +476,9 @@ export function localFind(
 						},
 					],
 			unanswered: true,
+			followUps: bn
+				? ['আমাদের সেবা কী?', 'আপনাদের কাজ দেখুন']
+				: ['What services do you offer?', 'Show me your work'],
 		};
 	}
 
@@ -490,10 +495,23 @@ export function localFind(
 		if (sources.length === 5) break;
 	}
 
+	const followUps = chunks
+		.filter((chunk) => !seen.has(chunk.source))
+		.slice(0, 2)
+		.map((chunk) => labelFromChunk(chunk));
+	const defaults = bn
+		? ['আমাদের সেবা কী?', 'কীভাবে যোগাযোগ করব?']
+		: ['What services do you offer?', 'How can I contact you?'];
+	for (const item of defaults) {
+		if (followUps.length >= 2) break;
+		if (!followUps.includes(item)) followUps.push(item);
+	}
+
 	return {
 		answer: bn
 			? `আপনার প্রশ্নের সাথে মিলে যাওয়া ${site.name} পেজগুলো:`
 			: `Here are the ${site.name} pages that match your question:`,
 		sources,
+		followUps,
 	};
 }

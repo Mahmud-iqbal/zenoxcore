@@ -27,6 +27,7 @@ import { Route as PublicTermsRouteImport } from './routes/_public/terms'
 import { Route as PublicUnsubscribeRouteImport } from './routes/_public/unsubscribe'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardChatQuestionsRouteImport } from './routes/dashboard/chat-questions'
+import { Route as DashboardChatSettingsRouteImport } from './routes/dashboard/chat-settings'
 import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
 import { Route as DashboardMediaRouteImport } from './routes/dashboard/media'
 import { Route as DashboardNavigationRouteImport } from './routes/dashboard/navigation'
@@ -147,6 +148,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const DashboardChatQuestionsRoute = DashboardChatQuestionsRouteImport.update({
   id: '/chat-questions',
   path: '/chat-questions',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardChatSettingsRoute = DashboardChatSettingsRouteImport.update({
+  id: '/chat-settings',
+  path: '/chat-settings',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardEnquiriesRoute = DashboardEnquiriesRouteImport.update({
@@ -327,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof PublicTermsRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
+  '/dashboard/chat-settings': typeof DashboardChatSettingsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -376,6 +383,7 @@ export interface FileRoutesByTo {
   '/terms': typeof PublicTermsRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
+  '/dashboard/chat-settings': typeof DashboardChatSettingsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -429,6 +437,7 @@ export interface FileRoutesById {
   '/_public/terms': typeof PublicTermsRoute
   '/_public/unsubscribe': typeof PublicUnsubscribeRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
+  '/dashboard/chat-settings': typeof DashboardChatSettingsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/media': typeof DashboardMediaRoute
   '/dashboard/navigation': typeof DashboardNavigationRoute
@@ -483,6 +492,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/dashboard/chat-questions'
+    | '/dashboard/chat-settings'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -532,6 +542,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/unsubscribe'
     | '/dashboard/chat-questions'
+    | '/dashboard/chat-settings'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -584,6 +595,7 @@ export interface FileRouteTypes {
     | '/_public/terms'
     | '/_public/unsubscribe'
     | '/dashboard/chat-questions'
+    | '/dashboard/chat-settings'
     | '/dashboard/enquiries'
     | '/dashboard/media'
     | '/dashboard/navigation'
@@ -757,6 +769,13 @@ declare module '@tanstack/react-router' {
       path: '/chat-questions'
       fullPath: '/dashboard/chat-questions'
       preLoaderRoute: typeof DashboardChatQuestionsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/chat-settings': {
+      id: '/dashboard/chat-settings'
+      path: '/chat-settings'
+      fullPath: '/dashboard/chat-settings'
+      preLoaderRoute: typeof DashboardChatSettingsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/enquiries': {
@@ -1028,6 +1047,7 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
 
 interface DashboardRouteRouteChildren {
   DashboardChatQuestionsRoute: typeof DashboardChatQuestionsRoute
+  DashboardChatSettingsRoute: typeof DashboardChatSettingsRoute
   DashboardEnquiriesRoute: typeof DashboardEnquiriesRoute
   DashboardMediaRoute: typeof DashboardMediaRoute
   DashboardNavigationRoute: typeof DashboardNavigationRoute
@@ -1058,6 +1078,7 @@ interface DashboardRouteRouteChildren {
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardChatQuestionsRoute: DashboardChatQuestionsRoute,
+  DashboardChatSettingsRoute: DashboardChatSettingsRoute,
   DashboardEnquiriesRoute: DashboardEnquiriesRoute,
   DashboardMediaRoute: DashboardMediaRoute,
   DashboardNavigationRoute: DashboardNavigationRoute,

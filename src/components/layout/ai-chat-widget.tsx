@@ -25,28 +25,85 @@ type Message = {
 	role: 'user' | 'assistant';
 	content: string;
 	sources: Source[];
+	followUps?: string[];
+	source?: string;
 	recordId?: string;
 	feedback?: 'up' | 'down';
 };
 
-type Suggestion = { label: string; query: string };
+type Suggestion = { label: string; labelBn: string; query: string };
 
 const FALLBACK_SUGGESTIONS: Suggestion[] = [
 	{
 		label: 'What services do you offer?',
+		labelBn: 'আপনাদের সেবা কী?',
 		query: 'What services do you offer?',
 	},
-	{ label: 'Show me your recent work', query: 'Show me your recent work' },
-	{ label: 'Find an article about AI', query: 'Find an article about AI' },
-	{ label: 'How can I contact you?', query: 'How can I contact you?' },
+	{
+		label: 'Show me your recent work',
+		labelBn: 'সাম্প্রতিক কাজ দেখুন',
+		query: 'Show me your recent work',
+	},
+	{
+		label: 'Find an article about AI',
+		labelBn: 'AI নিয়ে প্রবন্ধ খুঁজুন',
+		query: 'Find an article about AI',
+	},
+	{
+		label: 'How can I contact you?',
+		labelBn: 'কীভাবে যোগাযোগ করব?',
+		query: 'How can I contact you?',
+	},
 ];
 
-const GREETING: Message = {
-	id: 0,
-	role: 'assistant',
-	content: `Hi! I'll help you find things on ${site.name}. Ask about our services, projects, articles or FAQs — I'll point you to the right page.`,
-	sources: [],
-};
+function greetingFor(language: ChatLanguage): Message {
+	return {
+		id: 0,
+		role: 'assistant',
+		content:
+			language === 'bn'
+				? `নমুনা! আমি ${site.name} সাইটের পেজ খুঁজে দিতে পারি। আমাদের সেবা, কাজ, প্রবন্ধ বা FAQ সম্পর্কে জিজ্ঞাসা করুন — আমি সঠিক পেজের লিংক দেব।`
+				: `Hi! I'll help you find things on ${site.name}. Ask about our services, projects, articles or FAQs — I'll point you to the right page.`,
+		sources: [],
+	};
+}
+
+/** Render [1], [2] markers from model answers as links to the real pages. */
+function AnswerText({
+	content,
+	sources,
+}: {
+	content: string;
+	sources: Source[];
+}) {
+	const parts = content.split(/(\[\d+\])/g);
+	const seen = new Map<string, number>();
+	const nextKey = (part: string) => {
+		const count = seen.get(part) ?? 0;
+		seen.set(part, count + 1);
+		return `${part}-${count}`;
+	};
+	return (
+		<p className='whitespace-pre-wrap'>
+			{parts.map((part) => {
+				const match = /^\[(\d+)\]$/.exec(part);
+				const source = match ? sources[Number(match[1]) - 1] : undefined;
+				if (!source) return <span key={nextKey(part)}>{part}</span>;
+				return (
+					<a
+						key={nextKey(part)}
+						href={source.url}
+						target='_blank'
+						rel='noreferrer'
+						className='mx-0.5 rounded bg-primary/15 px-1 py-0.5 text-xs font-semibold text-primary hover:underline'
+					>
+						{match?.[1]}
+					</a>
+				);
+			})}
+		</p>
+	);
+}
 
 /**
  * On-site finder launcher. Mounted in the public layout so it appears on
@@ -55,7 +112,7 @@ const GREETING: Message = {
 export function AiChatWidget() {
 	const [visible, setVisible] = useState(false);
 	const [open, setOpen] = useState(false);
-	const [messages, setMessages] = useState<Message[]>([GREETING]);
+	const [messages, setMessages] = useState<Message[]>([greetingFor('en')]);
 	const [input, setInput] = useState('');
 	const [loading, setLoading] = useState(false);
 	const [language, setLanguage] = useState<ChatLanguage>('en');
@@ -101,6 +158,15 @@ export function AiChatWidget() {
 		return () => window.removeEventListener('keydown', onKeyDown);
 	}, [open]);
 
+	const changeLanguage = (next: ChatLanguage) => {
+		setLanguage(next);
+		setMessages((current) =>
+			current.map((message) =>
+				message.id === 0 ? greetingFor(next) : message,
+			),
+		);
+	};
+
 	const send = async (text: string) => {
 		const question = text.trim();
 		if (!question || loading) return;
@@ -128,6 +194,8 @@ export function AiChatWidget() {
 					role: 'assistant',
 					content: reply.answer,
 					sources: reply.sources,
+					followUps: reply.followUps,
+					source: reply.source,
 					recordId: reply.id,
 				},
 			]);
@@ -195,6 +263,28 @@ export function AiChatWidget() {
 									: 'Find pages on this website'}
 							</p>
 						</div>
+						<div className='flex shrink-0 rounded-md bg-primary-foreground/10 p-0.5'>
+							{(
+								[
+									['en', 'EN'],
+									['bn', 'বাং'],
+								] as const
+							).map(([value, label]) => (
+								<button
+									key={value}
+									type='button'
+									onClick={() => changeLanguage(value)}
+									aria-pressed={language === value}
+									className={`rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+										language === value
+											? 'bg-primary-foreground text-primary'
+											: 'text-primary-foreground/70 hover:text-primary-foreground'
+									}`}
+								>
+									{label}
+								</button>
+							))}
+						</div>
 						<button
 							type='button'
 							onClick={() => setOpen(false)}
@@ -226,7 +316,10 @@ export function AiChatWidget() {
 											: 'rounded-bl-sm bg-muted text-foreground'
 									}`}
 								>
-									<p className='whitespace-pre-wrap'>{message.content}</p>
+									<AnswerText
+										content={message.content}
+										sources={message.sources}
+									/>
 									{message.sources.length > 0 && (
 										<div className='mt-3 flex flex-col gap-1 border-t border-border/60 pt-2'>
 											{message.sources.map((source) => (
@@ -254,6 +347,22 @@ export function AiChatWidget() {
 											))}
 										</div>
 									)}
+									{message.role === 'assistant' &&
+										message.followUps &&
+										message.followUps.length > 0 && (
+											<div className='mt-3 flex flex-wrap gap-1.5 border-t border-border/60 pt-2'>
+												{message.followUps.map((followUp) => (
+													<button
+														key={followUp}
+														type='button'
+														onClick={() => void send(followUp)}
+														className='rounded-full border border-primary/30 px-2.5 py-1 text-left text-[11px] font-medium text-primary transition-colors hover:bg-primary/10'
+													>
+														{followUp}
+													</button>
+												))}
+											</div>
+										)}
 									{message.role === 'assistant' && message.recordId && (
 										<div className='mt-2 flex items-center gap-1 border-t border-border/60 pt-2'>
 											<span className='mr-auto text-[10px] text-muted-foreground'>
@@ -302,7 +411,7 @@ export function AiChatWidget() {
 										onClick={() => void send(suggestion.query)}
 										className='rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary'
 									>
-										{suggestion.label}
+										{language === 'bn' ? suggestion.labelBn : suggestion.label}
 									</button>
 								))}
 							</div>

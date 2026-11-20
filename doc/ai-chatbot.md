@@ -103,10 +103,23 @@ On deploy, run `bun --bun run db:deploy` first.
   chunks as grounding context. Answers are cached for 24 hours; any error
   returns `null` and the local answer is used instead. Only same-site URLs are
   turned into links.
+- **Citations:** model answers use `[1]`, `[2]` markers that the widget turns
+  into links to the matching Source pages. If a model omits them, one is added
+  automatically.
+- **Follow-ups:** local and model answers include two related questions as tap
+  chips under the reply, generated from chunks not yet shown.
 - **Feedback:** every answer carries the logged question id so visitors can tap
   👍/👎 through `setChatQuestionFeedback()`. Results with no good match are
   flagged `unanswered` and shown as a count in the dashboard. Each row also
   shows its source badge: `Curated`, `Gemini`, `Cached` or local.
+- **Bilingual shell:** an EN / বাং toggle in the chat header changes the
+  greeting, chip labels, subtitle and input placeholder. Bangla questions still
+  auto-detect and answer in Bangla.
+- **Dashboard controls:** `/dashboard/chat-settings` shows today's model calls,
+  cache hits, open questions and helpful votes. Admins can disable model
+  answers, set a daily model budget, and edit the curated answers (including
+  Bangla copy) without a deploy. Settings and overrides are cached for a minute
+  (`src/server/chat-admin.ts`).
 - **Freshness:** publishing, editing or deleting a post in the dashboard calls
   `invalidateChatIndex()` (`src/server/chat-index.ts`), so the new article is
   findable immediately instead of waiting for the five-minute cache. Articles

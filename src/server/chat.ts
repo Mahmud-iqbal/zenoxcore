@@ -1,6 +1,7 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { type ChatLanguage, detectChatLanguage } from '@/lib/chat';
+import { getChatRuntimeConfig } from '@/server/chat-admin';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
 import {
@@ -113,14 +114,23 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		const language: ChatLanguage =
 			data.language ?? detectChatLanguage(data.message);
 		const index = await getIndex();
-		// Curated answers win for the handful of exact, common questions;
-		// everything else falls through to weighted search over site content.
-		const intent = findIntent(data.message, language);
-		const modelEnabled = Boolean(
-			process.env.GEMINI_API_KEY || process.env.AI_API_KEY,
-		);
+		const config = await getChatRuntimeConfig();
+		// Curated answers (including dashboard overrides) win for exact common
+		// questions; everything else falls through to weighted search.
+		const intent = findIntent(data.message, language, config.intents);
+		const canUseModel =
+			Boolean(process.env.GEMINI_API_KEY || process.env.AI_API_KEY) &&
+			config.settings.geminiEnabled;
+		let modelCallsToday = 0;
+		if (canUseModel) {
+			const startOfDay = new Date();
+			startOfDay.setHours(0, 0, 0, 0);
+			modelCallsToday = await db.chatQuestion.count({
+				where: { source: 'model', createdAt: { gte: startOfDay } },
+			});
+		}
 		const scored =
-			!intent && modelEnabled ? searchScored(index, data.message) : null;
+			!intent && canUseModel ? searchScored(index, data.message) : null;
 		const chunks = intent
 			? []
 			: (scored?.chunks ?? search(index, data.message));
@@ -128,13 +138,14 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		reply.source = intent ? 'intent' : 'local';
 
 		// Free-tier quota is precious: only call the model for weak local matches,
-		// reuse cached answers, and fall back to local results on any error.
+		// reuse cached answers even when the budget is spent, and fall back to
+		// local results on any error.
 		if (scored && needsModel(data.message, scored.chunks)) {
 			const cacheKey = answerCacheKey(data.message, language);
 			const cached = getCachedAnswer(cacheKey);
 			if (cached) {
 				reply = cached;
-			} else {
+			} else if (modelCallsToday < config.settings.dailyModelLimit) {
 				const modelReply = await answerWithModel(
 					data.message,
 					language,
@@ -212,16 +223,29 @@ export const setChatQuestionFeedback = createServerFn({ method: 'POST' })
 const FALLBACK_SUGGESTIONS = [
 	{
 		label: 'What services do you offer?',
+		labelBn: 'আপনাদের সেবা কী?',
 		query: 'What services do you offer?',
 	},
-	{ label: 'Show me your recent work', query: 'Show me your recent work' },
-	{ label: 'Find an article about AI', query: 'Find an article about AI' },
-	{ label: 'How can I contact you?', query: 'How can I contact you?' },
+	{
+		label: 'Show me your recent work',
+		labelBn: 'সাম্প্রতিক কাজ দেখুন',
+		query: 'Show me your recent work',
+	},
+	{
+		label: 'Find an article about AI',
+		labelBn: 'AI নিয়ে প্রবন্ধ খুঁজুন',
+		query: 'Find an article about AI',
+	},
+	{
+		label: 'How can I contact you?',
+		labelBn: 'কীভাবে যোগাযোগ করব?',
+		query: 'How can I contact you?',
+	},
 ];
 
 /** Recent published article titles, used as the chat's suggested questions. */
 export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
-	async (): Promise<{ label: string; query: string }[]> => {
+	async (): Promise<{ label: string; labelBn: string; query: string }[]> => {
 		const posts = await db.post.findMany({
 			where: { status: 'published' },
 			orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
@@ -234,6 +258,7 @@ export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
 				post.title.length > 46
 					? `${post.title.slice(0, 45).trimEnd()}…`
 					: post.title,
+			labelBn: `প্রবন্ধ: ${post.title}`,
 			query: post.title,
 		}));
 	},

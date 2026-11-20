@@ -115,6 +115,30 @@ model ChatQuestion {
   @@map("chat_question")
 }
 
+/// Dashboard-editable answers for the most common whole-question matches.
+model ChatIntent {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  triggers  String[]
+  answer    String
+  answerBn  String
+  sources   String[]
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@map("chat_intent")
+}
+
+/// Singleton row controlling the optional model and its daily budget.
+model ChatSetting {
+  id              String   @id @default("singleton")
+  geminiEnabled   Boolean  @default(true)
+  dailyModelLimit Int      @default(20)
+  updatedAt       DateTime @updatedAt
+
+  @@map("chat_setting")
+}
+
 enum PostStatus {
   draft
   published
