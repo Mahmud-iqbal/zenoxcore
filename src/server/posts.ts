@@ -162,49 +162,36 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 		}): Promise<{
 			post: PostDetail;
 			related: PostSummary[];
-			newer: PostSummary | null;
-			older: PostSummary | null;
 		} | null> => {
 			const row = await db.post.findFirst({
 				where: { slug: data.slug, status: 'published' },
 			});
 			if (!row) return null;
 
-			const cursor = row.publishedAt ?? row.createdAt;
-			const [tagMatches, olderRow, newerRow] = await Promise.all([
-				db.post.findMany({
-					where: {
-						status: 'published',
-						slug: { not: row.slug },
-						...(row.tags.length ? { tags: { hasSome: row.tags } } : {}),
-					},
-					orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-					take: 3,
-					select: SUMMARY_SELECT,
-				}),
-				db.post.findFirst({
-					where: { status: 'published', publishedAt: { lt: cursor } },
-					orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-					select: SUMMARY_SELECT,
-				}),
-				db.post.findFirst({
-					where: { status: 'published', publishedAt: { gt: cursor } },
-					orderBy: [{ publishedAt: 'asc' }, { createdAt: 'asc' }],
-					select: SUMMARY_SELECT,
-				}),
-			]);
+			// Rank related articles: same category counts most, then shared tags.
+			const candidates = await db.post.findMany({
+				where: { status: 'published', slug: { not: row.slug } },
+				orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+				take: 60,
+				select: SUMMARY_SELECT,
+			});
+			const scored = candidates
+				.map((candidate) => ({
+					candidate,
+					score:
+						(candidate.category === row.category ? 5 : 0) +
+						candidate.tags.filter((tag) => row.tags.includes(tag)).length * 3,
+				}))
+				.filter((item) => item.score > 0)
+				.sort((a, b) => b.score - a.score)
+				.map((item) => item.candidate);
 
-			// A new blog often has no tag matches yet — fall back to the latest
-			// articles so the "Related articles" rail is never empty.
-			const relatedRows =
-				tagMatches.length > 0
-					? tagMatches
-					: await db.post.findMany({
-							where: { status: 'published', slug: { not: row.slug } },
-							orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-							take: 3,
-							select: SUMMARY_SELECT,
-						});
+			// Fill remaining slots with the latest posts so the rail stays full.
+			const seen = new Set(scored.map((item) => item.slug));
+			const relatedRows = [
+				...scored,
+				...candidates.filter((item) => !seen.has(item.slug)),
+			].slice(0, 6);
 
 			const summary = toSummary(row as SummaryRow);
 			const post: PostDetail = {
@@ -232,8 +219,6 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 			return {
 				post,
 				related: relatedRows.map((item) => toSummary(item as SummaryRow)),
-				newer: newerRow ? toSummary(newerRow as SummaryRow) : null,
-				older: olderRow ? toSummary(olderRow as SummaryRow) : null,
 			};
 		},
 	);

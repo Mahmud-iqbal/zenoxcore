@@ -19,7 +19,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { recordPostView } from '@/server/posts';
 import { PostCard } from './post-card';
-import { PostNavigation } from './post-navigation';
 import { ReadingProgress } from './reading-progress';
 import { ShareButtons } from './share-buttons';
 import { TableOfContents } from './table-of-contents';
@@ -93,13 +92,9 @@ function AuthorLine({
 export function PostDetailPage({
 	post,
 	related,
-	newer,
-	older,
 }: {
 	post: PostDetail;
 	related: PostSummary[];
-	newer: PostSummary | null;
-	older: PostSummary | null;
 }) {
 	const headings = [
 		...extractHeadings(post.bodyHtml),
@@ -328,30 +323,6 @@ export function PostDetailPage({
 							</section>
 						) : null}
 
-						{post.sources.length ? (
-							<section className='mt-16'>
-								<Separator />
-								<h2 className='mt-10 font-heading text-2xl font-semibold tracking-tight sm:text-3xl'>
-									Sources
-								</h2>
-								<ul className='mt-6 space-y-3'>
-									{post.sources.map((source) => (
-										<li key={source.url}>
-											<a
-												href={source.url}
-												target='_blank'
-												rel='noreferrer'
-												className='inline-flex items-center gap-2 text-sm text-primary hover:underline'
-											>
-												<IconExternalLink className='size-3.5' aria-hidden />
-												{source.title}
-											</a>
-										</li>
-									))}
-								</ul>
-							</section>
-						) : null}
-
 						{post.reviewedBy ? (
 							<p className='mt-12 border-t border-border pt-6 text-xs text-muted-foreground'>
 								Reviewed by {post.reviewedBy}
@@ -384,10 +355,6 @@ export function PostDetailPage({
 							<div className='mt-5'>
 								<ShareButtons title={post.title} path={path} />
 							</div>
-						</div>
-
-						<div className='mt-12'>
-							<PostNavigation newer={newer} older={older} />
 						</div>
 					</div>
 
