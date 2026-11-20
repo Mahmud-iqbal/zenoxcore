@@ -1,10 +1,10 @@
-import type { ChatLanguage } from '@/lib/chat';
 import { site } from '@/lib/site';
 import {
 	type ChatAnswerSource,
 	type ChatChunk,
 	type ChatReply,
 	type ChatSource,
+	excerptFromChunk,
 	isNewChunk,
 	normalize,
 } from '@/server/chat-search';
@@ -27,11 +27,8 @@ function getModelConfig(): ModelConfig | null {
 	};
 }
 
-export function answerCacheKey(
-	question: string,
-	language: ChatLanguage,
-): string {
-	return `${language}:${normalize(question)}`;
+export function answerCacheKey(question: string): string {
+	return normalize(question);
 }
 
 const cache = new Map<string, { reply: ChatReply; at: number }>();
@@ -63,10 +60,10 @@ function buildContext(chunks: ChatChunk[]): string {
 		.join('\n\n');
 }
 
-function systemPrompt(language: ChatLanguage, context: string): string {
+function systemPrompt(context: string): string {
 	return [
 		`You are the ${site.name} website assistant. Answer ONLY from the CONTEXT below, which comes from ${site.url}.`,
-		`Reply in ${language === 'bn' ? 'Bengali' : 'English'}. Keep it friendly and under 100 words.`,
+		'Keep it friendly and under 100 words.',
 		'Never invent prices, timelines or client names. If the context does not cover it, say it is not on the site.',
 		'Only use full URLs that appear as Source lines in the CONTEXT.',
 		'Cite inline with [1], [2] markers that match the order of the sources array. Never cite a number without a matching source.',
@@ -77,7 +74,10 @@ function systemPrompt(language: ChatLanguage, context: string): string {
 	].join('\n');
 }
 
-function parseModelReply(content: string, chunks: ChatChunk[]): ChatReply {
+export function parseModelReply(
+	content: string,
+	chunks: ChatChunk[],
+): ChatReply {
 	const clean = content
 		.replace(/^```(?:json)?\s*/i, '')
 		.replace(/\s*```$/, '')
@@ -122,6 +122,7 @@ function parseModelReply(content: string, chunks: ChatChunk[]): ChatReply {
 			url,
 			label: match?.title ?? 'Open page',
 			isNew: match ? isNewChunk(match) : false,
+			excerpt: match ? excerptFromChunk(match) : undefined,
 		};
 	});
 
@@ -148,33 +149,51 @@ function parseModelReply(content: string, chunks: ChatChunk[]): ChatReply {
  * Optional natural-language answer. Any failure (including quota exhaustion)
  * returns null so the caller can fall back to the free local result.
  */
-export async function answerWithModel(
+export type ModelRequest = {
+	url: string;
+	key: string;
+	body: Record<string, unknown>;
+};
+
+/** Shared request builder for normal and streaming answers. */
+export function modelRequest(
 	question: string,
-	language: ChatLanguage,
 	chunks: ChatChunk[],
-): Promise<ChatReply | null> {
+	stream = false,
+): ModelRequest | null {
 	const config = getModelConfig();
 	if (!config) return null;
+	return {
+		url: `${config.baseUrl}/chat/completions`,
+		key: config.key,
+		body: {
+			model: config.model,
+			max_tokens: 320,
+			temperature: 0.2,
+			...(stream ? { stream: true } : {}),
+			messages: [
+				{ role: 'system', content: systemPrompt(buildContext(chunks)) },
+				{ role: 'user', content: question },
+			],
+		},
+	};
+}
+
+export async function answerWithModel(
+	question: string,
+	chunks: ChatChunk[],
+): Promise<ChatReply | null> {
+	const request = modelRequest(question, chunks);
+	if (!request) return null;
 
 	try {
-		const response = await fetch(`${config.baseUrl}/chat/completions`, {
+		const response = await fetch(request.url, {
 			method: 'POST',
 			headers: {
 				'content-type': 'application/json',
-				authorization: `Bearer ${config.key}`,
+				authorization: `Bearer ${request.key}`,
 			},
-			body: JSON.stringify({
-				model: config.model,
-				max_tokens: 320,
-				temperature: 0.2,
-				messages: [
-					{
-						role: 'system',
-						content: systemPrompt(language, buildContext(chunks)),
-					},
-					{ role: 'user', content: question },
-				],
-			}),
+			body: JSON.stringify(request.body),
 		});
 
 		if (!response.ok) {

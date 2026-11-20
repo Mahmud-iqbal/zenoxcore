@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { detectChatLanguage } from '@/lib/chat';
 import { absoluteUrl } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { findIntent } from '@/server/chat-intents';
@@ -8,7 +7,6 @@ import {
 	buildIndex,
 	type ChatChunk,
 	chunkReference,
-	expandTerms,
 	labelFromChunk,
 	localFind,
 	search,
@@ -141,34 +139,6 @@ describe('findIntent', () => {
 
 	test('leaves specific questions to search', () => {
 		expect(findIntent('Find an article about AI')).toBeNull();
-	});
-
-	test('answers a Bangla question in Bangla', () => {
-		const reply = findIntent('সেবা', 'bn');
-		expect(reply?.answer).toContain('আমরা');
-		expect(reply?.sources[0]?.url).toBe(absoluteUrl('/services'));
-	});
-});
-
-describe('Bangla support', () => {
-	test('detects Bangla script and defaults to English', () => {
-		expect(detectChatLanguage('সেবা দেন?')).toBe('bn');
-		expect(detectChatLanguage('What services do you offer?')).toBe('en');
-	});
-
-	test('expands Bangla terms to English search terms', () => {
-		expect(expandTerms(['ব্লগ'])).toContain('blog');
-		expect(expandTerms(['সেবা'])).toContain('services');
-	});
-
-	test('tokenizes Bangla text', () => {
-		expect(tokenize('আমাদের সেবা')).toContain('সেবা');
-	});
-
-	test('marks Bangla no-match answers as unanswered', () => {
-		const reply = localFind([], 'bn');
-		expect(reply.unanswered).toBe(true);
-		expect(reply.answer).toContain('পাইনি');
 	});
 });
 

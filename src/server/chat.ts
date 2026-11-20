@@ -1,15 +1,10 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { type ChatLanguage, detectChatLanguage } from '@/lib/chat';
+import { isAllowedChatHost } from '@/lib/chat';
 import { getChatRuntimeConfig } from '@/server/chat-admin';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
-import {
-	answerCacheKey,
-	answerWithModel,
-	getCachedAnswer,
-	setCachedAnswer,
-} from '@/server/chat-model';
+import { answerCacheKey, getCachedAnswer } from '@/server/chat-model';
 import {
 	buildChunks,
 	buildIndex,
@@ -17,7 +12,8 @@ import {
 	type ChatIndex,
 	type ChatReply,
 	contentTokens,
-	expandTerms,
+	excerptFromChunk,
+	isNewChunk,
 	localFind,
 	normalize,
 	search,
@@ -26,7 +22,6 @@ import {
 } from '@/server/chat-search';
 import { db } from '@/server/db';
 import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
-import { getFullSeoPosts, renderLlmsFullTxt } from '@/server/seo';
 import { requireSession } from '@/server/session';
 
 export type { ChatChunk, ChatReply, ChatSource } from '@/server/chat-search';
@@ -38,6 +33,8 @@ let cached: { index: ChatIndex; at: number; version: number } | null = null;
 let inflight: Promise<ChatIndex> | null = null;
 
 async function build(): Promise<ChatIndex> {
+	// Dynamic import keeps the DB-backed SEO module out of the client bundle.
+	const { getFullSeoPosts, renderLlmsFullTxt } = await import('@/server/seo');
 	const reference = renderLlmsFullTxt(await getFullSeoPosts());
 	// The generated reference covers services, work, FAQs and articles; the
 	// data modules add home, about, stats, contact and legal content.
@@ -73,7 +70,6 @@ async function getIndex(): Promise<ChatIndex> {
 const chatSchema = z.object({
 	message: z.string().trim().min(1).max(500),
 	path: z.string().max(300).optional(),
-	language: z.enum(['en', 'bn']).optional(),
 });
 
 const feedbackSchema = z.object({
@@ -88,12 +84,44 @@ const MAX_FEEDBACK_PER_WINDOW = 30;
  * result's title — a far better "no good local answer" signal than raw BM25
  * scores, which are inflated by long articles.
  */
-function needsModel(question: string, chunks: ChatChunk[]): boolean {
+export function needsModel(question: string, chunks: ChatChunk[]): boolean {
 	const title = normalize(chunks[0]?.title ?? '');
 	if (!title) return true;
-	const terms = [...expandTerms(contentTokens(question))];
+	const terms = contentTokens(question);
 	if (terms.length === 0) return true;
 	return !terms.some((term) => title.includes(term));
+}
+
+/** Export the cached index for the streaming endpoint (server-side only). */
+export async function getChatIndex() {
+	return getIndex();
+}
+
+const LEAD_TERMS: Record<string, string[]> = {
+	sales: [
+		'price',
+		'pricing',
+		'cost',
+		'quote',
+		'budget',
+		'hire',
+		'hiring',
+		'project',
+		'work together',
+		'package',
+		'how much',
+	],
+	careers: ['career', 'job', 'vacancy', 'recruit', 'join the team'],
+	contact: ['contact', 'email', 'call', 'reach out', 'talk to', 'speak to'],
+};
+
+/** Classify a question so the dashboard can see buying / hiring demand. */
+export function detectLeadKind(question: string): string | null {
+	const text = question.toLowerCase();
+	for (const [kind, terms] of Object.entries(LEAD_TERMS)) {
+		if (terms.some((term) => text.includes(term))) return kind;
+	}
+	return null;
 }
 
 /** Answer a visitor question using only sections of this website. */
@@ -111,53 +139,68 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			};
 		}
 
-		const language: ChatLanguage =
-			data.language ?? detectChatLanguage(data.message);
 		const index = await getIndex();
-		const config = await getChatRuntimeConfig();
+		let config: Awaited<ReturnType<typeof getChatRuntimeConfig>>;
+		try {
+			config = await getChatRuntimeConfig();
+		} catch {
+			config = {
+				settings: { geminiEnabled: false, dailyModelLimit: 0 },
+				intents: [],
+			};
+		}
 		// Curated answers (including dashboard overrides) win for exact common
 		// questions; everything else falls through to weighted search.
-		const intent = findIntent(data.message, language, config.intents);
+		const intent = findIntent(data.message, config.intents);
 		const canUseModel =
 			Boolean(process.env.GEMINI_API_KEY || process.env.AI_API_KEY) &&
 			config.settings.geminiEnabled;
 		let modelCallsToday = 0;
 		if (canUseModel) {
-			const startOfDay = new Date();
-			startOfDay.setHours(0, 0, 0, 0);
-			modelCallsToday = await db.chatQuestion.count({
-				where: { source: 'model', createdAt: { gte: startOfDay } },
-			});
+			try {
+				const startOfDay = new Date();
+				startOfDay.setHours(0, 0, 0, 0);
+				modelCallsToday = await db.chatQuestion.count({
+					where: { source: 'model', createdAt: { gte: startOfDay } },
+				});
+			} catch {
+				modelCallsToday = config.settings.dailyModelLimit;
+			}
 		}
 		const scored =
 			!intent && canUseModel ? searchScored(index, data.message) : null;
 		const chunks = intent
 			? []
 			: (scored?.chunks ?? search(index, data.message));
-		let reply: ChatReply = intent ?? localFind(chunks, language);
+		let reply: ChatReply = intent ?? localFind(chunks);
 		reply.source = intent ? 'intent' : 'local';
+		reply.leadKind = detectLeadKind(data.message);
 
-		// Free-tier quota is precious: only call the model for weak local matches,
-		// reuse cached answers even when the budget is spent, and fall back to
-		// local results on any error.
+		// Free-tier quota is precious: only use the model for weak local matches,
+		// reuse cached answers even when the budget is spent, and stream the
+		// model answer so the visitor sees it word by word.
 		if (scored && needsModel(data.message, scored.chunks)) {
-			const cacheKey = answerCacheKey(data.message, language);
+			const cacheKey = answerCacheKey(data.message);
 			const cached = getCachedAnswer(cacheKey);
 			if (cached) {
 				reply = cached;
 			} else if (modelCallsToday < config.settings.dailyModelLimit) {
-				const modelReply = await answerWithModel(
-					data.message,
-					language,
-					chunks,
-				);
-				if (modelReply) {
-					setCachedAnswer(cacheKey, modelReply);
-					reply = modelReply;
-				}
+				reply = {
+					answer: '',
+					sources: chunks.slice(0, 5).map((chunk) => ({
+						url: chunk.source,
+						label: chunk.title,
+						excerpt: excerptFromChunk(chunk),
+						isNew: isNewChunk(chunk),
+					})),
+					followUps: chunks.slice(5, 7).map((chunk) => chunk.title),
+					source: 'model',
+					stream: true,
+				};
 			}
 		}
 
+		const leadKind = detectLeadKind(data.message);
 		const id = await logChatQuestion({
 			question: data.message,
 			answer: reply.answer,
@@ -165,7 +208,14 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			path: data.path,
 			unanswered: wasUnanswered(!!intent, reply, chunks),
 			source: reply.source ?? 'local',
+			leadKind,
 		});
+		// Without a logged id the streaming endpoint cannot finalise the answer,
+		// so fall back to the local result (also covers a temporarily down DB).
+		if (reply.stream && !id) {
+			reply = localFind(chunks);
+			reply.leadKind = leadKind;
+		}
 		return { ...reply, id: id ?? undefined };
 	});
 
@@ -176,6 +226,7 @@ type ChatLogInput = {
 	path?: string;
 	unanswered?: boolean;
 	source?: string;
+	leadKind?: string | null;
 };
 
 /** Store a question for the dashboard. Never store IPs or personal details. */
@@ -190,6 +241,7 @@ export const logChatQuestion = createServerOnlyFn(
 					path: entry.path?.slice(0, 300) ?? null,
 					unanswered: entry.unanswered ?? false,
 					source: entry.source ?? 'local',
+					leadKind: entry.leadKind ?? null,
 				},
 			});
 			return row.id;
@@ -223,29 +275,16 @@ export const setChatQuestionFeedback = createServerFn({ method: 'POST' })
 const FALLBACK_SUGGESTIONS = [
 	{
 		label: 'What services do you offer?',
-		labelBn: 'আপনাদের সেবা কী?',
 		query: 'What services do you offer?',
 	},
-	{
-		label: 'Show me your recent work',
-		labelBn: 'সাম্প্রতিক কাজ দেখুন',
-		query: 'Show me your recent work',
-	},
-	{
-		label: 'Find an article about AI',
-		labelBn: 'AI নিয়ে প্রবন্ধ খুঁজুন',
-		query: 'Find an article about AI',
-	},
-	{
-		label: 'How can I contact you?',
-		labelBn: 'কীভাবে যোগাযোগ করব?',
-		query: 'How can I contact you?',
-	},
+	{ label: 'Show me your recent work', query: 'Show me your recent work' },
+	{ label: 'Find an article about AI', query: 'Find an article about AI' },
+	{ label: 'How can I contact you?', query: 'How can I contact you?' },
 ];
 
 /** Recent published article titles, used as the chat's suggested questions. */
 export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
-	async (): Promise<{ label: string; labelBn: string; query: string }[]> => {
+	async (): Promise<{ label: string; query: string }[]> => {
 		const posts = await db.post.findMany({
 			where: { status: 'published' },
 			orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
@@ -258,9 +297,53 @@ export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
 				post.title.length > 46
 					? `${post.title.slice(0, 45).trimEnd()}…`
 					: post.title,
-			labelBn: `প্রবন্ধ: ${post.title}`,
 			query: post.title,
 		}));
+	},
+);
+
+const clickSchema = z.object({
+	id: z.string().uuid().optional(),
+	url: z.string().url().max(500),
+});
+
+/** Record a visitor opening one of the pages suggested by the finder. */
+export const trackChatClick = createServerFn({ method: 'POST' })
+	.validator((input: unknown) => clickSchema.parse(input))
+	.handler(async ({ data }): Promise<{ ok: boolean }> => {
+		if (!originAllowed()) return { ok: false };
+		if (rateLimited(`click:${requestIp()}`, 60)) return { ok: false };
+		let host: string;
+		try {
+			host = new URL(data.url).hostname;
+		} catch {
+			return { ok: false };
+		}
+		if (!isAllowedChatHost(host)) return { ok: false };
+		await db.chatClick.create({
+			data: { questionId: data.id ?? null, url: data.url },
+		});
+		return { ok: true };
+	});
+
+/** Save the final streamed answer against its logged question. */
+export const finalizeChatAnswer = createServerOnlyFn(
+	async (input: {
+		id: string;
+		answer: string;
+		sources: string[];
+	}): Promise<void> => {
+		try {
+			await db.chatQuestion.update({
+				where: { id: input.id },
+				data: {
+					answer: input.answer.slice(0, 2000),
+					sources: input.sources.slice(0, 5),
+				},
+			});
+		} catch (error) {
+			console.warn('[chat] could not finalize streamed answer', error);
+		}
 	},
 );
 

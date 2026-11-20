@@ -23,10 +23,3 @@ export function isAllowedChatHost(hostname: string): boolean {
 	const host = hostname.toLowerCase().replace(/:\d+$/, '');
 	return chatAllowedHosts.includes(host);
 }
-
-export type ChatLanguage = 'en' | 'bn';
-
-/** Bangla script means a Bangla answer; everything else defaults to English. */
-export function detectChatLanguage(text: string): ChatLanguage {
-	return /[\u0980-\u09FF]/.test(text) ? 'bn' : 'en';
-}

@@ -1,4 +1,3 @@
-import type { ChatLanguage } from '@/lib/chat';
 import { absoluteUrl } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { siteDataChunks } from '@/server/chat-knowledge';
@@ -12,7 +11,12 @@ export type ChatChunk = {
 	publishedAt?: string | null;
 };
 
-export type ChatSource = { url: string; label: string; isNew?: boolean };
+export type ChatSource = {
+	url: string;
+	label: string;
+	isNew?: boolean;
+	excerpt?: string;
+};
 export type ChatAnswerSource = 'intent' | 'local' | 'model' | 'cache';
 export type ChatReply = {
 	answer: string;
@@ -23,6 +27,10 @@ export type ChatReply = {
 	source?: ChatAnswerSource;
 	/** Related questions the visitor can tap to keep exploring. */
 	followUps?: string[];
+	/** True when the answer will arrive over the streaming endpoint. */
+	stream?: boolean;
+	/** Lead intent detected from the visitor's question. */
+	leadKind?: string | null;
 	/** Logged question id, used for 👍/👎 feedback. */
 	id?: string;
 };
@@ -102,36 +110,6 @@ export function tokenize(value: string): string[] {
 	return (
 		value.toLowerCase().match(/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'+-]*/gu) ?? []
 	);
-}
-
-/** Common Bangla words mapped to the English terms used in site content. */
-const BENGALI_TERMS: Record<string, string[]> = {
-	কাজ: ['work', 'projects', 'portfolio', 'case', 'study'],
-	সেবা: ['services'],
-	সেবাসমূহ: ['services'],
-	প্রবন্ধ: ['blog', 'article'],
-	ব্লগ: ['blog', 'article'],
-	যোগাযোগ: ['contact'],
-	এআই: ['ai'],
-	সাইট: ['website', 'site'],
-	ওয়েবসাইট: ['website'],
-	ওয়েব: ['web'],
-	মার্কেটিং: ['marketing'],
-	অটোমেশন: ['automation'],
-	ডিজাইন: ['design'],
-	বিজনেস: ['business'],
-	দাম: ['pricing', 'cost'],
-	মূল্য: ['pricing', 'cost'],
-	সম্পর্কে: ['about'],
-};
-
-/** Bangla questions can match English content via a small term map. */
-export function expandTerms(terms: Iterable<string>): Set<string> {
-	const expanded = new Set(terms);
-	for (const term of [...expanded]) {
-		for (const english of BENGALI_TERMS[term] ?? []) expanded.add(english);
-	}
-	return expanded;
 }
 
 export function contentTokens(value: string): string[] {
@@ -332,7 +310,7 @@ export function searchScored(
 ): { chunks: ChatChunk[]; topScore: number } {
 	const scores = new Float64Array(index.chunks.length);
 	const total = index.chunks.length;
-	const terms = expandTerms(contentTokens(question));
+	const terms = contentTokens(question);
 
 	for (const term of terms) {
 		scoreTerm(
@@ -445,40 +423,39 @@ export function wasUnanswered(
 	return reply.unanswered ?? chunks.length === 0;
 }
 
+/** A short plain-text preview of a matched page, safe to show in chat. */
+export function excerptFromChunk(chunk: ChatChunk, max = 130): string {
+	const text = chunk.text
+		.split('\n')
+		.filter(
+			(line) =>
+				!line.startsWith('Source:') &&
+				!line.startsWith('Published:') &&
+				!line.startsWith('###'),
+		)
+		.join(' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	if (text.length <= max) return text;
+	return `${text.slice(0, max).trimEnd()}…`;
+}
+
 /** Turn matching chunks into links to real pages, with no model involved. */
-export function localFind(
-	chunks: ChatChunk[],
-	language: ChatLanguage = 'en',
-): ChatReply {
-	const bn = language === 'bn';
+export function localFind(chunks: ChatChunk[]): ChatReply {
 	if (chunks.length === 0) {
 		return {
-			answer: bn
-				? 'এই সাইটে আপনার প্রশ্নের উত্তর পাইনি। এই পেজগুলো দিয়ে শুরু করুন, অথবা আমাদের সাথে যোগাযোগ করুন:'
-				: `I couldn't find a page about that on ${site.name}. These pages are a good place to start, or you can contact us and we'll help:`,
-			sources: bn
-				? [
-						{ url: absoluteUrl('/services'), label: 'সেবা · সেবাসমূহ' },
-						{ url: absoluteUrl('/work'), label: 'কাজ · আমাদের কাজ' },
-						{ url: absoluteUrl('/faq'), label: 'প্রশ্নোত্তর · সাধারণ প্রশ্ন' },
-						{
-							url: absoluteUrl('/contact'),
-							label: 'যোগাযোগ · সরাসরি জিজ্ঞাসা করুন',
-						},
-					]
-				: [
-						{ url: absoluteUrl('/services'), label: 'Service · Services' },
-						{ url: absoluteUrl('/work'), label: 'Case study · Our work' },
-						{ url: absoluteUrl('/faq'), label: 'FAQ · Common questions' },
-						{
-							url: absoluteUrl('/contact'),
-							label: 'Contact · Ask us directly',
-						},
-					],
+			answer: `I couldn't find a page about that on ${site.name}. These pages are a good place to start, or you can contact us and we'll help:`,
+			sources: [
+				{ url: absoluteUrl('/services'), label: 'Service · Services' },
+				{ url: absoluteUrl('/work'), label: 'Case study · Our work' },
+				{ url: absoluteUrl('/faq'), label: 'FAQ · Common questions' },
+				{
+					url: absoluteUrl('/contact'),
+					label: 'Contact · Ask us directly',
+				},
+			],
 			unanswered: true,
-			followUps: bn
-				? ['আমাদের সেবা কী?', 'আপনাদের কাজ দেখুন']
-				: ['What services do you offer?', 'Show me your work'],
+			followUps: ['What services do you offer?', 'Show me your work'],
 		};
 	}
 
@@ -491,6 +468,7 @@ export function localFind(
 			url: chunk.source,
 			label: labelFromChunk(chunk),
 			isNew: isNewChunk(chunk),
+			excerpt: excerptFromChunk(chunk),
 		});
 		if (sources.length === 5) break;
 	}
@@ -499,18 +477,16 @@ export function localFind(
 		.filter((chunk) => !seen.has(chunk.source))
 		.slice(0, 2)
 		.map((chunk) => labelFromChunk(chunk));
-	const defaults = bn
-		? ['আমাদের সেবা কী?', 'কীভাবে যোগাযোগ করব?']
-		: ['What services do you offer?', 'How can I contact you?'];
-	for (const item of defaults) {
+	for (const item of [
+		'What services do you offer?',
+		'How can I contact you?',
+	]) {
 		if (followUps.length >= 2) break;
 		if (!followUps.includes(item)) followUps.push(item);
 	}
 
 	return {
-		answer: bn
-			? `আপনার প্রশ্নের সাথে মিলে যাওয়া ${site.name} পেজগুলো:`
-			: `Here are the ${site.name} pages that match your question:`,
+		answer: `Here are the ${site.name} pages that match your question:`,
 		sources,
 		followUps,
 	};

@@ -12,7 +12,6 @@ function toOverride(row: {
 	name: string;
 	triggers: string[];
 	answer: string;
-	answerBn: string;
 	sources: string[];
 	enabled: boolean;
 }): ChatIntentOverride {
@@ -20,7 +19,6 @@ function toOverride(row: {
 		name: row.name,
 		triggers: row.triggers,
 		answer: row.answer,
-		answerBn: row.answerBn,
 		sources: row.sources,
 		enabled: row.enabled,
 	};
@@ -53,7 +51,6 @@ const intentSchema = z.object({
 	name: z.string().trim().min(1).max(80),
 	triggers: z.array(z.string().trim().min(1).max(120)).min(1).max(30),
 	answer: z.string().trim().min(1).max(1000),
-	answerBn: z.string().trim().min(1).max(1000),
 	sources: z.array(z.string().trim().min(1).max(200)).max(5),
 	enabled: z.boolean(),
 });
@@ -63,12 +60,17 @@ export const getChatAdminData = createServerFn({ method: 'GET' }).handler(
 		const { db } = await import('@/server/db');
 		const { requireSession } = await import('@/server/session');
 		await requireSession();
-		const [setting, intents, questions] = await Promise.all([
+		const [setting, intents, questions, clicks] = await Promise.all([
 			db.chatSetting.findUnique({ where: { id: 'singleton' } }),
 			db.chatIntent.findMany({ orderBy: { name: 'asc' } }),
 			db.chatQuestion.findMany({
 				orderBy: { createdAt: 'desc' },
 				take: 200,
+			}),
+			db.chatClick.findMany({
+				orderBy: { createdAt: 'desc' },
+				take: 500,
+				select: { url: true, createdAt: true },
 			}),
 		]);
 		return {
@@ -83,6 +85,11 @@ export const getChatAdminData = createServerFn({ method: 'GET' }).handler(
 				answer: row.answer,
 				source: row.source,
 				helpful: row.helpful,
+				leadKind: row.leadKind,
+				createdAt: row.createdAt.toISOString(),
+			})),
+			clicks: clicks.map((row) => ({
+				url: row.url,
 				createdAt: row.createdAt.toISOString(),
 			})),
 		};

@@ -109,6 +109,8 @@ model ChatQuestion {
   unanswered Boolean? @default(false)
   /// Where the answer came from: intent, local, model or cache.
   source     String?  @default("local")
+  /// Sales / careers / contact intent detected from the question.
+  leadKind   String?
   createdAt  DateTime @default(now())
 
   @@index([createdAt])
@@ -121,12 +123,22 @@ model ChatIntent {
   name      String   @unique
   triggers  String[]
   answer    String
-  answerBn  String
   sources   String[]
   enabled   Boolean  @default(true)
   updatedAt DateTime @updatedAt
 
   @@map("chat_intent")
+}
+
+/// A visitor opening one of the pages suggested by the finder.
+model ChatClick {
+  id         String   @id @default(uuid())
+  questionId String?
+  url        String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("chat_click")
 }
 
 /// Singleton row controlling the optional model and its daily budget.
