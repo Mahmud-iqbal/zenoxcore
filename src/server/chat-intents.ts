@@ -190,19 +190,58 @@ const INTENTS: Intent[] = [
 	},
 ];
 
-/** Return a curated reply for an exact, common question — otherwise null. */
+/** A dashboard-editable override for one of the curated answers. */
+export type ChatIntentOverride = {
+	name: string;
+	triggers: string[];
+	answer: string;
+	answerBn: string;
+	sources: string[];
+	enabled: boolean;
+};
+
+/** Built-in answers, used until an admin overrides them in the dashboard. */
+export const DEFAULT_INTENTS = INTENTS.map((intent, index) => ({
+	name: `default-${index + 1}`,
+	enabled: true,
+	...intent,
+}));
+
+function labelForPath(path: string): string {
+	const slug = path.split('/').filter(Boolean).pop() ?? 'home';
+	return slug
+		.replace(/[-_]/g, ' ')
+		.replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+/**
+ * Return a curated reply for an exact, common question — otherwise null.
+ * Dashboard overrides win over built-ins; disabled overrides hide them.
+ */
 export function findIntent(
 	question: string,
 	language: ChatLanguage = 'en',
+	overrides: ChatIntentOverride[] = [],
 ): ChatReply | null {
 	const query = normalize(question);
-	const intent = INTENTS.find((item) => item.triggers.includes(query));
+	const byName = new Map(overrides.map((item) => [item.name, item]));
+	const active = [
+		...overrides.filter((item) => item.enabled),
+		...DEFAULT_INTENTS.filter(
+			(item) => byName.get(item.name)?.enabled !== false,
+		),
+	];
+	const intent = active.find((item) =>
+		item.triggers.some((trigger) => normalize(trigger) === query),
+	);
 	if (!intent) return null;
 	return {
 		answer: language === 'bn' ? intent.answerBn : intent.answer,
-		sources: intent.sources.map((source) => ({
-			url: absoluteUrl(source.path),
-			label: source.label,
-		})),
+		sources: intent.sources.map((source) =>
+			typeof source === 'string'
+				? { url: absoluteUrl(source), label: labelForPath(source) }
+				: { url: absoluteUrl(source.path), label: source.label },
+		),
+		source: 'intent',
 	};
 }

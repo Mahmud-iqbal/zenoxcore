@@ -107,10 +107,36 @@ model ChatQuestion {
   helpful    Boolean?
   /// True when search found no matching page; these reveal content gaps.
   unanswered Boolean? @default(false)
+  /// Where the answer came from: intent, local, model or cache.
+  source     String?  @default("local")
   createdAt  DateTime @default(now())
 
   @@index([createdAt])
   @@map("chat_question")
+}
+
+/// Dashboard-editable answers for the most common whole-question matches.
+model ChatIntent {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  triggers  String[]
+  answer    String
+  answerBn  String
+  sources   String[]
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@map("chat_intent")
+}
+
+/// Singleton row controlling the optional model and its daily budget.
+model ChatSetting {
+  id              String   @id @default("singleton")
+  geminiEnabled   Boolean  @default(true)
+  dailyModelLimit Int      @default(20)
+  updatedAt       DateTime @updatedAt
+
+  @@map("chat_setting")
 }
 
 enum PostStatus {
