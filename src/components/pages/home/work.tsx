@@ -21,14 +21,15 @@ export function Work() {
 	return (
 		<section
 			id='work'
-			className='section-light border-b border-border bg-background py-20 lg:py-24'
+			className='section-light border-b border-border bg-background py-20 lg:py-28'
 		>
 			<div className='container mx-auto px-4'>
-				<div className='flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between'>
+				<div className='flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between'>
 					<SectionHeading
 						eyebrow='Selected work'
 						title="A few things we're proud of."
 						description='Different problems, same approach: understand the goal, build the right thing, measure what happens.'
+						className='max-w-3xl'
 					/>
 					<Link
 						to='/work'
@@ -42,13 +43,13 @@ export function Work() {
 				<Carousel
 					opts={{ align: 'start', loop: true }}
 					plugins={[autoplay.current]}
-					className='px-1 sm:px-12'
+					className='mt-14 px-1 sm:px-12'
 				>
-					<CarouselContent>
+					<CarouselContent className='-ml-6'>
 						{homeProjectCards.map((project, index) => (
 							<CarouselItem
 								key={project.title}
-								className='md:basis-1/2 lg:basis-1/3'
+								className='pl-6 md:basis-1/2 lg:basis-1/3'
 							>
 								<article
 									data-reveal
