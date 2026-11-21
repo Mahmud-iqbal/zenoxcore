@@ -11,5 +11,7 @@ export default defineConfig({
   },
   datasource: {
     url: process.env["DIRECT_URL"],
+    // Used by `prisma migrate diff --from-migrations` to replay migrations.
+    shadowDatabaseUrl: process.env["SHADOW_DATABASE_URL"],
   },
 });
