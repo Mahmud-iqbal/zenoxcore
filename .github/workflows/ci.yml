@@ -35,6 +35,4 @@ jobs:
         run: bun run test
 
       - name: Build
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shadow
         run: bun --bun run build
