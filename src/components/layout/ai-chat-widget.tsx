@@ -15,6 +15,7 @@ import {
 	setChatQuestionFeedback,
 	trackChatClick,
 } from '@/server/chat';
+import type { ChatTurn } from '@/server/chat-model';
 
 type Source = {
 	url: string;
@@ -171,13 +172,19 @@ export function AiChatWidget() {
 		id: string,
 		question: string,
 		token: string,
+		history: ChatTurn[],
 		fallback?: AnswerFallback,
 	) => {
+		const controller = new AbortController();
+		// A hung stream must never leave the chat stuck in the loading state —
+		// otherwise every later question is silently ignored by `send`.
+		const timeout = setTimeout(() => controller.abort(), 90_000);
 		try {
 			const response = await fetch('/api/chat-stream', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ id, token, message: question }),
+				body: JSON.stringify({ id, token, message: question, history }),
+				signal: controller.signal,
 			});
 			if (!response.ok || !response.body) throw new Error('stream failed');
 
@@ -262,6 +269,7 @@ export function AiChatWidget() {
 				}),
 			);
 		} finally {
+			clearTimeout(timeout);
 			setLoading(false);
 		}
 	};
@@ -275,10 +283,23 @@ export function AiChatWidget() {
 			...current,
 			{ id: nextId.current++, role: 'user', content: question, sources: [] },
 		]);
+		// Remember the last few turns so follow-up questions stay coherent.
+		const history: ChatTurn[] = messages
+			.filter((message) => message.id !== 0 && message.content)
+			.slice(-6)
+			.map((message) => ({
+				role: message.role as 'user' | 'assistant',
+				content: message.content,
+			}));
+
 		setLoading(true);
 		try {
 			const reply = await answerQuestion({
-				data: { message: question, path: window.location.pathname },
+				data: {
+					message: question,
+					path: window.location.pathname,
+					history,
+				},
 			});
 			const messageId = nextId.current++;
 			setMessages((current) => [
@@ -296,16 +317,17 @@ export function AiChatWidget() {
 				},
 			]);
 			if (reply.stream && reply.id) {
-				void streamAnswer(
+				// Keep loading true for the whole stream; streamAnswer resets it.
+				await streamAnswer(
 					messageId,
 					reply.id,
 					question,
 					reply.streamToken ?? '',
+					history,
 					reply.fallback,
 				);
 			} else {
 				setAnnouncement('Answer ready.');
-				setLoading(false);
 			}
 		} catch {
 			setAnnouncement('Answer could not be completed.');
@@ -318,6 +340,9 @@ export function AiChatWidget() {
 					sources: [],
 				},
 			]);
+		} finally {
+			// Guarantee the send button is usable again after every answer,
+			// including unexpected failures.
 			setLoading(false);
 		}
 	};

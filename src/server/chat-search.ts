@@ -17,7 +17,12 @@ export type ChatSource = {
 	isNew?: boolean;
 	excerpt?: string;
 };
-export type ChatAnswerSource = 'intent' | 'local' | 'model' | 'cache';
+export type ChatAnswerSource =
+	| 'intent'
+	| 'local'
+	| 'model'
+	| 'cache'
+	| `model:${string}`;
 export type ChatReply = {
 	answer: string;
 	sources: ChatSource[];
@@ -25,6 +30,8 @@ export type ChatReply = {
 	unanswered?: boolean;
 	/** Where the answer came from, shown in the dashboard. */
 	source?: ChatAnswerSource;
+	/** Provider id when a model answered, e.g. "gemini" or "groq". */
+	provider?: string;
 	/** Related questions the visitor can tap to keep exploring. */
 	followUps?: string[];
 	/** True when the answer will arrive over the streaming endpoint. */
@@ -112,8 +119,38 @@ export function tokenize(value: string): string[] {
 	);
 }
 
+/** Common phrasing mapped to the words the site actually uses. */
+const ENGLISH_SYNONYMS: Record<string, string[]> = {
+	cost: ['pricing', 'price', 'budget'],
+	price: ['pricing', 'cost'],
+	prices: ['pricing', 'cost'],
+	quote: ['pricing', 'contact'],
+	hire: ['services', 'contact'],
+	hiring: ['careers', 'jobs'],
+	job: ['careers'],
+	career: ['careers'],
+	work: ['projects', 'portfolio', 'case', 'study'],
+	portfolio: ['work', 'projects', 'case', 'study'],
+	projects: ['work', 'portfolio'],
+	article: ['blog', 'articles'],
+	articles: ['blog'],
+	post: ['blog', 'article'],
+	blog: ['articles'],
+	contact: ['reach', 'email'],
+	maintain: ['maintenance', 'support', 'care'],
+};
+
 export function contentTokens(value: string): string[] {
 	return tokenize(value).filter((token) => !STOP_WORDS.has(token));
+}
+
+/** Expand a question with synonyms so vague wording still matches content. */
+export function expandTerms(terms: Iterable<string>): Set<string> {
+	const expanded = new Set(terms);
+	for (const term of [...expanded]) {
+		for (const synonym of ENGLISH_SYNONYMS[term] ?? []) expanded.add(synonym);
+	}
+	return expanded;
 }
 
 /** Real top-level sections of the generated reference. Article bodies also
@@ -324,7 +361,7 @@ export function searchScored(
 ): { chunks: ChatChunk[]; topScore: number } {
 	const scores = new Float64Array(index.chunks.length);
 	const total = index.chunks.length;
-	const terms = contentTokens(question);
+	const terms = expandTerms(contentTokens(question));
 
 	for (const term of terms) {
 		scoreTerm(
@@ -383,6 +420,35 @@ export function searchScored(
 		if (results.length === limit) break;
 	}
 	return { chunks: results, topScore };
+}
+
+/**
+ * Pick the best chunks to feed a model: retrieve generously, then re-score by
+ * title relevance, section usefulness and freshness, keeping one page per URL.
+ */
+export function selectForAnswer(
+	index: ChatIndex,
+	question: string,
+	limit = 4,
+): ChatChunk[] {
+	const candidates = search(index, question, 15);
+	const terms = expandTerms(contentTokens(question));
+	const scored = candidates.map((chunk, position) => {
+		const title = normalize(`${chunk.title} ${chunk.section}`);
+		let score = 1 / (1 + position * 0.1);
+		for (const term of terms) {
+			if (title.includes(term)) score += 1.5;
+		}
+		if (chunk.section === 'Services') score += 0.5;
+		if (chunk.section === 'Selected work') score += 0.4;
+		if (chunk.section === 'Articles') score += 0.3;
+		score *= recencyBoost(chunk);
+		return { chunk, score };
+	});
+	return scored
+		.sort((a, b) => b.score - a.score)
+		.slice(0, limit)
+		.map((item) => item.chunk);
 }
 
 /** Convenience wrapper for callers that only need the matching chunks. */

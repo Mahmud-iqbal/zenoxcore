@@ -155,15 +155,21 @@ function ChatQuestionsPage() {
 												{item.source && item.source !== 'local' && (
 													<Badge
 														variant={
-															item.source === 'model' ? 'default' : 'outline'
+															item.source.startsWith('model')
+																? 'default'
+																: 'outline'
 														}
 														className='text-[10px]'
 													>
-														{item.source === 'model'
-															? 'Gemini'
-															: item.source === 'cache'
-																? 'Cached'
-																: 'Curated'}
+														{item.source.startsWith('model:')
+															? item.source
+																	.slice(6)
+																	.replace(/^./, (c) => c.toUpperCase())
+															: item.source === 'model'
+																? 'Model'
+																: item.source === 'cache'
+																	? 'Cached'
+																	: 'Curated'}
 													</Badge>
 												)}
 												{item.leadKind && (

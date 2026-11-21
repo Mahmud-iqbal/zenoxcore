@@ -5,7 +5,11 @@ import { isAllowedChatHost } from '@/lib/chat';
 import { getChatRuntimeConfig } from '@/server/chat-admin';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
-import { answerCacheKey, getCachedAnswer } from '@/server/chat-model';
+import {
+	answerCacheKey,
+	getCachedAnswer,
+	getModelProviders,
+} from '@/server/chat-model';
 import {
 	buildChunks,
 	buildIndex,
@@ -52,12 +56,27 @@ async function modelCallsToday(): Promise<number> {
 	startOfDay.setHours(0, 0, 0, 0);
 	return db.chatQuestion.count({
 		where: {
-			source: 'model',
+			source: { startsWith: 'model' },
 			answer: { not: '' },
 			createdAt: { gte: startOfDay },
 		},
 	});
 }
+
+/** Calls today for one provider, e.g. "gemini" or "groq". */
+export const providerCallsToday = createServerOnlyFn(
+	async (provider: string): Promise<number> => {
+		const startOfDay = new Date();
+		startOfDay.setHours(0, 0, 0, 0);
+		return db.chatQuestion.count({
+			where: {
+				source: `model:${provider}`,
+				answer: { not: '' },
+				createdAt: { gte: startOfDay },
+			},
+		});
+	},
+);
 
 // Short enough that a publish is visible even on other instances, where the
 // in-process invalidation token cannot reach.
@@ -103,6 +122,15 @@ async function getIndex(): Promise<ChatIndex> {
 const chatSchema = z.object({
 	message: z.string().trim().min(1).max(500),
 	path: z.string().max(300).optional(),
+	history: z
+		.array(
+			z.object({
+				role: z.enum(['user', 'assistant']),
+				content: z.string().max(1000),
+			}),
+		)
+		.max(6)
+		.optional(),
 });
 
 const feedbackSchema = z.object({
@@ -178,7 +206,12 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			config = await getChatRuntimeConfig();
 		} catch {
 			config = {
-				settings: { geminiEnabled: false, dailyModelLimit: 0 },
+				settings: {
+					geminiEnabled: false,
+					dailyModelLimit: 0,
+					geminiDailyLimit: 0,
+					groqDailyLimit: 0,
+				},
 				intents: [],
 			};
 		}
@@ -186,8 +219,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// questions; everything else falls through to weighted search.
 		const intent = findIntent(data.message, config.intents);
 		const canUseModel =
-			Boolean(process.env.GEMINI_API_KEY || process.env.AI_API_KEY) &&
-			config.settings.geminiEnabled;
+			getModelProviders().length > 0 && config.settings.geminiEnabled;
 		let usedToday = 0;
 		if (canUseModel) {
 			try {
@@ -208,7 +240,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// reuse cached answers even when the budget is spent, and stream the
 		// model answer so the visitor sees it word by word.
 		if (scored && needsModel(data.message, scored.chunks)) {
-			const cacheKey = answerCacheKey(data.message);
+			const cacheKey = answerCacheKey(data.message, data.history);
 			const cached = getCachedAnswer(cacheKey);
 			if (cached) {
 				reply = cached;
@@ -409,6 +441,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 		id: string;
 		answer: string;
 		sources: string[];
+		provider?: string;
 	}): Promise<void> => {
 		try {
 			await db.chatQuestion.update({
@@ -416,6 +449,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 				data: {
 					answer: input.answer.slice(0, 2000),
 					sources: input.sources.slice(0, 5),
+					source: input.provider ? `model:${input.provider}` : 'model',
 					unanswered: false,
 				},
 			});
