@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { db } from './db';
+import { trustedProxies } from './rate-limit';
 
 const appUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 const appOrigin = (() => {
@@ -51,6 +52,9 @@ export const auth = betterAuth({
 		max: 100,
 	},
 	trustedOrigins: [appOrigin],
+	advanced: {
+		ipAddress: trustedProxies.length > 0 ? { trustedProxies } : {},
+	},
 
 	plugins: [tanstackStartCookies()],
 });
