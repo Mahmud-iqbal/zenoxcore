@@ -81,44 +81,33 @@ const PROJECT_CARDS = [
 	{
 		slug: 'northline-interiors',
 		description: 'A slower, heavier site turned into a fast lead machine.',
-		gradient: 'from-primary/40 via-primary/10 to-chart-1/20',
-		glyph: 'N',
 	},
 	{
 		slug: 'cadence-health',
 		description: 'An AI assistant that handles the repetitive front desk work.',
-		gradient: 'from-chart-1/35 via-primary/10 to-primary/25',
-		glyph: 'C',
 	},
 	{
 		slug: 'morrow-studio',
 		description: 'From invisible on search to first page in six months.',
-		gradient: 'from-accent/50 via-primary/10 to-chart-1/15',
-		glyph: 'M',
 	},
 	{
 		slug: 'halcyon-labs',
 		description: 'An internal system that replaced a stack of spreadsheets.',
-		gradient: 'from-primary/30 via-accent/20 to-chart-1/20',
-		glyph: 'H',
 	},
 ] as const;
 
-export const homeProjectCards = PROJECT_CARDS.map(
-	({ slug, description, gradient, glyph }) => {
-		const project = getProject(slug);
-		if (!project) throw new Error(`Unknown project card slug: ${slug}`);
-		return {
-			slug: project.slug,
-			title: project.client,
-			category: project.category,
-			result: project.result,
-			description,
-			gradient,
-			glyph,
-		};
-	},
-);
+export const homeProjectCards = PROJECT_CARDS.map(({ slug, description }) => {
+	const project = getProject(slug);
+	if (!project) throw new Error(`Unknown project card slug: ${slug}`);
+	return {
+		slug: project.slug,
+		title: project.client,
+		category: project.category,
+		result: project.result,
+		description,
+		image: project.image,
+	};
+});
 
 const TESTIMONIAL_SLUGS = [
 	'northline-interiors',

@@ -1,5 +1,6 @@
 import { IconArrowUpRight } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
+import { Image } from '@unpic/react';
 import Autoplay from 'embla-carousel-autoplay';
 import { useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -55,12 +56,13 @@ export function Work() {
 									data-reveal-delay={index * 70}
 									className='group h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-transform duration-300 hover:-translate-y-1'
 								>
-									<div
-										className={`relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${project.gradient}`}
-									>
-										<span className='font-heading text-7xl font-semibold text-foreground/15'>
-											{project.glyph}
-										</span>
+									<div className='relative aspect-[4/3] overflow-hidden'>
+										<Image
+											src={project.image}
+											alt={`${project.title} project`}
+											layout='fullWidth'
+											className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
+										/>
 										<Badge className='absolute top-4 right-4 bg-background/80 text-foreground backdrop-blur'>
 											{project.result}
 										</Badge>
