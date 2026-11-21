@@ -11,7 +11,7 @@ import {
 	IconWorld,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { SectionHeading } from '@/components/pages/home/section-heading';
@@ -155,7 +155,7 @@ function NextSteps() {
 	);
 }
 
-function ContactForm() {
+function ContactForm({ initialService }: { initialService?: string }) {
 	const [done, setDone] = useState<string | null>(null);
 	const form = useForm<EnquiryValues>({
 		resolver: zodResolver(enquirySchema),
@@ -163,11 +163,16 @@ function ContactForm() {
 			name: '',
 			email: '',
 			phone: '',
-			service: '',
+			service: initialService ?? '',
 			budget: '',
 			message: '',
 		},
 	});
+
+	// Keep the selection in sync when navigating between service CTAs.
+	useEffect(() => {
+		if (initialService) form.setValue('service', initialService);
+	}, [initialService, form]);
 
 	const onSubmit = form.handleSubmit(async (values) => {
 		form.clearErrors('root');
@@ -275,7 +280,9 @@ function ContactForm() {
 							</Field>
 
 							<Field>
-								<FieldLabel htmlFor='service'>Interested in</FieldLabel>
+								<FieldLabel htmlFor='service'>
+									Interested in (optional)
+								</FieldLabel>
 								<Controller
 									control={form.control}
 									name='service'
@@ -463,7 +470,7 @@ function ContactCta() {
 	);
 }
 
-export function ContactPage() {
+export function ContactPage({ service }: { service?: string }) {
 	return (
 		<main>
 			<section className='section-light relative bg-background px-4 py-16 lg:px-10 lg:py-20'>
@@ -483,7 +490,7 @@ export function ContactPage() {
 						data-reveal
 						className='mt-10 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8'
 					>
-						<ContactForm />
+						<ContactForm initialService={service} />
 						<div className='flex flex-col gap-6'>
 							<DirectLines />
 							<NextSteps />

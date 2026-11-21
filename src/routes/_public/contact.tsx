@@ -1,8 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ContactPage } from '@/components/pages/contact/contact-page';
+import { isServiceOption } from '@/data/contact';
 import { breadcrumbSchema, localBusinessSchema, pageSeo } from '@/lib/seo';
 
 export const Route = createFileRoute('/_public/contact')({
+	validateSearch: (search: Record<string, unknown>): { service?: string } => {
+		const service = isServiceOption(search.service)
+			? search.service
+			: undefined;
+		return service ? { service } : {};
+	},
 	component: Contact,
 	head: () =>
 		pageSeo({
@@ -21,5 +28,6 @@ export const Route = createFileRoute('/_public/contact')({
 });
 
 function Contact() {
-	return <ContactPage />;
+	const { service } = Route.useSearch();
+	return <ContactPage service={service} />;
 }
