@@ -16,16 +16,101 @@ const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const CACHE_TTL = 24 * 60 * 60 * 1000;
 const CACHE_LIMIT = 300;
 
-type ModelConfig = { key: string; baseUrl: string; model: string };
+export type ModelProvider = {
+	/** Stable id stored in the dashboard, e.g. "gemini" or "groq". */
+	name: string;
+	/** Human-readable label. */
+	label: string;
+	key: string;
+	baseUrl: string;
+	model: string;
+};
 
-function getModelConfig(): ModelConfig | null {
-	const key = process.env.GEMINI_API_KEY || process.env.AI_API_KEY;
-	if (!key) return null;
-	return {
-		key,
-		baseUrl: (process.env.AI_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/$/, ''),
-		model: process.env.AI_MODEL ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL,
+const GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
+const OPENAI_BASE_URL = 'https://api.openai.com/v1';
+const GROQ_DEFAULT_MODEL = 'openai/gpt-oss-120b';
+
+function configured(name: string, fallback = ''): string | null {
+	const value = process.env[name]?.trim();
+	return value || fallback || null;
+}
+
+/**
+ * Every usable provider, in failover order. The default chain is Gemini then
+ * Groq; AI_PROVIDER_ORDER lets you reorder it (e.g. "groq,gemini"). Each
+ * provider needs only a key — base URL and model have sensible defaults.
+ */
+export function getModelProviders(): ModelProvider[] {
+	const definitions: Record<string, ModelProvider | null> = {
+		gemini: (() => {
+			const key =
+				configured('GEMINI_API_KEY', '') ?? configured('AI_API_KEY', '');
+			if (!key) return null;
+			return {
+				name: 'gemini',
+				label: 'Gemini',
+				key,
+				baseUrl: (
+					configured('AI_BASE_URL', DEFAULT_BASE_URL) ?? DEFAULT_BASE_URL
+				).replace(/\/$/, ''),
+				model:
+					configured('GEMINI_MODEL', '') ??
+					configured('AI_MODEL', '') ??
+					DEFAULT_MODEL,
+			};
+		})(),
+		groq: (() => {
+			const key = configured('GROQ_API_KEY', '');
+			if (!key) return null;
+			return {
+				name: 'groq',
+				label: 'Groq',
+				key,
+				baseUrl: (
+					configured('GROQ_BASE_URL', GROQ_BASE_URL) ?? GROQ_BASE_URL
+				).replace(/\/$/, ''),
+				model: configured('GROQ_MODEL', '') ?? GROQ_DEFAULT_MODEL,
+			};
+		})(),
+		openai: (() => {
+			const key = configured('OPENAI_API_KEY', '');
+			if (!key) return null;
+			return {
+				name: 'openai',
+				label: 'OpenAI',
+				key,
+				baseUrl: (
+					configured('OPENAI_BASE_URL', OPENAI_BASE_URL) ?? OPENAI_BASE_URL
+				).replace(/\/$/, ''),
+				model: configured('OPENAI_MODEL', '') ?? 'gpt-4.1-mini',
+			};
+		})(),
 	};
+
+	// Generic slots make future providers possible without code changes.
+	for (let index = 1; index <= 3; index += 1) {
+		const key = configured(`AI_${index}_KEY`, '');
+		if (!key) continue;
+		const name = configured(`AI_${index}_NAME`, '') ?? `provider-${index}`;
+		definitions[name] = {
+			name,
+			label: configured(`AI_${index}_LABEL`, '') ?? name,
+			key,
+			baseUrl: (
+				configured(`AI_${index}_BASE_URL`, '') ?? OPENAI_BASE_URL
+			).replace(/\/$/, ''),
+			model: configured(`AI_${index}_MODEL`, '') ?? 'gpt-4.1-mini',
+		};
+	}
+
+	const order = (process.env.AI_PROVIDER_ORDER ?? '')
+		.split(',')
+		.map((item) => item.trim())
+		.filter(Boolean);
+	const names = [...new Set([...order, ...Object.keys(definitions)])];
+	return names
+		.map((name) => definitions[name])
+		.filter((provider): provider is ModelProvider => provider !== null);
 }
 
 export function answerCacheKey(question: string): string {
@@ -153,6 +238,8 @@ export function parseModelReply(
 export type ModelRequest = {
 	url: string;
 	key: string;
+	name: string;
+	label: string;
 	body: Record<string, unknown>;
 };
 
@@ -161,14 +248,17 @@ export function modelRequest(
 	question: string,
 	chunks: ChatChunk[],
 	stream = false,
+	provider?: ModelProvider,
 ): ModelRequest | null {
-	const config = getModelConfig();
-	if (!config) return null;
+	const chosen = provider ?? getModelProviders()[0];
+	if (!chosen) return null;
 	return {
-		url: `${config.baseUrl}/chat/completions`,
-		key: config.key,
+		url: `${chosen.baseUrl.replace(/\/$/, '')}/chat/completions`,
+		key: chosen.key,
+		name: chosen.name,
+		label: chosen.label,
 		body: {
-			model: config.model,
+			model: chosen.model,
 			max_tokens: 320,
 			temperature: 0.2,
 			...(stream ? { stream: true } : {}),

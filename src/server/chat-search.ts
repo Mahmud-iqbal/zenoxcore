@@ -17,7 +17,12 @@ export type ChatSource = {
 	isNew?: boolean;
 	excerpt?: string;
 };
-export type ChatAnswerSource = 'intent' | 'local' | 'model' | 'cache';
+export type ChatAnswerSource =
+	| 'intent'
+	| 'local'
+	| 'model'
+	| 'cache'
+	| `model:${string}`;
 export type ChatReply = {
 	answer: string;
 	sources: ChatSource[];
@@ -25,6 +30,8 @@ export type ChatReply = {
 	unanswered?: boolean;
 	/** Where the answer came from, shown in the dashboard. */
 	source?: ChatAnswerSource;
+	/** Provider id when a model answered, e.g. "gemini" or "groq". */
+	provider?: string;
 	/** Related questions the visitor can tap to keep exploring. */
 	followUps?: string[];
 	/** True when the answer will arrive over the streaming endpoint. */

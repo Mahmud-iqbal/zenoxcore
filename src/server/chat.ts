@@ -5,7 +5,11 @@ import { isAllowedChatHost } from '@/lib/chat';
 import { getChatRuntimeConfig } from '@/server/chat-admin';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
-import { answerCacheKey, getCachedAnswer } from '@/server/chat-model';
+import {
+	answerCacheKey,
+	getCachedAnswer,
+	getModelProviders,
+} from '@/server/chat-model';
 import {
 	buildChunks,
 	buildIndex,
@@ -52,7 +56,7 @@ async function modelCallsToday(): Promise<number> {
 	startOfDay.setHours(0, 0, 0, 0);
 	return db.chatQuestion.count({
 		where: {
-			source: 'model',
+			source: { startsWith: 'model' },
 			answer: { not: '' },
 			createdAt: { gte: startOfDay },
 		},
@@ -186,8 +190,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// questions; everything else falls through to weighted search.
 		const intent = findIntent(data.message, config.intents);
 		const canUseModel =
-			Boolean(process.env.GEMINI_API_KEY || process.env.AI_API_KEY) &&
-			config.settings.geminiEnabled;
+			getModelProviders().length > 0 && config.settings.geminiEnabled;
 		let usedToday = 0;
 		if (canUseModel) {
 			try {
@@ -409,6 +412,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 		id: string;
 		answer: string;
 		sources: string[];
+		provider?: string;
 	}): Promise<void> => {
 		try {
 			await db.chatQuestion.update({
@@ -416,6 +420,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 				data: {
 					answer: input.answer.slice(0, 2000),
 					sources: input.sources.slice(0, 5),
+					source: input.provider ? `model:${input.provider}` : 'model',
 					unanswered: false,
 				},
 			});

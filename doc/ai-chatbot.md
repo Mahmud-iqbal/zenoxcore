@@ -49,24 +49,32 @@ Only one variable is needed:
 VITE_CHAT_HOST=www.zenoxcore.com
 ```
 
-**Optional (free Google AI Studio):** when local search is weak, the bot can ask
-a Gemini model for a natural-language answer. Get a key at
-https://aistudio.google.com/apikey and add:
+**Optional model providers:** when local search is weak, the bot asks a model
+for a natural-language answer. Several OpenAI-compatible providers can be
+configured at once, and are tried in order when one fails or runs out of quota:
 
 ```bash
-GEMINI_API_KEY=AIza...
+# Google AI Studio — https://aistudio.google.com/apikey
+GEMINI_API_KEY=...
 GEMINI_MODEL=gemini-3.5-flash-lite
-AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+
+# Groq — https://console.groq.com/keys
+GROQ_API_KEY=gsk_...
+GROQ_MODEL=openai/gpt-oss-120b
+
+# Optional: change failover order (default gemini,groq,openai)
+AI_PROVIDER_ORDER=gemini,groq
 ```
 
-Free keys have tight daily quotas, so the bot calls the model only when none of
-the question's meaningful terms appear in the best local result's title, caches
-answers for 24 hours, and silently falls back to the local result on quota or
-network errors. Check your key's available models
-with `curl https://generativelanguage.googleapis.com/v1beta/openai/models -H
-"Authorization: Bearer $GEMINI_API_KEY"` if `GEMINI_MODEL` changes.
+Generic `AI_1_*` / `AI_2_*` / `AI_3_*` slots support other providers (OpenRouter,
+Together, etc.); see `.env.example`. `AI_API_KEY` / `AI_MODEL` remain aliases for
+the Gemini key/model.
 
-`AI_API_KEY` is accepted as a legacy alias for `GEMINI_API_KEY`.
+Free keys have tight daily quotas, so the bot calls a model only when none of
+the question's meaningful terms appear in the best local result's title, caches
+answers for 24 hours (shared across providers), and falls back to the next
+provider — then to local search — on quota or network errors. The answering
+provider is stored as `model:gemini` / `model:groq` and shown in the dashboard.
 
 The host used for source URLs comes from `site.url` in `src/lib/site.ts` — the
 `SITE_URL` environment variable is not read by the app. Keep `site.url` and
@@ -110,11 +118,13 @@ On deploy, run `bun --bun run db:deploy` first.
 - **Feedback:** every answer carries the logged question id so visitors can tap
   👍/👎 through `setChatQuestionFeedback()`. Results with no good match are
   flagged `unanswered` and shown as a count in the dashboard. Each row also
-  shows its source badge: `Curated`, `Gemini`, `Cached` or local.
-- **Streaming:** model answers arrive through `POST /api/chat-stream` as SSE
-  `delta` frames followed by a `done` event that carries the final sources and
-  follow-ups. If logging fails, the answer falls back to local search instead
-  of leaving the panel loading forever.
+  shows its source badge: `Curated`, `Gemini`, `Groq`, `Cached` or local.
+- **Streaming / failover:** model answers arrive through `POST /api/chat-stream`
+  as SSE `delta` frames followed by a `done` event carrying final sources,
+  follow-ups and the provider label. `openProviderStream()` tries each
+  configured provider; a failure before the first token silently switches to
+  the next one. If all providers fail the widget shows the local fallback. If
+  logging fails, the answer still completes.
 - **Click tracking:** opening a suggested page (headline or `[n]` citation)
   records a `ChatClick` via `trackChatClick`; only same-site URLs are stored.
 - **Lead intent:** questions about price, projects, careers or contact are

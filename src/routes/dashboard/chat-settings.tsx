@@ -74,7 +74,17 @@ function ChatSettingsPage() {
 	const todays = data.questions.filter(
 		(item) => new Date(item.createdAt).toDateString() === today,
 	);
-	const modelCalls = todays.filter((item) => item.source === 'model').length;
+	const modelCalls = todays.filter((item) =>
+		item.source?.startsWith('model'),
+	).length;
+	const providerUsage = Object.entries(
+		data.questions.reduce<Record<string, number>>((counts, item) => {
+			if (!item.source?.startsWith('model')) return counts;
+			const name = item.source.slice(6) || 'model';
+			counts[name] = (counts[name] ?? 0) + 1;
+			return counts;
+		}, {}),
+	).sort((a, b) => b[1] - a[1]);
 	const cacheHits = todays.filter((item) => item.source === 'cache').length;
 	const helpful = data.questions.filter((item) => item.helpful === true);
 	const clicksToday = data.clicks.filter(
@@ -279,13 +289,28 @@ function ChatSettingsPage() {
 							)}
 						</div>
 					</div>
+					{providerUsage.length > 0 && (
+						<div className='mt-5 border-t border-border pt-4'>
+							<h3 className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+								Provider usage (all time)
+							</h3>
+							<div className='mt-2 flex flex-wrap gap-2'>
+								{providerUsage.map(([name, count]) => (
+									<Badge key={name} variant='outline' className='text-[11px]'>
+										{name.replace(/^./, (c) => c.toUpperCase())}: {count}
+									</Badge>
+								))}
+							</div>
+						</div>
+					)}
 				</section>
 
 				<section className='mt-6 rounded-xl border border-border bg-card p-5'>
-					<h2 className='font-heading text-lg font-semibold'>Gemini answers</h2>
+					<h2 className='font-heading text-lg font-semibold'>Model answers</h2>
 					<p className='mt-1 text-sm text-muted-foreground'>
-						The model is used only when local search has no good match. Cached
-						answers stay available even when the budget is spent.
+						Providers are tried in order (Gemini, then Groq) when a provider
+						fails or runs out of quota. Answers are cached for 24 hours, and
+						local search is always the final fallback.
 					</p>
 					<div className='mt-4 flex flex-wrap items-end gap-4'>
 						<label className='flex items-center gap-2 text-sm'>
