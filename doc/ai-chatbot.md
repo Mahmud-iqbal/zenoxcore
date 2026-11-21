@@ -93,9 +93,8 @@ On deploy, run `bun --bun run db:deploy` first.
   copy and known-good links. Everything else gets `localFind()`: a short intro
   plus up to five matching pages as clickable, type-labelled links
   (`{ url, label }`). Nothing leaves the server.
-- **Language:** Bangla-script questions get Bangla answers. The tokenizer keeps
-  Unicode letters and a small Bangla→English term map lets those questions match
-  the English content. English is the default.
+- **Language:** English only. The Unicode-aware tokenizer keeps accented text
+  intact, but there is no language detection or translation layer. English is the default.
 - **Suggestions:** the four chips come from `getChatSuggestions()` (the newest
   published post titles), with static fallbacks if there are no posts.
 - **Optional model (`src/server/chat-model.ts`):** with a Gemini key, weak local
@@ -112,14 +111,20 @@ On deploy, run `bun --bun run db:deploy` first.
   👍/👎 through `setChatQuestionFeedback()`. Results with no good match are
   flagged `unanswered` and shown as a count in the dashboard. Each row also
   shows its source badge: `Curated`, `Gemini`, `Cached` or local.
-- **Bilingual shell:** an EN / বাং toggle in the chat header changes the
-  greeting, chip labels, subtitle and input placeholder. Bangla questions still
-  auto-detect and answer in Bangla.
-- **Dashboard controls:** `/dashboard/chat-settings` shows today's model calls,
-  cache hits, open questions and helpful votes. Admins can disable model
-  answers, set a daily model budget, and edit the curated answers (including
-  Bangla copy) without a deploy. Settings and overrides are cached for a minute
-  (`src/server/chat-admin.ts`).
+- **Streaming:** model answers arrive through `POST /api/chat-stream` as SSE
+  `delta` frames followed by a `done` event that carries the final sources and
+  follow-ups. If logging fails, the answer falls back to local search instead
+  of leaving the panel loading forever.
+- **Click tracking:** opening a suggested page (headline or `[n]` citation)
+  records a `ChatClick` via `trackChatClick`; only same-site URLs are stored.
+- **Lead intent:** questions about price, projects, careers or contact are
+  classified and get a soft `/contact` CTA inside the answer. The dashboard
+  shows a `leadKind` badge on those rows.
+- **Dashboard controls:** `/dashboard/chat-settings` shows a 7-day questions /
+  page-clicks chart, most-opened pages, content gaps, today's model calls,
+  cache hits, lead count and helpful votes. Admins can disable model answers,
+  set a daily model budget, and edit curated answers without a deploy. Settings
+  and overrides are cached for a minute (`src/server/chat-admin.ts`).
 - **Freshness:** publishing, editing or deleting a post in the dashboard calls
   `invalidateChatIndex()` (`src/server/chat-index.ts`), so the new article is
   findable immediately instead of waiting for the five-minute cache. Articles

@@ -166,6 +166,11 @@ function ChatQuestionsPage() {
 																: 'Curated'}
 													</Badge>
 												)}
+												{item.leadKind && (
+													<Badge variant='outline' className='text-[10px]'>
+														{item.leadKind}
+													</Badge>
+												)}
 												{item.helpful === true && (
 													<Badge variant='outline' className='text-[10px]'>
 														Helpful

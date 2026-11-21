@@ -22,7 +22,6 @@ type Draft = {
 	name: string;
 	triggers: string;
 	answer: string;
-	answerBn: string;
 	sources: string;
 	enabled: boolean;
 };
@@ -32,7 +31,6 @@ function emptyDraft(): Draft {
 		name: '',
 		triggers: '',
 		answer: '',
-		answerBn: '',
 		sources: '/contact',
 		enabled: true,
 	};
@@ -45,7 +43,6 @@ function toDraft(
 		name: intent.name,
 		triggers: intent.triggers.join('\n'),
 		answer: intent.answer,
-		answerBn: intent.answerBn,
 		sources: intent.sources
 			.map((source) => (typeof source === 'string' ? source : source.path))
 			.join('\n'),
@@ -80,6 +77,42 @@ function ChatSettingsPage() {
 	const modelCalls = todays.filter((item) => item.source === 'model').length;
 	const cacheHits = todays.filter((item) => item.source === 'cache').length;
 	const helpful = data.questions.filter((item) => item.helpful === true);
+	const clicksToday = data.clicks.filter(
+		(item) => new Date(item.createdAt).toDateString() === today,
+	).length;
+	const leads = data.questions.filter((item) => item.leadKind).length;
+
+	const days = Array.from({ length: 7 }, (_, index) => {
+		const day = new Date();
+		day.setDate(day.getDate() - (6 - index));
+		const key = day.toDateString();
+		return {
+			label: day.toLocaleDateString('en-GB', { weekday: 'short' }),
+			questions: data.questions.filter(
+				(item) => new Date(item.createdAt).toDateString() === key,
+			).length,
+			clicks: data.clicks.filter(
+				(item) => new Date(item.createdAt).toDateString() === key,
+			).length,
+		};
+	});
+	const peak = Math.max(
+		1,
+		...days.map((day) => Math.max(day.questions, day.clicks)),
+	);
+
+	const topPages = Object.entries(
+		data.clicks.reduce<Record<string, number>>((counts, click) => {
+			counts[click.url] = (counts[click.url] ?? 0) + 1;
+			return counts;
+		}, {}),
+	)
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, 5);
+
+	const gaps = data.questions
+		.filter((item) => item.answer.includes("couldn't find"))
+		.slice(0, 5);
 
 	const saveSettings = async () => {
 		setSaving(true);
@@ -108,7 +141,6 @@ function ChatSettingsPage() {
 						.map((item) => item.trim())
 						.filter(Boolean),
 					answer: draft.answer,
-					answerBn: draft.answerBn,
 					sources: draft.sources
 						.split('\n')
 						.map((item) => item.trim())
@@ -143,18 +175,13 @@ function ChatSettingsPage() {
 					</div>
 				</div>
 
-				<div className='mt-6 grid gap-3 sm:grid-cols-4'>
+				<div className='mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6'>
 					{[
+						['Questions', data.questions.length],
 						['Model calls today', modelCalls],
 						['Cached today', cacheHits],
-						[
-							'Open questions',
-							data.questions.filter(
-								(q) =>
-									q.answer.includes("couldn't find") ||
-									q.answer.includes('পাইনি'),
-							).length,
-						],
+						['Page clicks today', clicksToday],
+						['Lead questions', leads],
 						['Helpful votes', helpful.length],
 					].map(([label, value]) => (
 						<div
@@ -166,6 +193,95 @@ function ChatSettingsPage() {
 						</div>
 					))}
 				</div>
+
+				<section className='mt-6 rounded-xl border border-border bg-card p-5'>
+					<h2 className='font-heading text-lg font-semibold'>Last 7 days</h2>
+					<p className='mt-1 text-sm text-muted-foreground'>
+						Questions asked and pages opened from finder answers.
+					</p>
+					<div className='mt-5 flex h-32 items-end gap-2'>
+						{days.map((day) => (
+							<div
+								key={day.label}
+								className='flex flex-1 flex-col items-center gap-1'
+							>
+								<div className='flex h-24 w-full items-end gap-0.5'>
+									<div
+										className='w-1/2 rounded-t bg-primary/80'
+										style={{ height: `${(day.questions / peak) * 100}%` }}
+										title={`${day.questions} questions`}
+									/>
+									<div
+										className='w-1/2 rounded-t bg-primary/25'
+										style={{ height: `${(day.clicks / peak) * 100}%` }}
+										title={`${day.clicks} page clicks`}
+									/>
+								</div>
+								<span className='text-[10px] text-muted-foreground'>
+									{day.label}
+								</span>
+							</div>
+						))}
+					</div>
+					<div className='mt-2 flex gap-4 text-[11px] text-muted-foreground'>
+						<span className='flex items-center gap-1'>
+							<span className='size-2 rounded-sm bg-primary/80' /> Questions
+						</span>
+						<span className='flex items-center gap-1'>
+							<span className='size-2 rounded-sm bg-primary/25' /> Page clicks
+						</span>
+					</div>
+
+					<div className='mt-6 grid gap-5 sm:grid-cols-2'>
+						<div>
+							<h3 className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+								Most opened pages
+							</h3>
+							{topPages.length === 0 ? (
+								<p className='mt-2 text-sm text-muted-foreground'>
+									No clicks recorded yet.
+								</p>
+							) : (
+								<ul className='mt-2 space-y-1'>
+									{topPages.map(([url, count]) => (
+										<li
+											key={url}
+											className='flex items-center justify-between gap-2 text-xs'
+										>
+											<a
+												href={url}
+												target='_blank'
+												rel='noreferrer'
+												className='truncate text-primary hover:underline'
+											>
+												{url.replace(/^https?:\/\/[^/]+/, '') || '/'}
+											</a>
+											<span className='text-muted-foreground'>{count}</span>
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+						<div>
+							<h3 className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+								Content gaps
+							</h3>
+							{gaps.length === 0 ? (
+								<p className='mt-2 text-sm text-muted-foreground'>
+									No unanswered questions yet.
+								</p>
+							) : (
+								<ul className='mt-2 space-y-1'>
+									{gaps.map((item) => (
+										<li key={item.id} className='truncate text-xs'>
+											{item.question}
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+					</div>
+				</section>
 
 				<section className='mt-6 rounded-xl border border-border bg-card p-5'>
 					<h2 className='font-heading text-lg font-semibold'>Gemini answers</h2>
@@ -245,30 +361,17 @@ function ChatSettingsPage() {
 									className={field}
 								/>
 							</label>
-							<div className='grid gap-3 sm:grid-cols-2'>
-								<label className='flex flex-col gap-1 text-sm'>
-									English answer
-									<textarea
-										rows={4}
-										value={draft.answer}
-										onChange={(event) =>
-											setDraft({ ...draft, answer: event.target.value })
-										}
-										className={field}
-									/>
-								</label>
-								<label className='flex flex-col gap-1 text-sm'>
-									Bangla answer
-									<textarea
-										rows={4}
-										value={draft.answerBn}
-										onChange={(event) =>
-											setDraft({ ...draft, answerBn: event.target.value })
-										}
-										className={field}
-									/>
-								</label>
-							</div>
+							<label className='flex flex-col gap-1 text-sm'>
+								Answer
+								<textarea
+									rows={4}
+									value={draft.answer}
+									onChange={(event) =>
+										setDraft({ ...draft, answer: event.target.value })
+									}
+									className={field}
+								/>
+							</label>
 							<label className='flex flex-col gap-1 text-sm'>
 								Source paths (one per line)
 								<textarea

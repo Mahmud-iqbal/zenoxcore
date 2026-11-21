@@ -97,8 +97,6 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 });
 
 function PostRoute() {
-	const { post, related, newer, older } = Route.useLoaderData();
-	return (
-		<PostDetailPage post={post} related={related} newer={newer} older={older} />
-	);
+	const { post, related } = Route.useLoaderData();
+	return <PostDetailPage post={post} related={related} />;
 }

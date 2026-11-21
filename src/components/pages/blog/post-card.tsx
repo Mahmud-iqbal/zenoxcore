@@ -2,11 +2,7 @@ import { IconArrowUpRight, IconClock } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import {
-	formatPostDate,
-	POST_CATEGORY_LABELS,
-	type PostSummary,
-} from './types';
+import { POST_CATEGORY_LABELS, type PostSummary } from './types';
 
 export function PostCard({
 	post,
@@ -42,9 +38,7 @@ export function PostCard({
 
 				<CardContent className='flex flex-1 flex-col gap-0 px-6 pt-6 pb-5'>
 					<div className='flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground'>
-						<span>
-							{post.publishedAt ? formatPostDate(post.publishedAt) : 'Draft'}
-						</span>
+						<span>{POST_CATEGORY_LABELS[post.category]}</span>
 						<span className='size-1 rounded-full bg-border' aria-hidden />
 						<span className='inline-flex items-center gap-1'>
 							<IconClock className='size-3.5' aria-hidden />
