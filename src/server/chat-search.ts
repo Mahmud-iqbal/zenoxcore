@@ -148,6 +148,14 @@ export function chunkReference(reference: string): ChatChunk[] {
 	let currentTitle: string | null = null;
 	let currentLines: string[] = [];
 
+	// A section heading alone is not a page: emitting it as a chunk would
+	// create a result titled "Services" or "Articles" that links to the
+	// homepage and tricks needsModel() into skipping the model fallback.
+	const sectionHasBody = () =>
+		sectionLines.some(
+			(line) => line.trim().length > 0 && !line.startsWith('#'),
+		);
+
 	const lines = reference.split('\n');
 	for (let index = 0; index < lines.length; index++) {
 		const line = lines[index];
@@ -164,7 +172,7 @@ export function chunkReference(reference: string): ChatChunk[] {
 				currentLines = [];
 			}
 			if (sectionLines.length) {
-				push(section, 'About ZenoxCore', sectionLines);
+				if (sectionHasBody()) push(section, 'About ZenoxCore', sectionLines);
 				sectionLines = [];
 			}
 			section = name;
@@ -188,11 +196,17 @@ export function chunkReference(reference: string): ChatChunk[] {
 				currentLines = [];
 			}
 			if (sectionLines.length) {
-				push(section, 'About ZenoxCore', sectionLines);
+				if (sectionHasBody()) {
+					push(section, 'About ZenoxCore', sectionLines);
+				} else {
+					// Preserve the bare heading as context for the first
+					// subsection instead of emitting a bogus chunk.
+					currentLines = sectionLines.filter((item) => item.trim());
+				}
 				sectionLines = [];
 			}
 			currentTitle = line.slice(4).trim();
-			currentLines = [line];
+			currentLines.push(line);
 			continue;
 		}
 		if (currentTitle) currentLines.push(line);
@@ -200,7 +214,7 @@ export function chunkReference(reference: string): ChatChunk[] {
 	}
 
 	if (currentTitle) push(currentTitle, section, currentLines);
-	if (sectionLines.length) push(section, 'About ZenoxCore', sectionLines);
+	if (sectionHasBody()) push(section, 'About ZenoxCore', sectionLines);
 	return chunks;
 }
 

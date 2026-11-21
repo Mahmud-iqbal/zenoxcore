@@ -5,6 +5,9 @@ import { site } from '@/lib/site';
 
 const DEFAULT_FROM = `${site.name} <noreply@zenoxcore.com>`;
 
+/** CR/LF in a header value can inject additional mail headers. */
+const safeHeaderValue = (value: string) => value.replace(/[\r\n]+/g, ' ');
+
 type SendEmailOptions = {
 	to: string;
 	subject: string;
@@ -33,11 +36,20 @@ export async function sendEmail({
 	const { error } = await resend.emails.send({
 		from: process.env.RESEND_FROM ?? DEFAULT_FROM,
 		to,
-		subject,
+		subject: safeHeaderValue(subject),
 		html,
 		text,
-		...(replyTo ? { replyTo } : {}),
-		...(headers ? { headers } : {}),
+		...(replyTo ? { replyTo: safeHeaderValue(replyTo) } : {}),
+		...(headers
+			? {
+					headers: Object.fromEntries(
+						Object.entries(headers).map(([name, value]) => [
+							name,
+							safeHeaderValue(value),
+						]),
+					),
+				}
+			: {}),
 	});
 
 	if (error) return { ok: false, reason: error.message };
