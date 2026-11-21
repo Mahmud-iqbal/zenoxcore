@@ -173,11 +173,16 @@ export function AiChatWidget() {
 		token: string,
 		fallback?: AnswerFallback,
 	) => {
+		const controller = new AbortController();
+		// A hung stream must never leave the chat stuck in the loading state —
+		// otherwise every later question is silently ignored by `send`.
+		const timeout = setTimeout(() => controller.abort(), 90_000);
 		try {
 			const response = await fetch('/api/chat-stream', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ id, token, message: question }),
+				signal: controller.signal,
 			});
 			if (!response.ok || !response.body) throw new Error('stream failed');
 
@@ -262,6 +267,7 @@ export function AiChatWidget() {
 				}),
 			);
 		} finally {
+			clearTimeout(timeout);
 			setLoading(false);
 		}
 	};
@@ -296,7 +302,8 @@ export function AiChatWidget() {
 				},
 			]);
 			if (reply.stream && reply.id) {
-				void streamAnswer(
+				// Keep loading true for the whole stream; streamAnswer resets it.
+				await streamAnswer(
 					messageId,
 					reply.id,
 					question,
@@ -305,7 +312,6 @@ export function AiChatWidget() {
 				);
 			} else {
 				setAnnouncement('Answer ready.');
-				setLoading(false);
 			}
 		} catch {
 			setAnnouncement('Answer could not be completed.');
@@ -318,6 +324,9 @@ export function AiChatWidget() {
 					sources: [],
 				},
 			]);
+		} finally {
+			// Guarantee the send button is usable again after every answer,
+			// including unexpected failures.
 			setLoading(false);
 		}
 	};
