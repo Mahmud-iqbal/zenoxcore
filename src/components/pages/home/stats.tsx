@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/motion/count-up';
 import { homeStats } from '@/data/stats';
 
 export function Stats() {
@@ -13,7 +14,7 @@ export function Stats() {
 							className='bg-background px-6 py-10 text-center sm:py-12'
 						>
 							<div className='font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl'>
-								{stat.value}
+								<CountUp value={stat.value} />
 							</div>
 							<div className='mt-3 text-sm text-muted-foreground'>
 								{stat.label}
