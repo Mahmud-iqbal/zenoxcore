@@ -22,6 +22,7 @@ export function Testimonials() {
 				/>
 
 				<Carousel
+					aria-label='Client testimonials'
 					opts={{ align: 'start', loop: true }}
 					className='px-1 sm:px-12'
 				>

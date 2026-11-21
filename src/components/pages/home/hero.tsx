@@ -29,11 +29,15 @@ function Dashboard() {
 	return (
 		<div className='relative mx-auto w-full max-w-lg'>
 			{/* Floating signals */}
-			<div className='float-soft absolute -top-6 -left-4 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-left-10'>
+			<div
+				aria-hidden
+				className='float-soft absolute -top-6 -left-4 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-left-10'
+			>
 				<span className='size-2 rounded-full bg-chart-1' />
 				+38% conversions
 			</div>
 			<div
+				aria-hidden
 				style={{ animationDelay: '-3.5s' }}
 				className='float-soft absolute -right-2 -bottom-6 z-10 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-xl sm:-right-8'
 			>

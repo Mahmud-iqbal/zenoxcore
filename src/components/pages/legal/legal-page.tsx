@@ -166,19 +166,6 @@ export function LegalPage({ document }: { document: LegalDocument }) {
 								<Section key={section.id} section={section} index={index} />
 							))}
 						</div>
-
-						<div className='mt-12 flex items-start gap-3 rounded-2xl border border-border bg-muted/40 p-5'>
-							<IconFileText
-								className='mt-0.5 size-5 shrink-0 text-muted-foreground'
-								stroke={1.75}
-								aria-hidden
-							/>
-							<p className='text-xs leading-relaxed text-muted-foreground'>
-								This document is a starting point and not legal advice. Have it
-								reviewed by a qualified lawyer and confirm the governing-law
-								wording before launch.
-							</p>
-						</div>
 					</article>
 
 					<aside>

@@ -1,8 +1,12 @@
-import { IconArrowUpRight } from '@tabler/icons-react';
+import {
+	IconArrowUpRight,
+	IconPlayerPause,
+	IconPlayerPlay,
+} from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { Image } from '@unpic/react';
 import Autoplay from 'embla-carousel-autoplay';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
 	Carousel,
@@ -18,6 +22,22 @@ export function Work() {
 	const autoplay = useRef(
 		Autoplay({ delay: 4000, stopOnInteraction: true, stopOnMouseEnter: true }),
 	);
+	const [paused, setPaused] = useState(false);
+
+	// Autoplaying content must be pausable, and reduced-motion users should
+	// never get movement they did not ask for.
+	useEffect(() => {
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+			autoplay.current.stop();
+			setPaused(true);
+		}
+	}, []);
+
+	const toggleAutoplay = () => {
+		if (paused) autoplay.current.play();
+		else autoplay.current.stop();
+		setPaused(!paused);
+	};
 
 	return (
 		<section
@@ -32,16 +52,31 @@ export function Work() {
 						description='Different problems, same approach: understand the goal, build the right thing, measure what happens.'
 						className='max-w-3xl'
 					/>
-					<Link
-						to='/work'
-						className='group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
-					>
-						View all work{' '}
-						<IconArrowUpRight className='size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-					</Link>
+					<div className='flex items-center gap-4'>
+						<button
+							type='button'
+							onClick={toggleAutoplay}
+							aria-label={paused ? 'Play work carousel' : 'Pause work carousel'}
+							className='inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+						>
+							{paused ? (
+								<IconPlayerPlay className='size-4' aria-hidden />
+							) : (
+								<IconPlayerPause className='size-4' aria-hidden />
+							)}
+						</button>
+						<Link
+							to='/work'
+							className='group inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
+						>
+							View all work{' '}
+							<IconArrowUpRight className='size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+						</Link>
+					</div>
 				</div>
 
 				<Carousel
+					aria-label='Selected work'
 					opts={{ align: 'start', loop: true }}
 					plugins={[autoplay.current]}
 					className='mt-14 px-1 sm:px-12'
