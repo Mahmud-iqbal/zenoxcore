@@ -110,9 +110,7 @@ function ChatSettingsPage() {
 		.sort((a, b) => b[1] - a[1])
 		.slice(0, 5);
 
-	const gaps = data.questions
-		.filter((item) => item.answer.includes("couldn't find"))
-		.slice(0, 5);
+	const gaps = data.questions.filter((item) => item.unanswered).slice(0, 5);
 
 	const saveSettings = async () => {
 		setSaving(true);

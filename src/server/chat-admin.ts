@@ -85,6 +85,7 @@ export const getChatAdminData = createServerFn({ method: 'GET' }).handler(
 				answer: row.answer,
 				source: row.source,
 				helpful: row.helpful,
+				unanswered: row.unanswered,
 				leadKind: row.leadKind,
 				createdAt: row.createdAt.toISOString(),
 			})),

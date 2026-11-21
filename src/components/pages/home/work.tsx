@@ -52,34 +52,40 @@ export function Work() {
 								key={project.title}
 								className='pl-6 md:basis-1/2 lg:basis-1/3'
 							>
-								<article
-									data-reveal
-									data-reveal-delay={index * 70}
-									className='group h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-transform duration-300 hover:-translate-y-1'
+								<Link
+									to='/work/$slug'
+									params={{ slug: project.slug }}
+									className='block h-full rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 								>
-									<div className='relative aspect-[4/3] overflow-hidden'>
-										<Image
-											src={project.image}
-											alt={`${project.title} project`}
-											layout='fullWidth'
-											className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
-										/>
-										<Badge className='absolute top-4 right-4 bg-background/80 text-foreground backdrop-blur'>
-											{project.result}
-										</Badge>
-									</div>
-									<div className='p-6'>
-										<p className='text-xs font-semibold uppercase tracking-[0.16em] text-primary'>
-											{project.category}
-										</p>
-										<h3 className='mt-3 font-heading text-xl font-semibold text-foreground'>
-											{project.title}
-										</h3>
-										<p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
-											{project.description}
-										</p>
-									</div>
-								</article>
+									<article
+										data-reveal
+										data-reveal-delay={index * 70}
+										className='group h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-transform duration-300 hover:-translate-y-1'
+									>
+										<div className='relative aspect-[4/3] overflow-hidden'>
+											<Image
+												src={project.image}
+												alt={`${project.title} project`}
+												layout='fullWidth'
+												className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
+											/>
+											<Badge className='absolute top-4 right-4 bg-background/80 text-foreground backdrop-blur'>
+												{project.result}
+											</Badge>
+										</div>
+										<div className='p-6'>
+											<p className='text-xs font-semibold uppercase tracking-[0.16em] text-primary'>
+												{project.category}
+											</p>
+											<h3 className='mt-3 font-heading text-xl font-semibold text-foreground'>
+												{project.title}
+											</h3>
+											<p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
+												{project.description}
+											</p>
+										</div>
+									</article>
+								</Link>
 							</CarouselItem>
 						))}
 					</CarouselContent>

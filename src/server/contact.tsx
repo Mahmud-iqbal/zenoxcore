@@ -10,7 +10,11 @@ import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { requireSession } from '@/server/session';
 
 const enquirySchema = z.object({
-	name: z.string().trim().min(2, 'Enter your name'),
+	name: z
+		.string()
+		.trim()
+		.min(2, 'Enter your name')
+		.refine((value) => !/[\r\n]/.test(value), 'Enter a valid name'),
 	email: z.email('Enter a valid email address'),
 	phone: z.string().trim().optional(),
 	service: z.string().optional(),

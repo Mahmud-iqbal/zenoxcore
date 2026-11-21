@@ -64,3 +64,24 @@ export const serviceOptions = [
 	{ value: 'seo', label: 'SEO & growth' },
 	{ value: 'other', label: 'Something else' },
 ];
+
+/** Map a service catalogue slug to the contact form's interest value. */
+const serviceSlugToOption: Record<string, string> = {
+	'web-development': 'web-development',
+	'custom-software-saas': 'custom-software',
+	'ai-services': 'ai',
+	'automation-services': 'automation',
+	'digital-marketing': 'marketing',
+	'seo-growth': 'seo',
+	advertising: 'marketing',
+	'operations-systems': 'automation',
+	consulting: 'other',
+	'research-services': 'other',
+	'support-maintenance': 'other',
+};
+
+export const contactServiceForSlug = (slug: string): string =>
+	serviceSlugToOption[slug] ?? 'other';
+
+export const isServiceOption = (value: unknown): value is string =>
+	typeof value === 'string' && serviceOptions.some((o) => o.value === value);
