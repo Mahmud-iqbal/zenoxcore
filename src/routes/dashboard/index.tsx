@@ -1,10 +1,12 @@
 import {
 	type Icon,
 	IconArticle,
+	IconFileText,
 	IconInbox,
 	IconMail,
 	IconMessageCircle,
 	IconPointer2,
+	IconUserPlus,
 	IconUserQuestion,
 	IconUserSearch,
 } from '@tabler/icons-react';
@@ -23,21 +25,41 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '@/components/ui/chart';
+import { getAdminPostsPage } from '@/server/admin/posts';
 import { getChatAdminData } from '@/server/chat-admin';
+import { getEnquiries } from '@/server/contact';
+import { getSubscribers } from '@/server/newsletter';
 
 export const Route = createFileRoute('/dashboard/')({
-	loader: () => getChatAdminData(),
+	loader: async () => {
+		const [finder, enquiries, subscribers, published, drafts] =
+			await Promise.all([
+				getChatAdminData(),
+				getEnquiries(),
+				getSubscribers(),
+				getAdminPostsPage({ data: { status: 'published', page: 1 } }),
+				getAdminPostsPage({ data: { status: 'draft', page: 1 } }),
+			]);
+		return { finder, enquiries, subscribers, published, drafts };
+	},
 	component: DashboardHome,
 });
 
-const activityConfig = {
+const finderConfig = {
 	questions: { label: 'Questions', color: 'var(--primary)' },
 	clicks: { label: 'Page clicks', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
+
+const contactConfig = {
+	enquiries: { label: 'Enquiries', color: 'var(--chart-2)' },
+	signups: { label: 'New subscribers', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
 
 const gradients = [
 	{ id: 'questionsGradient', color: 'var(--primary)' },
 	{ id: 'clicksGradient', color: 'var(--chart-1)' },
+	{ id: 'enquiriesGradient', color: 'var(--chart-2)' },
+	{ id: 'signupsGradient', color: 'var(--chart-3)' },
 ];
 
 const sections: {
@@ -66,53 +88,98 @@ const sections: {
 	},
 ];
 
+const last7Days = () =>
+	Array.from({ length: 7 }, (_, index) => {
+		const day = new Date();
+		day.setHours(0, 0, 0, 0);
+		day.setDate(day.getDate() - (6 - index));
+		return {
+			key: day.toDateString(),
+			label: day.toLocaleDateString('en-GB', { weekday: 'short' }),
+		};
+	});
+
 function DashboardHome() {
 	const { user } = Route.useRouteContext();
-	const data = Route.useLoaderData();
+	const { finder, enquiries, subscribers, published, drafts } =
+		Route.useLoaderData();
 
 	const today = new Date().toDateString();
 	const stats: { label: string; value: number; icon: Icon }[] = [
 		{
 			label: 'Questions today',
-			value: data.questions.filter(
+			value: finder.questions.filter(
 				(item) => new Date(item.createdAt).toDateString() === today,
 			).length,
 			icon: IconMessageCircle,
 		},
 		{
 			label: 'Page clicks today',
-			value: data.clicks.filter(
+			value: finder.clicks.filter(
 				(item) => new Date(item.createdAt).toDateString() === today,
 			).length,
 			icon: IconPointer2,
 		},
 		{
 			label: 'Lead questions',
-			value: data.questions.filter((item) => item.leadKind).length,
+			value: finder.questions.filter((item) => item.leadKind).length,
 			icon: IconUserSearch,
 		},
 		{
 			label: 'Content gaps',
-			value: data.questions.filter((item) => item.unanswered).length,
+			value: finder.questions.filter((item) => item.unanswered).length,
 			icon: IconUserQuestion,
+		},
+		{
+			label: 'New enquiries',
+			value: enquiries.filter((item) => item.status === 'new').length,
+			icon: IconInbox,
+		},
+		{
+			label: 'Active subscribers',
+			value: subscribers.filter((item) => !item.unsubscribedAt).length,
+			icon: IconUserPlus,
+		},
+		{
+			label: 'Published posts',
+			value: published.total,
+			icon: IconFileText,
+		},
+		{
+			label: 'Draft posts',
+			value: drafts.total,
+			icon: IconFileText,
 		},
 	];
 
-	const days = Array.from({ length: 7 }, (_, index) => {
-		const day = new Date();
-		day.setHours(0, 0, 0, 0);
-		day.setDate(day.getDate() - (6 - index));
-		const key = day.toDateString();
-		return {
-			label: day.toLocaleDateString('en-GB', { weekday: 'short' }),
-			questions: data.questions.filter(
-				(item) => new Date(item.createdAt).toDateString() === key,
-			).length,
-			clicks: data.clicks.filter(
-				(item) => new Date(item.createdAt).toDateString() === key,
-			).length,
-		};
-	});
+	const finderDays = last7Days().map(({ key, label }) => ({
+		label,
+		questions: finder.questions.filter(
+			(item) => new Date(item.createdAt).toDateString() === key,
+		).length,
+		clicks: finder.clicks.filter(
+			(item) => new Date(item.createdAt).toDateString() === key,
+		).length,
+	}));
+
+	const contactDays = last7Days().map(({ key, label }) => ({
+		label,
+		enquiries: enquiries.filter(
+			(item) => new Date(item.createdAt).toDateString() === key,
+		).length,
+		signups: subscribers.filter(
+			(item) => new Date(item.createdAt).toDateString() === key,
+		).length,
+	}));
+
+	const topPages = Object.entries(
+		finder.clicks.reduce<Record<string, number>>((counts, click) => {
+			counts[click.url] = (counts[click.url] ?? 0) + 1;
+			return counts;
+		}, {}),
+	)
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, 5);
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
@@ -122,7 +189,7 @@ function DashboardHome() {
 						Welcome back, {user.name}.
 					</h1>
 					<p className='mt-1 text-sm text-muted-foreground'>
-						Here's what the finder and your content have been up to.
+						A snapshot of your content, enquiries and site finder.
 					</p>
 				</div>
 
@@ -143,68 +210,206 @@ function DashboardHome() {
 					))}
 				</div>
 
-				<Card className='mt-4'>
-					<CardHeader>
-						<CardTitle className='font-heading text-lg'>
-							Finder activity
-						</CardTitle>
-						<CardDescription>
-							Questions asked and pages opened over the last 7 days.
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<ChartContainer config={activityConfig} className='h-60 w-full'>
-							<AreaChart data={days} accessibilityLayer>
-								<defs>
-									{gradients.map((gradient) => (
-										<linearGradient
-											key={gradient.id}
-											id={gradient.id}
-											x1='0'
-											y1='0'
-											x2='0'
-											y2='1'
+				<div className='mt-4 grid gap-4 lg:grid-cols-2'>
+					<Card>
+						<CardHeader>
+							<CardTitle className='font-heading text-lg'>
+								Finder activity
+							</CardTitle>
+							<CardDescription>
+								Questions asked and pages opened over the last 7 days.
+							</CardDescription>
+						</CardHeader>
+						<CardContent>
+							<ChartContainer config={finderConfig} className='h-56 w-full'>
+								<AreaChart data={finderDays} accessibilityLayer>
+									<defs>
+										{gradients.slice(0, 2).map((gradient) => (
+											<linearGradient
+												key={gradient.id}
+												id={gradient.id}
+												x1='0'
+												y1='0'
+												x2='0'
+												y2='1'
+											>
+												<stop
+													offset='5%'
+													stopColor={gradient.color}
+													stopOpacity={0.3}
+												/>
+												<stop
+													offset='95%'
+													stopColor={gradient.color}
+													stopOpacity={0}
+												/>
+											</linearGradient>
+										))}
+									</defs>
+									<CartesianGrid vertical={false} strokeDasharray='3 3' />
+									<XAxis
+										dataKey='label'
+										tickLine={false}
+										axisLine={false}
+										tickMargin={8}
+										fontSize={11}
+									/>
+									<ChartTooltip content={<ChartTooltipContent />} />
+									<Area
+										type='monotone'
+										dataKey='questions'
+										stroke='var(--primary)'
+										fill='url(#questionsGradient)'
+										strokeWidth={2}
+									/>
+									<Area
+										type='monotone'
+										dataKey='clicks'
+										stroke='var(--chart-1)'
+										fill='url(#clicksGradient)'
+										strokeWidth={2}
+									/>
+								</AreaChart>
+							</ChartContainer>
+						</CardContent>
+					</Card>
+
+					<Card>
+						<CardHeader>
+							<CardTitle className='font-heading text-lg'>
+								Incoming & sign-ups
+							</CardTitle>
+							<CardDescription>
+								Enquiries and newsletter subscribers over the last 7 days.
+							</CardDescription>
+						</CardHeader>
+						<CardContent>
+							<ChartContainer config={contactConfig} className='h-56 w-full'>
+								<AreaChart data={contactDays} accessibilityLayer>
+									<defs>
+										{gradients.slice(2).map((gradient) => (
+											<linearGradient
+												key={gradient.id}
+												id={gradient.id}
+												x1='0'
+												y1='0'
+												x2='0'
+												y2='1'
+											>
+												<stop
+													offset='5%'
+													stopColor={gradient.color}
+													stopOpacity={0.3}
+												/>
+												<stop
+													offset='95%'
+													stopColor={gradient.color}
+													stopOpacity={0}
+												/>
+											</linearGradient>
+										))}
+									</defs>
+									<CartesianGrid vertical={false} strokeDasharray='3 3' />
+									<XAxis
+										dataKey='label'
+										tickLine={false}
+										axisLine={false}
+										tickMargin={8}
+										fontSize={11}
+									/>
+									<ChartTooltip content={<ChartTooltipContent />} />
+									<Area
+										type='monotone'
+										dataKey='enquiries'
+										stroke='var(--chart-2)'
+										fill='url(#enquiriesGradient)'
+										strokeWidth={2}
+									/>
+									<Area
+										type='monotone'
+										dataKey='signups'
+										stroke='var(--chart-3)'
+										fill='url(#signupsGradient)'
+										strokeWidth={2}
+									/>
+								</AreaChart>
+							</ChartContainer>
+						</CardContent>
+					</Card>
+				</div>
+
+				<div className='mt-4 grid gap-4 lg:grid-cols-2'>
+					<Card>
+						<CardHeader>
+							<CardTitle className='font-heading text-base'>
+								Recent enquiries
+							</CardTitle>
+							<CardDescription>
+								Latest messages from the contact form.
+							</CardDescription>
+						</CardHeader>
+						<CardContent>
+							{enquiries.length === 0 ? (
+								<p className='text-sm text-muted-foreground'>
+									No enquiries yet.
+								</p>
+							) : (
+								<ul className='space-y-2'>
+									{enquiries.slice(0, 5).map((item) => (
+										<li
+											key={item.id}
+											className='flex items-center justify-between gap-3 text-sm'
 										>
-											<stop
-												offset='5%'
-												stopColor={gradient.color}
-												stopOpacity={0.3}
-											/>
-											<stop
-												offset='95%'
-												stopColor={gradient.color}
-												stopOpacity={0}
-											/>
-										</linearGradient>
+											<span className='truncate'>
+												<span className='font-medium'>{item.name}</span>
+												<span className='ml-2 text-muted-foreground'>
+													{item.email}
+												</span>
+											</span>
+											<span className='shrink-0 text-xs text-muted-foreground'>
+												{item.status}
+											</span>
+										</li>
 									))}
-								</defs>
-								<CartesianGrid vertical={false} strokeDasharray='3 3' />
-								<XAxis
-									dataKey='label'
-									tickLine={false}
-									axisLine={false}
-									tickMargin={8}
-									fontSize={11}
-								/>
-								<ChartTooltip content={<ChartTooltipContent />} />
-								<Area
-									type='monotone'
-									dataKey='questions'
-									stroke='var(--primary)'
-									fill='url(#questionsGradient)'
-									strokeWidth={2}
-								/>
-								<Area
-									type='monotone'
-									dataKey='clicks'
-									stroke='var(--chart-1)'
-									fill='url(#clicksGradient)'
-									strokeWidth={2}
-								/>
-							</AreaChart>
-						</ChartContainer>
-					</CardContent>
-				</Card>
+								</ul>
+							)}
+						</CardContent>
+					</Card>
+
+					<Card>
+						<CardHeader>
+							<CardTitle className='font-heading text-base'>
+								Top finder pages
+							</CardTitle>
+							<CardDescription>
+								Pages visitors opened from finder answers.
+							</CardDescription>
+						</CardHeader>
+						<CardContent>
+							{topPages.length === 0 ? (
+								<p className='text-sm text-muted-foreground'>
+									No clicks recorded yet.
+								</p>
+							) : (
+								<ul className='space-y-2'>
+									{topPages.map(([url, count]) => (
+										<li
+											key={url}
+											className='flex items-center justify-between gap-3 text-sm'
+										>
+											<span className='truncate text-primary'>
+												{url.replace(/^https?:\/\/[^/]+/, '') || '/'}
+											</span>
+											<span className='shrink-0 text-xs text-muted-foreground'>
+												{count} clicks
+											</span>
+										</li>
+									))}
+								</ul>
+							)}
+						</CardContent>
+					</Card>
+				</div>
 
 				<h2 className='mt-8 font-heading text-lg font-semibold'>
 					Manage content
