@@ -11,6 +11,7 @@ import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 
 const streamSchema = z.object({
 	id: z.string().uuid(),
+	token: z.string().min(1),
 	message: z.string().trim().min(1).max(500),
 });
 
@@ -37,9 +38,21 @@ export const Route = createFileRoute('/api/chat-stream')({
 				}
 
 				// Dynamic import keeps Prisma and the index out of the client bundle.
-				const { getChatIndex, needsModel, finalizeChatAnswer } = await import(
-					'@/server/chat'
-				);
+				const {
+					getChatIndex,
+					needsModel,
+					finalizeChatAnswer,
+					verifyStreamRequest,
+				} = await import('@/server/chat');
+				const verified = await verifyStreamRequest({
+					id: input.id,
+					token: input.token,
+				});
+				if (!verified.ok) {
+					return new Response(verified.reason ?? 'Forbidden', {
+						status: 403,
+					});
+				}
 				const index = await getChatIndex();
 				const chunks = search(index, input.message);
 				if (!needsModel(input.message, chunks)) {
