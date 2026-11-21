@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { contactServiceForSlug } from '@/data/contact';
 import {
 	categories,
 	hasPopular,
@@ -124,12 +125,13 @@ function DetailHero({ service }: { service: ServiceCategory }) {
 						))}
 					</ul>
 
-					<a
-						href={`/contact?service=${encodeURIComponent(service.slug)}`}
+					<Link
+						to='/contact'
+						search={{ service: contactServiceForSlug(service.slug) }}
 						className={`${buttonVariants({ size: 'lg' })} mt-9`}
 					>
 						Talk to us about {service.name}
-					</a>
+					</Link>
 				</div>
 				<div className='hidden lg:block'>
 					<ServiceVisual service={service} />
