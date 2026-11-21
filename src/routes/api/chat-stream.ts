@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { getChatRuntimeConfig } from '@/server/chat-admin';
+import type { ChatTurn } from '@/server/chat-model';
 import {
 	answerCacheKey,
 	getModelProviders,
@@ -8,13 +9,22 @@ import {
 	parseModelReply,
 	setCachedAnswer,
 } from '@/server/chat-model';
-import { type ChatReply, search } from '@/server/chat-search';
+import { type ChatReply, selectForAnswer } from '@/server/chat-search';
 import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 
 const streamSchema = z.object({
 	id: z.string().uuid(),
 	token: z.string().min(1),
 	message: z.string().trim().min(1).max(500),
+	history: z
+		.array(
+			z.object({
+				role: z.enum(['user', 'assistant']),
+				content: z.string().max(1000),
+			}),
+		)
+		.max(6)
+		.optional(),
 });
 
 type Chunk = Parameters<typeof parseModelReply>[1][number];
@@ -36,13 +46,14 @@ type ModelAnswer = { reply: ChatReply; name: string; label: string };
 async function fetchModelAnswer(
 	question: string,
 	chunks: Chunk[],
+	history: ChatTurn[],
 ): Promise<ModelAnswer | null> {
 	// Dynamic import keeps Prisma out of the client bundle.
 	const { providerCallsToday } = await import('@/server/chat');
 	const settings = (await getChatRuntimeConfig()).settings;
 
 	for (const provider of getModelProviders()) {
-		const request = modelRequest(question, chunks, false, provider);
+		const request = modelRequest(question, chunks, false, provider, history);
 		if (!request) continue;
 		// Each provider has its own daily cap. When one is spent, skip it and
 		// let the next provider answer instead of dropping to local search.
@@ -140,11 +151,15 @@ export const Route = createFileRoute('/api/chat-stream')({
 					});
 				}
 				const index = await getChatIndex();
-				const chunks = search(index, input.message);
+				const chunks = selectForAnswer(index, input.message);
 				if (!needsModel(input.message, chunks)) {
 					return new Response('Local answer is sufficient', { status: 400 });
 				}
-				const answer = await fetchModelAnswer(input.message, chunks);
+				const answer = await fetchModelAnswer(
+					input.message,
+					chunks,
+					input.history ?? [],
+				);
 				if (!answer) {
 					return new Response('All model providers unavailable', {
 						status: 502,
@@ -157,7 +172,10 @@ export const Route = createFileRoute('/api/chat-stream')({
 					sources: answer.reply.sources.map((source) => source.url),
 					provider: answer.name,
 				});
-				setCachedAnswer(answerCacheKey(input.message), answer.reply);
+				setCachedAnswer(
+					answerCacheKey(input.message, input.history),
+					answer.reply,
+				);
 
 				const stream = new ReadableStream<Uint8Array>({
 					start(controller) {

@@ -422,6 +422,35 @@ export function searchScored(
 	return { chunks: results, topScore };
 }
 
+/**
+ * Pick the best chunks to feed a model: retrieve generously, then re-score by
+ * title relevance, section usefulness and freshness, keeping one page per URL.
+ */
+export function selectForAnswer(
+	index: ChatIndex,
+	question: string,
+	limit = 4,
+): ChatChunk[] {
+	const candidates = search(index, question, 15);
+	const terms = expandTerms(contentTokens(question));
+	const scored = candidates.map((chunk, position) => {
+		const title = normalize(`${chunk.title} ${chunk.section}`);
+		let score = 1 / (1 + position * 0.1);
+		for (const term of terms) {
+			if (title.includes(term)) score += 1.5;
+		}
+		if (chunk.section === 'Services') score += 0.5;
+		if (chunk.section === 'Selected work') score += 0.4;
+		if (chunk.section === 'Articles') score += 0.3;
+		score *= recencyBoost(chunk);
+		return { chunk, score };
+	});
+	return scored
+		.sort((a, b) => b.score - a.score)
+		.slice(0, limit)
+		.map((item) => item.chunk);
+}
+
 /** Convenience wrapper for callers that only need the matching chunks. */
 export function search(
 	index: ChatIndex,

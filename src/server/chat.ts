@@ -122,6 +122,15 @@ async function getIndex(): Promise<ChatIndex> {
 const chatSchema = z.object({
 	message: z.string().trim().min(1).max(500),
 	path: z.string().max(300).optional(),
+	history: z
+		.array(
+			z.object({
+				role: z.enum(['user', 'assistant']),
+				content: z.string().max(1000),
+			}),
+		)
+		.max(6)
+		.optional(),
 });
 
 const feedbackSchema = z.object({
@@ -231,7 +240,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// reuse cached answers even when the budget is spent, and stream the
 		// model answer so the visitor sees it word by word.
 		if (scored && needsModel(data.message, scored.chunks)) {
-			const cacheKey = answerCacheKey(data.message);
+			const cacheKey = answerCacheKey(data.message, data.history);
 			const cached = getCachedAnswer(cacheKey);
 			if (cached) {
 				reply = cached;

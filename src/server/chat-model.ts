@@ -113,8 +113,12 @@ export function getModelProviders(): ModelProvider[] {
 		.filter((provider): provider is ModelProvider => provider !== null);
 }
 
-export function answerCacheKey(question: string): string {
-	return normalize(question);
+export function answerCacheKey(
+	question: string,
+	history: ChatTurn[] = [],
+): string {
+	const last = history.at(-1);
+	return `${normalize(question)}|${last ? normalize(last.content) : ''}`;
 }
 
 const cache = new Map<string, { reply: ChatReply; at: number }>();
@@ -135,12 +139,12 @@ export function setCachedAnswer(key: string, reply: ChatReply): void {
 
 function buildContext(chunks: ChatChunk[]): string {
 	return chunks
-		.slice(0, 6)
-		.map((chunk) =>
+		.slice(0, 4)
+		.map((chunk, index) =>
 			[
-				`### ${chunk.title}`,
+				`### [${index + 1}] ${chunk.title}`,
 				`Source: ${chunk.source}`,
-				chunk.text.slice(0, 3000),
+				chunk.text.slice(0, 2200),
 			].join('\n'),
 		)
 		.join('\n\n');
@@ -149,11 +153,12 @@ function buildContext(chunks: ChatChunk[]): string {
 function systemPrompt(context: string): string {
 	return [
 		`You are the ${site.name} website assistant. Answer ONLY from the CONTEXT below, which comes from ${site.url}.`,
-		'Keep it friendly and under 100 words.',
-		'Never invent prices, timelines or client names. If the context does not cover it, say it is not on the site.',
+		'Be direct and genuinely helpful. Prefer a short paragraph over a list. Under 100 words.',
+		'If the context does not cover the question, say so plainly and point to the contact page.',
+		'Never invent prices, timelines, client names or capabilities.',
+		'Citations: the context blocks are numbered [1], [2], etc. Cite inline with those exact markers, matching the order of the sources array. Use at most 3 citations and never cite a number without its source.',
 		'Only use full URLs that appear as Source lines in the CONTEXT.',
-		'Cite inline with [1], [2] markers that match the order of the sources array. Never cite a number without a matching source.',
-		'Return ONLY JSON: {"answer": "...", "sources": ["https://..."]}. No markdown fences.',
+		'Return ONLY a JSON object: {"answer": "...", "sources": ["https://..."]}. No markdown fences, no extra keys.',
 		'',
 		'CONTEXT:',
 		context,
@@ -189,6 +194,7 @@ export function parseModelReply(
 	const hosts = new Set([new URL(site.url).hostname]);
 	hosts.add(new URL(site.url).hostname.replace(/^www\./, ''));
 	const validUrls = [...new Set(urls)]
+		.slice(0, 3)
 		.filter((url) => {
 			try {
 				return hosts.has(new URL(url).hostname);
@@ -196,12 +202,12 @@ export function parseModelReply(
 				return false;
 			}
 		})
-		.slice(0, 5);
+		.slice(0, 3);
 
 	const sources: ChatSource[] = (
 		validUrls.length > 0
 			? validUrls
-			: chunks.slice(0, 5).map((chunk) => chunk.source)
+			: chunks.slice(0, 3).map((chunk) => chunk.source)
 	).map((url) => {
 		const match = chunks.find((chunk) => chunk.source === url);
 		return {
@@ -235,6 +241,8 @@ export function parseModelReply(
  * Optional natural-language answer. Any failure (including quota exhaustion)
  * returns null so the caller can fall back to the free local result.
  */
+export type ChatTurn = { role: 'user' | 'assistant'; content: string };
+
 export type ModelRequest = {
 	url: string;
 	key: string;
@@ -249,6 +257,7 @@ export function modelRequest(
 	chunks: ChatChunk[],
 	stream = false,
 	provider?: ModelProvider,
+	history: ChatTurn[] = [],
 ): ModelRequest | null {
 	const chosen = provider ?? getModelProviders()[0];
 	if (!chosen) return null;
@@ -259,11 +268,18 @@ export function modelRequest(
 		label: chosen.label,
 		body: {
 			model: chosen.model,
-			max_tokens: 320,
+			// Reasoning models spend tokens internally; too small a budget can
+			// produce an empty answer.
+			max_tokens: 640,
 			temperature: 0.2,
+			response_format: { type: 'json_object' },
 			...(stream ? { stream: true } : {}),
 			messages: [
 				{ role: 'system', content: systemPrompt(buildContext(chunks)) },
+				...history.slice(-6).map((turn) => ({
+					role: turn.role,
+					content: turn.content.slice(0, 800),
+				})),
 				{ role: 'user', content: question },
 			],
 		},

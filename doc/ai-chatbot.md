@@ -125,6 +125,12 @@ On deploy, run `bun --bun run db:deploy` first.
   👍/👎 through `setChatQuestionFeedback()`. Results with no good match are
   flagged `unanswered` and shown as a count in the dashboard. Each row also
   shows its source badge: `Curated`, `Gemini`, `Groq`, `Cached` or local.
+- **Answer quality:** retrieval pulls 15 candidates, then `selectForAnswer()`
+  re-ranks by title/section relevance and freshness before feeding only the 4
+  best chunks to the model. English synonyms expand vague wording (cost→pricing,
+  work→portfolio/case study). Requests use `max_tokens: 640` and
+  `response_format: json_object`, keep the last 6 turns as conversation history,
+  and cap model answers at 3 inline citations / source links.
 - **Streaming / failover:** model answers arrive through `POST /api/chat-stream`
   as SSE `delta` frames followed by a `done` event carrying final sources,
   follow-ups and the provider label. `openProviderStream()` tries each
