@@ -36,6 +36,13 @@ type Message = {
 	leadKind?: string | null;
 };
 
+type AnswerFallback = {
+	answer: string;
+	sources: Source[];
+	followUps?: string[];
+	leadKind?: string | null;
+};
+
 type Suggestion = { label: string; query: string };
 
 const FALLBACK_SUGGESTIONS: Suggestion[] = [
@@ -163,12 +170,14 @@ export function AiChatWidget() {
 		messageId: number,
 		id: string,
 		question: string,
+		token: string,
+		fallback?: AnswerFallback,
 	) => {
 		try {
 			const response = await fetch('/api/chat-stream', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ id, message: question }),
+				body: JSON.stringify({ id, token, message: question }),
 			});
 			if (!response.ok || !response.body) throw new Error('stream failed');
 
@@ -234,19 +243,23 @@ export function AiChatWidget() {
 			if (!finished) throw new Error('stream ended early');
 		} catch {
 			setAnnouncement('Answer could not be completed.');
+			const failed = "Sorry, I couldn't finish that answer. Try again.";
 			setMessages((current) =>
-				current.map((item) =>
-					item.id === messageId
-						? {
-								...item,
-								content:
-									item.content === 'Finding the best answer…'
-										? "Sorry, I couldn't finish that answer. Try again."
-										: item.content,
-								streaming: false,
-							}
-						: item,
-				),
+				current.map((item) => {
+					if (item.id !== messageId) return item;
+					let content = item.content;
+					if (fallback?.answer) content = fallback.answer;
+					else if (content === 'Finding the best answer…') content = failed;
+					return {
+						...item,
+						content,
+						sources: fallback?.sources ?? item.sources,
+						followUps: fallback?.followUps ?? item.followUps,
+						source: fallback ? 'local' : item.source,
+						leadKind: fallback?.leadKind ?? item.leadKind,
+						streaming: false,
+					};
+				}),
 			);
 		} finally {
 			setLoading(false);
@@ -262,15 +275,10 @@ export function AiChatWidget() {
 			...current,
 			{ id: nextId.current++, role: 'user', content: question, sources: [] },
 		]);
-		const history = messages
-			.filter((message) => message.id !== 0)
-			.slice(-6)
-			.map((message) => ({ role: message.role, content: message.content }));
-
 		setLoading(true);
 		try {
 			const reply = await answerQuestion({
-				data: { message: question, history, path: window.location.pathname },
+				data: { message: question, path: window.location.pathname },
 			});
 			const messageId = nextId.current++;
 			setMessages((current) => [
@@ -288,7 +296,13 @@ export function AiChatWidget() {
 				},
 			]);
 			if (reply.stream && reply.id) {
-				void streamAnswer(messageId, reply.id, question);
+				void streamAnswer(
+					messageId,
+					reply.id,
+					question,
+					reply.streamToken ?? '',
+					reply.fallback,
+				);
 			} else {
 				setAnnouncement('Answer ready.');
 				setLoading(false);
