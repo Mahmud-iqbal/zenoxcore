@@ -17,7 +17,7 @@ import {
 	IconBrandVercel,
 	IconBrandWordpress,
 } from '@tabler/icons-react';
-import type { ComponentType } from 'react';
+import { type ComponentType, useEffect, useState } from 'react';
 import type { MarqueeProps } from 'react-fast-marquee';
 import Marquee from 'react-fast-marquee';
 
@@ -61,6 +61,14 @@ function Tool({ name, icon: IconComponent }: { name: string; icon: Icon }) {
 }
 
 export function Tech() {
+	const [staticTools, setStaticTools] = useState(false);
+
+	useEffect(() => {
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+			setStaticTools(true);
+		}
+	}, []);
+
 	return (
 		<section className='section-light overflow-hidden border-b border-border bg-background py-20 lg:py-24'>
 			<div data-reveal className='container mx-auto px-4 text-center'>
@@ -72,18 +80,26 @@ export function Tech() {
 				</p>
 			</div>
 
-			<div className='mt-12 space-y-3'>
-				<MarqueeTrack speed={45} pauseOnHover autoFill>
+			{staticTools ? (
+				<div className='container mx-auto mt-12 flex flex-wrap justify-center gap-x-4 gap-y-2 px-4 sm:gap-x-8'>
 					{TOOLS.map((tool) => (
-						<Tool key={`a-${tool.name}`} {...tool} />
+						<Tool key={tool.name} {...tool} />
 					))}
-				</MarqueeTrack>
-				<MarqueeTrack direction='right' speed={36} pauseOnHover autoFill>
-					{[...TOOLS].reverse().map((tool) => (
-						<Tool key={`b-${tool.name}`} {...tool} />
-					))}
-				</MarqueeTrack>
-			</div>
+				</div>
+			) : (
+				<div className='mt-12 space-y-3'>
+					<MarqueeTrack speed={45} pauseOnHover autoFill>
+						{TOOLS.map((tool) => (
+							<Tool key={`a-${tool.name}`} {...tool} />
+						))}
+					</MarqueeTrack>
+					<MarqueeTrack direction='right' speed={36} pauseOnHover autoFill>
+						{[...TOOLS].reverse().map((tool) => (
+							<Tool key={`b-${tool.name}`} {...tool} />
+						))}
+					</MarqueeTrack>
+				</div>
+			)}
 		</section>
 	);
 }

@@ -116,6 +116,8 @@ export function AiChatWidget() {
 	const nextId = useRef(1);
 	const listRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const launcherRef = useRef<HTMLButtonElement>(null);
+	const [announcement, setAnnouncement] = useState('');
 
 	useEffect(() => {
 		setVisible(isAllowedChatHost(window.location.hostname));
@@ -140,14 +142,19 @@ export function AiChatWidget() {
 	useEffect(() => {
 		listRef.current?.scrollTo({
 			top: listRef.current.scrollHeight,
-			behavior: 'smooth',
+			behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+				? 'auto'
+				: 'smooth',
 		});
 	}, [messages, loading]);
 
 	useEffect(() => {
 		if (!open) return;
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setOpen(false);
+			if (event.key === 'Escape') {
+				setOpen(false);
+				launcherRef.current?.focus();
+			}
 		};
 		window.addEventListener('keydown', onKeyDown);
 		return () => window.removeEventListener('keydown', onKeyDown);
@@ -211,6 +218,7 @@ export function AiChatWidget() {
 								);
 							} else if (event.type === 'done') {
 								finished = true;
+								setAnnouncement('Answer ready.');
 								setMessages((current) =>
 									current.map((item) =>
 										item.id === messageId
@@ -234,6 +242,7 @@ export function AiChatWidget() {
 			}
 			if (!finished) throw new Error('stream ended early');
 		} catch {
+			setAnnouncement('Answer could not be completed.');
 			const failed = "Sorry, I couldn't finish that answer. Try again.";
 			setMessages((current) =>
 				current.map((item) => {
@@ -295,9 +304,11 @@ export function AiChatWidget() {
 					reply.fallback,
 				);
 			} else {
+				setAnnouncement('Answer ready.');
 				setLoading(false);
 			}
 		} catch {
+			setAnnouncement('Answer could not be completed.');
 			setMessages((current) => [
 				...current,
 				{
@@ -359,7 +370,10 @@ export function AiChatWidget() {
 						</div>
 						<button
 							type='button'
-							onClick={() => setOpen(false)}
+							onClick={() => {
+								setOpen(false);
+								launcherRef.current?.focus();
+							}}
 							aria-label='Close chat'
 							className='rounded-md p-1.5 transition-colors hover:bg-primary-foreground/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground'
 						>
@@ -367,9 +381,12 @@ export function AiChatWidget() {
 						</button>
 					</header>
 
+					<p className='sr-only' aria-live='polite'>
+						{announcement}
+					</p>
 					<div
 						ref={listRef}
-						aria-live='polite'
+						aria-live='off'
 						className='flex-1 space-y-3 overflow-y-auto px-4 py-4'
 					>
 						{messages.map((message) => (
@@ -569,6 +586,7 @@ export function AiChatWidget() {
 			)}
 
 			<button
+				ref={launcherRef}
 				type='button'
 				onClick={() => setOpen((value) => !value)}
 				aria-label={open ? 'Close finder' : `Ask ${site.name}`}

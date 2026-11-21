@@ -142,7 +142,9 @@ function UnsubscribePage() {
 
 	return (
 		<main className='section-light bg-background px-4 py-16 lg:py-24'>
-			<div className='mx-auto w-full max-w-md'>{content}</div>
+			<div className='mx-auto w-full max-w-md' aria-live='polite'>
+				{content}
+			</div>
 		</main>
 	);
 }

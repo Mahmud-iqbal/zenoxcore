@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { type FaqItem, faqCategories } from '@/data/faq';
 import { site } from '@/lib/site';
@@ -217,9 +217,9 @@ export function FaqPage() {
 												{String(index + 1).padStart(2, '0')}
 											</span>
 											<div>
-												<CardTitle className='font-heading text-xl font-semibold text-foreground sm:text-2xl'>
+												<h2 className='font-heading text-xl font-semibold text-foreground sm:text-2xl'>
 													{category.title}
-												</CardTitle>
+												</h2>
 												<p className='mt-1.5 text-sm text-muted-foreground'>
 													{category.description}
 												</p>
