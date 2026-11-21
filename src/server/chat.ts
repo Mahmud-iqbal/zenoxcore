@@ -14,6 +14,7 @@ import {
 	contentTokens,
 	excerptFromChunk,
 	isNewChunk,
+	labelFromChunk,
 	localFind,
 	normalize,
 	search,
@@ -25,6 +26,11 @@ import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { requireSession } from '@/server/session';
 
 export type { ChatChunk, ChatReply, ChatSource } from '@/server/chat-search';
+
+type ChatAnswerResponse = ChatReply & {
+	id?: string;
+	fallback?: ChatReply;
+};
 
 // Short enough that a publish is visible even on other instances, where the
 // in-process invalidation token cannot reach.
@@ -127,7 +133,7 @@ export function detectLeadKind(question: string): string | null {
 /** Answer a visitor question using only sections of this website. */
 export const answerQuestion = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => chatSchema.parse(input))
-	.handler(async ({ data }): Promise<ChatReply & { id?: string }> => {
+	.handler(async ({ data }): Promise<ChatAnswerResponse> => {
 		if (!originAllowed()) {
 			return { answer: 'That request is not allowed.', sources: [] };
 		}
@@ -174,7 +180,6 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			: (scored?.chunks ?? search(index, data.message));
 		let reply: ChatReply = intent ?? localFind(chunks);
 		reply.source = intent ? 'intent' : 'local';
-		reply.leadKind = detectLeadKind(data.message);
 
 		// Free-tier quota is precious: only use the model for weak local matches,
 		// reuse cached answers even when the budget is spent, and stream the
@@ -189,7 +194,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 					answer: '',
 					sources: chunks.slice(0, 5).map((chunk) => ({
 						url: chunk.source,
-						label: chunk.title,
+						label: labelFromChunk(chunk),
 						excerpt: excerptFromChunk(chunk),
 						isNew: isNewChunk(chunk),
 					})),
@@ -216,7 +221,14 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			reply = localFind(chunks);
 			reply.leadKind = leadKind;
 		}
-		return { ...reply, id: id ?? undefined };
+		return {
+			...reply,
+			// The streaming placeholder has no answer of its own. Keep the local
+			// result so the widget can recover if the model stream fails.
+			...(reply.stream ? { fallback: localFind(chunks) } : {}),
+			leadKind,
+			id: id ?? undefined,
+		};
 	});
 
 type ChatLogInput = {
@@ -339,6 +351,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 				data: {
 					answer: input.answer.slice(0, 2000),
 					sources: input.sources.slice(0, 5),
+					unanswered: false,
 				},
 			});
 		} catch (error) {

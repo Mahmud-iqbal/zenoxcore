@@ -49,6 +49,32 @@ describe('chunkReference', () => {
 		expect(article?.text).toContain('More detail');
 		expect(article?.text).toContain('Still inside the article');
 	});
+
+	test('does not emit bare section headings as homepage chunks', () => {
+		const reference = [
+			'# Test reference',
+			'',
+			'## Services',
+			'',
+			'### Web development',
+			`Source: ${site.url}/services/web-development`,
+			'We build websites.',
+			'',
+			'## Articles',
+			'',
+			'### AI guide',
+			`Source: ${site.url}/blog/ai-guide`,
+			'An article.',
+		].join('\n');
+
+		const chunks = chunkReference(reference);
+
+		expect(chunks.map((chunk) => chunk.title)).toEqual([
+			'Web development',
+			'AI guide',
+		]);
+		expect(chunks.every((chunk) => chunk.source !== site.url)).toBe(true);
+	});
 });
 
 describe('search', () => {
