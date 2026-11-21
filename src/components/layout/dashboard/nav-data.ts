@@ -1,14 +1,11 @@
 import {
 	type Icon,
 	IconArticle,
-	IconBriefcase,
 	IconInbox,
 	IconLayoutDashboard,
 	IconMail,
 	IconRobot,
 	IconSettings,
-	IconUserSearch,
-	IconWorld,
 } from '@tabler/icons-react';
 import type { FileRouteTypes } from '@/routeTree.gen';
 
@@ -54,13 +51,7 @@ export const dashboardNav: DashboardNavGroup[] = [
 					{ title: 'Categories', to: '/dashboard/blog/categories' },
 				],
 			},
-			{ title: 'Work', to: '/dashboard/work', icon: IconBriefcase },
-			{ title: 'Services', to: '/dashboard/services', icon: IconWorld },
 		],
-	},
-	{
-		label: 'Sales',
-		items: [{ title: 'Leads', to: '/dashboard/leads', icon: IconUserSearch }],
 	},
 	{
 		label: 'Inbox',
