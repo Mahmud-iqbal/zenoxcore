@@ -6,6 +6,7 @@ import {
 	type ChatSource,
 	excerptFromChunk,
 	isNewChunk,
+	labelFromChunk,
 	normalize,
 } from '@/server/chat-search';
 
@@ -120,7 +121,7 @@ export function parseModelReply(
 		const match = chunks.find((chunk) => chunk.source === url);
 		return {
 			url,
-			label: match?.title ?? 'Open page',
+			label: match ? labelFromChunk(match) : 'Open page',
 			isNew: match ? isNewChunk(match) : false,
 			excerpt: match ? excerptFromChunk(match) : undefined,
 		};

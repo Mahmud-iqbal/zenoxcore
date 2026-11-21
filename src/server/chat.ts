@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { isAllowedChatHost } from '@/lib/chat';
@@ -14,6 +15,7 @@ import {
 	contentTokens,
 	excerptFromChunk,
 	isNewChunk,
+	labelFromChunk,
 	localFind,
 	normalize,
 	search,
@@ -25,6 +27,37 @@ import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { requireSession } from '@/server/session';
 
 export type { ChatChunk, ChatReply, ChatSource } from '@/server/chat-search';
+
+type ChatAnswerResponse = ChatReply & {
+	id?: string;
+	fallback?: ChatReply;
+	streamToken?: string;
+};
+
+/** Bind a streamed answer to the question row issued by answerQuestion. */
+const streamToken = (id: string) =>
+	createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? 'zenox-core-dev')
+		.update(id)
+		.digest('base64url');
+
+function streamTokenMatches(id: string, token: string): boolean {
+	const expected = Buffer.from(streamToken(id));
+	const actual = Buffer.from(token);
+	return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+/** Only answers that were actually streamed to completion spend the budget. */
+async function modelCallsToday(): Promise<number> {
+	const startOfDay = new Date();
+	startOfDay.setHours(0, 0, 0, 0);
+	return db.chatQuestion.count({
+		where: {
+			source: 'model',
+			answer: { not: '' },
+			createdAt: { gte: startOfDay },
+		},
+	});
+}
 
 // Short enough that a publish is visible even on other instances, where the
 // in-process invalidation token cannot reach.
@@ -127,7 +160,7 @@ export function detectLeadKind(question: string): string | null {
 /** Answer a visitor question using only sections of this website. */
 export const answerQuestion = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => chatSchema.parse(input))
-	.handler(async ({ data }): Promise<ChatReply & { id?: string }> => {
+	.handler(async ({ data }): Promise<ChatAnswerResponse> => {
 		if (!originAllowed()) {
 			return { answer: 'That request is not allowed.', sources: [] };
 		}
@@ -155,16 +188,12 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		const canUseModel =
 			Boolean(process.env.GEMINI_API_KEY || process.env.AI_API_KEY) &&
 			config.settings.geminiEnabled;
-		let modelCallsToday = 0;
+		let usedToday = 0;
 		if (canUseModel) {
 			try {
-				const startOfDay = new Date();
-				startOfDay.setHours(0, 0, 0, 0);
-				modelCallsToday = await db.chatQuestion.count({
-					where: { source: 'model', createdAt: { gte: startOfDay } },
-				});
+				usedToday = await modelCallsToday();
 			} catch {
-				modelCallsToday = config.settings.dailyModelLimit;
+				usedToday = config.settings.dailyModelLimit;
 			}
 		}
 		const scored =
@@ -174,7 +203,6 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			: (scored?.chunks ?? search(index, data.message));
 		let reply: ChatReply = intent ?? localFind(chunks);
 		reply.source = intent ? 'intent' : 'local';
-		reply.leadKind = detectLeadKind(data.message);
 
 		// Free-tier quota is precious: only use the model for weak local matches,
 		// reuse cached answers even when the budget is spent, and stream the
@@ -184,12 +212,12 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			const cached = getCachedAnswer(cacheKey);
 			if (cached) {
 				reply = cached;
-			} else if (modelCallsToday < config.settings.dailyModelLimit) {
+			} else if (usedToday < config.settings.dailyModelLimit) {
 				reply = {
 					answer: '',
 					sources: chunks.slice(0, 5).map((chunk) => ({
 						url: chunk.source,
-						label: chunk.title,
+						label: labelFromChunk(chunk),
 						excerpt: excerptFromChunk(chunk),
 						isNew: isNewChunk(chunk),
 					})),
@@ -216,7 +244,15 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			reply = localFind(chunks);
 			reply.leadKind = leadKind;
 		}
-		return { ...reply, id: id ?? undefined };
+		return {
+			...reply,
+			// The streaming placeholder has no answer of its own. Keep the local
+			// result so the widget can recover if the model stream fails.
+			...(reply.stream ? { fallback: localFind(chunks) } : {}),
+			...(reply.stream && id ? { streamToken: streamToken(id) } : {}),
+			leadKind,
+			id: id ?? undefined,
+		};
 	});
 
 type ChatLogInput = {
@@ -326,6 +362,47 @@ export const trackChatClick = createServerFn({ method: 'POST' })
 		return { ok: true };
 	});
 
+/**
+ * Re-check admin settings, the daily budget and the reserved question row
+ * before the stream endpoint spends model quota. The token proves the id was
+ * issued by answerQuestion, so callers cannot overwrite unrelated rows.
+ */
+export const verifyStreamRequest = createServerOnlyFn(
+	async (input: {
+		id: string;
+		token: string;
+	}): Promise<{ ok: boolean; reason?: string }> => {
+		if (!streamTokenMatches(input.id, input.token)) {
+			return { ok: false, reason: 'Invalid stream token' };
+		}
+		let config: Awaited<ReturnType<typeof getChatRuntimeConfig>>;
+		try {
+			config = await getChatRuntimeConfig();
+		} catch {
+			return { ok: false, reason: 'Configuration unavailable' };
+		}
+		if (!config.settings.geminiEnabled) {
+			return { ok: false, reason: 'Model answers are disabled' };
+		}
+		try {
+			if ((await modelCallsToday()) >= config.settings.dailyModelLimit) {
+				return { ok: false, reason: 'Daily model limit reached' };
+			}
+			const row = await db.chatQuestion.findUnique({
+				where: { id: input.id },
+				select: { source: true, answer: true },
+			});
+			if (!row || row.source !== 'model' || row.answer !== '') {
+				return { ok: false, reason: 'Question is not awaiting an answer' };
+			}
+		} catch (error) {
+			console.warn('[chat] could not verify stream request', error);
+			return { ok: false, reason: 'Verification failed' };
+		}
+		return { ok: true };
+	},
+);
+
 /** Save the final streamed answer against its logged question. */
 export const finalizeChatAnswer = createServerOnlyFn(
 	async (input: {
@@ -339,6 +416,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 				data: {
 					answer: input.answer.slice(0, 2000),
 					sources: input.sources.slice(0, 5),
+					unanswered: false,
 				},
 			});
 		} catch (error) {
