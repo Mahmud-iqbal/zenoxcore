@@ -119,8 +119,38 @@ export function tokenize(value: string): string[] {
 	);
 }
 
+/** Common phrasing mapped to the words the site actually uses. */
+const ENGLISH_SYNONYMS: Record<string, string[]> = {
+	cost: ['pricing', 'price', 'budget'],
+	price: ['pricing', 'cost'],
+	prices: ['pricing', 'cost'],
+	quote: ['pricing', 'contact'],
+	hire: ['services', 'contact'],
+	hiring: ['careers', 'jobs'],
+	job: ['careers'],
+	career: ['careers'],
+	work: ['projects', 'portfolio', 'case', 'study'],
+	portfolio: ['work', 'projects', 'case', 'study'],
+	projects: ['work', 'portfolio'],
+	article: ['blog', 'articles'],
+	articles: ['blog'],
+	post: ['blog', 'article'],
+	blog: ['articles'],
+	contact: ['reach', 'email'],
+	maintain: ['maintenance', 'support', 'care'],
+};
+
 export function contentTokens(value: string): string[] {
 	return tokenize(value).filter((token) => !STOP_WORDS.has(token));
+}
+
+/** Expand a question with synonyms so vague wording still matches content. */
+export function expandTerms(terms: Iterable<string>): Set<string> {
+	const expanded = new Set(terms);
+	for (const term of [...expanded]) {
+		for (const synonym of ENGLISH_SYNONYMS[term] ?? []) expanded.add(synonym);
+	}
+	return expanded;
 }
 
 /** Real top-level sections of the generated reference. Article bodies also
@@ -331,7 +361,7 @@ export function searchScored(
 ): { chunks: ChatChunk[]; topScore: number } {
 	const scores = new Float64Array(index.chunks.length);
 	const total = index.chunks.length;
-	const terms = contentTokens(question);
+	const terms = expandTerms(contentTokens(question));
 
 	for (const term of terms) {
 		scoreTerm(
