@@ -1,10 +1,14 @@
 import { PrismaNeon } from '@prisma/adapter-neon';
 import { PrismaClient } from '@/generated/prisma/client';
 
-const adapter = new PrismaNeon({
-	// biome-ignore lint/style/noNonNullAssertion: this is fine
-	connectionString: process.env.DATABASE_URL!,
-});
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+	throw new Error(
+		'DATABASE_URL is required. Set it in .env or the deployment environment.',
+	);
+}
+
+const adapter = new PrismaNeon({ connectionString });
 
 declare global {
 	var __prisma: PrismaClient | undefined;

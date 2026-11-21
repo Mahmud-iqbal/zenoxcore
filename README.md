@@ -95,7 +95,7 @@ headings with a numbered badge.
 
 ## SEO
 
-Every page sets metadata through `pageSeo()` in `src/lib/seo.ts`. Three endpoints
+Every page sets metadata through `pageSeo()` in `src/lib/seo.ts`. Four endpoints
 are generated from the same data that renders the pages:
 
 - `/sitemap.xml` — all indexable pages, service pages and case studies
