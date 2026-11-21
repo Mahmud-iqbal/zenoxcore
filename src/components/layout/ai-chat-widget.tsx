@@ -163,13 +163,14 @@ export function AiChatWidget() {
 		messageId: number,
 		id: string,
 		question: string,
+		token: string,
 		fallback?: AnswerFallback,
 	) => {
 		try {
 			const response = await fetch('/api/chat-stream', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ id, message: question }),
+				body: JSON.stringify({ id, token, message: question }),
 			});
 			if (!response.ok || !response.body) throw new Error('stream failed');
 
@@ -286,7 +287,13 @@ export function AiChatWidget() {
 				},
 			]);
 			if (reply.stream && reply.id) {
-				void streamAnswer(messageId, reply.id, question, reply.fallback);
+				void streamAnswer(
+					messageId,
+					reply.id,
+					question,
+					reply.streamToken ?? '',
+					reply.fallback,
+				);
 			} else {
 				setLoading(false);
 			}
