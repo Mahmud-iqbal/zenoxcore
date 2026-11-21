@@ -9,7 +9,7 @@ matching pages with links. Optionally, a free Google AI Studio key enables
 natural-language answers for questions local search cannot answer well — with
 answer caching, a confidence gate and automatic fallback so the free quota is
 rarely spent and never blocks a visitor. It uses TanStack Start server
-functions, like the rest of the app.
+functions plus a small SSE route for model answers, like the rest of the app.
 
 This replaced the earlier floating WhatsApp button. There is no WhatsApp
 shortcut in the UI any more.
@@ -130,11 +130,13 @@ On deploy, run `bun --bun run db:deploy` first.
   findable immediately instead of waiting for the five-minute cache. Articles
   published in the last 7 days get a small ranking lift and a **New** badge in
   the finder results.
-- **Call path:** the widget sends `{ message, path, language }` to `answerQuestion`.
-  The server function validates the input, checks `origin`/`referer` against the
+- **Call path:** the widget sends `{ message, path }` to `answerQuestion`. The
+  server function validates the input, checks `origin`/`referer` against the
   host allowlist, applies the rate limit, searches the index and logs the
-  question. Feedback and suggestions use their own server functions in the same
-  module — there are no raw API routes any more. Conversation history is neither
+  question. Streamed answers continue at the raw `POST /api/chat-stream` route,
+  which re-checks the admin settings and daily budget and verifies a token
+  issued by `answerQuestion` before spending quota. Feedback and suggestions use
+  their own server functions in the same module. Conversation history is neither
   sent nor stored.
 - **Limits:** messages 1–500 chars, 8 questions per IP per 10 minutes,
   non-allowlisted origins are rejected.
@@ -196,7 +198,8 @@ The `chat_question` table is harmless if left in place.
 ## 7. Known limits / upgrades
 
 - Keyword retrieval; embeddings + pgvector would handle vague questions better.
-- Answers are not streamed.
+- Model answers are streamed as SSE; only completed streams count against the
+  daily budget. If a stream fails, the local answer is shown instead.
 - Index cache and rate-limit buckets are in memory and per process. The five
   minute TTL bounds stale content on other instances; use a shared store if you
   need exact rate limits across instances.

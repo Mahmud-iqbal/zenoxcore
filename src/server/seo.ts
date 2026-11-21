@@ -185,7 +185,7 @@ export function renderRssFeed(posts: SeoPost[]): string {
       <guid isPermaLink="true">${escapeXml(url)}</guid>
       <pubDate>${rfc822(post.publishedAt)}</pubDate>
       <description>${escapeXml(post.excerpt ?? post.title)}</description>
-${post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`).join('\n')}${post.coverImage ? `\n      <enclosure url="${escapeXml(post.coverImage)}" type="image/jpeg" length="0" />` : ''}
+${post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`).join('\n')}${post.coverImage ? `\n      <enclosure url="${escapeXml(absoluteUrl(post.coverImage))}" type="image/jpeg" />` : ''}
     </item>`;
 		})
 		.join('\n');

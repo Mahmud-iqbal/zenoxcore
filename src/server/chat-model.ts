@@ -179,35 +179,3 @@ export function modelRequest(
 		},
 	};
 }
-
-export async function answerWithModel(
-	question: string,
-	chunks: ChatChunk[],
-): Promise<ChatReply | null> {
-	const request = modelRequest(question, chunks);
-	if (!request) return null;
-
-	try {
-		const response = await fetch(request.url, {
-			method: 'POST',
-			headers: {
-				'content-type': 'application/json',
-				authorization: `Bearer ${request.key}`,
-			},
-			body: JSON.stringify(request.body),
-		});
-
-		if (!response.ok) {
-			console.warn(`[chat] model request failed: ${response.status}`);
-			return null;
-		}
-		const payload = (await response.json()) as {
-			choices?: { message?: { content?: string } }[];
-		};
-		const content = payload.choices?.[0]?.message?.content?.trim();
-		return content ? parseModelReply(content, chunks) : null;
-	} catch (error) {
-		console.warn('[chat] model unavailable, using local search', error);
-		return null;
-	}
-}
