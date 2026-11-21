@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import { getChatRuntimeConfig } from '@/server/chat-admin';
 import {
 	answerCacheKey,
 	getModelProviders,
@@ -36,9 +37,31 @@ async function fetchModelAnswer(
 	question: string,
 	chunks: Chunk[],
 ): Promise<ModelAnswer | null> {
+	// Dynamic import keeps Prisma out of the client bundle.
+	const { providerCallsToday } = await import('@/server/chat');
+	const settings = (await getChatRuntimeConfig()).settings;
+
 	for (const provider of getModelProviders()) {
 		const request = modelRequest(question, chunks, false, provider);
 		if (!request) continue;
+		// Each provider has its own daily cap. When one is spent, skip it and
+		// let the next provider answer instead of dropping to local search.
+		const limit =
+			request.name === 'gemini'
+				? settings.geminiDailyLimit
+				: request.name === 'groq'
+					? settings.groqDailyLimit
+					: settings.dailyModelLimit;
+		let used = 0;
+		try {
+			used = await providerCallsToday(request.name);
+		} catch {
+			used = limit;
+		}
+		if (used >= limit) {
+			console.warn(`[chat] provider ${request.name} daily limit reached`);
+			continue;
+		}
 		const controller = new AbortController();
 		const timer = setTimeout(() => controller.abort(), 25_000);
 		try {

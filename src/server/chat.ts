@@ -63,6 +63,21 @@ async function modelCallsToday(): Promise<number> {
 	});
 }
 
+/** Calls today for one provider, e.g. "gemini" or "groq". */
+export const providerCallsToday = createServerOnlyFn(
+	async (provider: string): Promise<number> => {
+		const startOfDay = new Date();
+		startOfDay.setHours(0, 0, 0, 0);
+		return db.chatQuestion.count({
+			where: {
+				source: `model:${provider}`,
+				answer: { not: '' },
+				createdAt: { gte: startOfDay },
+			},
+		});
+	},
+);
+
 // Short enough that a publish is visible even on other instances, where the
 // in-process invalidation token cannot reach.
 const INDEX_TTL = 5 * 60 * 1000;
@@ -182,7 +197,12 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			config = await getChatRuntimeConfig();
 		} catch {
 			config = {
-				settings: { geminiEnabled: false, dailyModelLimit: 0 },
+				settings: {
+					geminiEnabled: false,
+					dailyModelLimit: 0,
+					geminiDailyLimit: 0,
+					groqDailyLimit: 0,
+				},
 				intents: [],
 			};
 		}

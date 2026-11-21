@@ -143,10 +143,12 @@ model ChatClick {
 
 /// Singleton row controlling the optional model and its daily budget.
 model ChatSetting {
-  id              String   @id @default("singleton")
-  geminiEnabled   Boolean  @default(true)
-  dailyModelLimit Int      @default(20)
-  updatedAt       DateTime @updatedAt
+  id               String   @id @default("singleton")
+  geminiEnabled    Boolean  @default(true)
+  dailyModelLimit  Int      @default(20)
+  geminiDailyLimit Int      @default(15)
+  groqDailyLimit   Int      @default(15)
+  updatedAt        DateTime @updatedAt
 
   @@map("chat_setting")
 }

@@ -2,7 +2,12 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import type { ChatIntentOverride } from '@/server/chat-intents';
 
-type Settings = { geminiEnabled: boolean; dailyModelLimit: number };
+type Settings = {
+	geminiEnabled: boolean;
+	dailyModelLimit: number;
+	geminiDailyLimit: number;
+	groqDailyLimit: number;
+};
 type RuntimeConfig = { settings: Settings; intents: ChatIntentOverride[] };
 
 const CONFIG_TTL = 60 * 1000;
@@ -36,6 +41,8 @@ export async function getChatRuntimeConfig(): Promise<RuntimeConfig> {
 		settings: {
 			geminiEnabled: setting?.geminiEnabled ?? true,
 			dailyModelLimit: setting?.dailyModelLimit ?? 20,
+			geminiDailyLimit: setting?.geminiDailyLimit ?? 15,
+			groqDailyLimit: setting?.groqDailyLimit ?? 15,
 		},
 		intents: intents.map(toOverride),
 	};
@@ -77,6 +84,8 @@ export const getChatAdminData = createServerFn({ method: 'GET' }).handler(
 			settings: {
 				geminiEnabled: setting?.geminiEnabled ?? true,
 				dailyModelLimit: setting?.dailyModelLimit ?? 20,
+				geminiDailyLimit: setting?.geminiDailyLimit ?? 15,
+				groqDailyLimit: setting?.groqDailyLimit ?? 15,
 			},
 			intents: intents.map(toOverride),
 			questions: questions.map((row) => ({
@@ -126,6 +135,8 @@ export const deleteChatIntent = createServerFn({ method: 'POST' })
 const settingsSchema = z.object({
 	geminiEnabled: z.boolean(),
 	dailyModelLimit: z.number().int().min(0).max(1000),
+	geminiDailyLimit: z.number().int().min(0).max(1000),
+	groqDailyLimit: z.number().int().min(0).max(1000),
 });
 
 export const updateChatSettings = createServerFn({ method: 'POST' })

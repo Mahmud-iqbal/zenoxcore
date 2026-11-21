@@ -74,6 +74,12 @@ function ChatSettingsPage() {
 	const [dailyLimit, setDailyLimit] = useState(
 		String(data.settings.dailyModelLimit),
 	);
+	const [geminiLimit, setGeminiLimit] = useState(
+		String(data.settings.geminiDailyLimit),
+	);
+	const [groqLimit, setGroqLimit] = useState(
+		String(data.settings.groqDailyLimit),
+	);
 	const [draft, setDraft] = useState<Draft | null>(null);
 
 	const intents = useMemo(() => {
@@ -138,6 +144,8 @@ function ChatSettingsPage() {
 				data: {
 					geminiEnabled,
 					dailyModelLimit: Number(dailyLimit) || 0,
+					geminiDailyLimit: Number(geminiLimit) || 0,
+					groqDailyLimit: Number(groqLimit) || 0,
 				},
 			});
 			await router.invalidate();
@@ -314,9 +322,10 @@ function ChatSettingsPage() {
 				<section className='mt-6 rounded-xl border border-border bg-card p-5'>
 					<h2 className='font-heading text-lg font-semibold'>Model answers</h2>
 					<p className='mt-1 text-sm text-muted-foreground'>
-						Providers are tried in order (Gemini, then Groq) when a provider
-						fails or runs out of quota. Answers are cached for 24 hours, and
-						local search is always the final fallback.
+						Providers are tried in your configured order (Groq, then Gemini).
+						When one reaches its own daily limit or quota, the next provider
+						answers automatically. Answers are cached for 24 hours, and local
+						search is the final fallback.
 					</p>
 					<div className='mt-4 flex flex-wrap items-end gap-4'>
 						<label className='flex items-center gap-2 text-sm'>
@@ -329,14 +338,36 @@ function ChatSettingsPage() {
 							Enable model answers
 						</label>
 						<label className='flex flex-col gap-1 text-sm'>
-							<span className='text-muted-foreground'>Daily model budget</span>
+							<span className='text-muted-foreground'>Total daily cap</span>
 							<input
 								type='number'
 								min={0}
 								max={1000}
 								value={dailyLimit}
 								onChange={(event) => setDailyLimit(event.target.value)}
-								className={`${field} w-28`}
+								className={`${field} w-24`}
+							/>
+						</label>
+						<label className='flex flex-col gap-1 text-sm'>
+							<span className='text-muted-foreground'>Groq daily limit</span>
+							<input
+								type='number'
+								min={0}
+								max={1000}
+								value={groqLimit}
+								onChange={(event) => setGroqLimit(event.target.value)}
+								className={`${field} w-24`}
+							/>
+						</label>
+						<label className='flex flex-col gap-1 text-sm'>
+							<span className='text-muted-foreground'>Gemini daily limit</span>
+							<input
+								type='number'
+								min={0}
+								max={1000}
+								value={geminiLimit}
+								onChange={(event) => setGeminiLimit(event.target.value)}
+								className={`${field} w-24`}
 							/>
 						</label>
 						<Button onClick={() => void saveSettings()} disabled={saving}>

@@ -76,6 +76,12 @@ answers for 24 hours (shared across providers), and falls back to the next
 provider — then to local search — on quota or network errors. The answering
 provider is stored as `model:gemini` / `model:groq` and shown in the dashboard.
 
+Each provider also has its **own daily limit** (Groq and Gemini, default 15
+each, plus a total cap). When the primary provider reaches its limit, the next
+provider answers automatically instead of dropping to local search. Edit these
+in **Dashboard → Chat settings**. Tested: setting Groq's limit to 0 makes Gemini
+answer while Groq is still configured and healthy.
+
 The host used for source URLs comes from `site.url` in `src/lib/site.ts` — the
 `SITE_URL` environment variable is not read by the app. Keep `site.url` and
 `VITE_CHAT_HOST` in sync when deploying to a new domain.
