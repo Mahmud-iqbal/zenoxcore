@@ -13,6 +13,27 @@ import {
 	IconWorld,
 } from '@tabler/icons-react';
 
+const photo = (id: string, w = 1200) =>
+	`https://images.unsplash.com/${id}?w=${w}&q=80&fit=crop`;
+
+/** Photography for each service, reused by the index and detail pages. */
+const SERVICE_IMAGES: Record<string, string> = {
+	'web-development': photo('photo-1498050108023-c5249f4df085'),
+	'custom-software-saas': photo('photo-1555066931-4365d14bab8c'),
+	'ai-services': photo('photo-1677442136019-21780ecad995'),
+	'automation-services': photo('photo-1518770660439-4636190af475'),
+	'digital-marketing': photo('photo-1557838923-2985c318be48'),
+	'seo-growth': photo('photo-1551288049-bebda4e38f71'),
+	advertising: photo('photo-1533750349088-cd871a92f312'),
+	'operations-systems': photo('photo-1497366811353-6870744d04b2'),
+	consulting: photo('photo-1454165804606-c3d57bc86b40'),
+	'research-services': photo('photo-1506784983877-45594efa4cbe'),
+	'support-maintenance': photo('photo-1516321318423-f06f85e504b3'),
+};
+
+export const serviceImage = (slug: string): string =>
+	SERVICE_IMAGES[slug] ?? photo('photo-1498050108023-c5249f4df085');
+
 export type ServiceGroup = { title?: string; items: string[] };
 export type ServiceCategory = {
 	slug: string;

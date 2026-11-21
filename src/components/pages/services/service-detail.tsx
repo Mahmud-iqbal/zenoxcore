@@ -7,6 +7,7 @@ import {
 	IconSparkles,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
+import { Image } from '@unpic/react';
 import {
 	Accordion,
 	AccordionContent,
@@ -23,6 +24,7 @@ import {
 	MOST_REQUESTED,
 	type ServiceCategory,
 	type ServiceDetailContent,
+	serviceImage,
 } from '@/data/services';
 import { CtaBand } from './cta-band';
 
@@ -54,23 +56,53 @@ const STEPS = [
 
 function ServiceVisual({ service }: { service: ServiceCategory }) {
 	return (
-		<div aria-hidden className='relative mx-auto aspect-square w-full max-w-md'>
-			<div className='absolute inset-[18%] rounded-full bg-primary/40 blur-3xl' />
-			<div className='absolute inset-[8%] rounded-full border border-dashed border-primary/30' />
-			<div className='absolute inset-[22%] rounded-full border border-border/60' />
-			<div className='absolute inset-[33%] flex items-center justify-center rounded-3xl bg-linear-to-br from-primary to-brand-accent shadow-2xl shadow-primary/40'>
-				<service.icon className='size-20 text-primary-foreground' stroke={1} />
+		<div className='relative mx-auto w-full max-w-md'>
+			<div
+				aria-hidden
+				className='absolute -inset-8 rounded-[3rem] bg-primary/25 blur-3xl'
+			/>
+			<div className='relative aspect-[4/5] overflow-hidden rounded-3xl border border-border shadow-2xl shadow-primary/20'>
+				<Image
+					src={serviceImage(service.slug)}
+					alt={`${service.name} — how we work`}
+					layout='fullWidth'
+					className='h-full w-full object-cover'
+				/>
+				<div
+					aria-hidden
+					className='absolute inset-0 bg-linear-to-t from-background/90 via-background/10 to-transparent'
+				/>
+				<div className='absolute right-6 bottom-6 left-6'>
+					<span className='flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg'>
+						<service.icon className='size-6' aria-hidden />
+					</span>
+					<p className='mt-4 font-heading text-2xl font-semibold text-foreground'>
+						{service.name}
+					</p>
+					<p className='mt-1 text-sm text-muted-foreground'>
+						Built around your goals, delivered end to end.
+					</p>
+				</div>
 			</div>
-			<div className='absolute top-[12%] left-[2%] rounded-xl border border-border bg-card/90 px-3 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur'>
+			<div
+				aria-hidden
+				className='absolute -top-4 -left-4 rounded-xl border border-border bg-card/90 px-3 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur'
+			>
 				Built around your goals
 			</div>
 			{hasPopular(service) ? (
-				<div className='absolute top-[30%] right-0 flex items-center gap-1.5 rounded-xl border border-chart-1/40 bg-chart-1/10 px-3 py-2 text-xs font-medium text-chart-1 shadow-lg backdrop-blur'>
+				<div
+					aria-hidden
+					className='absolute top-[35%] -right-4 flex items-center gap-1.5 rounded-xl bg-chart-1 px-3 py-2 text-xs font-semibold text-black shadow-lg'
+				>
 					<IconFlame className='size-3.5' aria-hidden />
 					Most requested
 				</div>
 			) : null}
-			<div className='absolute bottom-[12%] left-[6%] rounded-xl border border-border bg-card/90 px-3 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur'>
+			<div
+				aria-hidden
+				className='absolute -right-4 -bottom-4 rounded-xl border border-border bg-card/90 px-3 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur'
+			>
 				End to end delivery
 			</div>
 		</div>
