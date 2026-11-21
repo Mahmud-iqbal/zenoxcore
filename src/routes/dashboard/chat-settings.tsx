@@ -1,8 +1,17 @@
 import { IconDeviceFloppy, IconPlus, IconSettings } from '@tabler/icons-react';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+	type ChartConfig,
+	ChartContainer,
+	ChartLegend,
+	ChartLegendContent,
+	ChartTooltip,
+	ChartTooltipContent,
+} from '@/components/ui/chart';
 import {
 	getChatAdminData,
 	saveChatIntent,
@@ -17,6 +26,11 @@ export const Route = createFileRoute('/dashboard/chat-settings')({
 	loader: () => getChatAdminData(),
 	component: ChatSettingsPage,
 });
+
+const activityConfig = {
+	questions: { label: 'Questions', color: 'var(--primary)' },
+	clicks: { label: 'Page clicks', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
 
 type Draft = {
 	name: string;
@@ -96,11 +110,6 @@ function ChatSettingsPage() {
 			).length,
 		};
 	});
-	const peak = Math.max(
-		1,
-		...days.map((day) => Math.max(day.questions, day.clicks)),
-	);
-
 	const topPages = Object.entries(
 		data.clicks.reduce<Record<string, number>>((counts, click) => {
 			counts[click.url] = (counts[click.url] ?? 0) + 1;
@@ -197,37 +206,34 @@ function ChatSettingsPage() {
 					<p className='mt-1 text-sm text-muted-foreground'>
 						Questions asked and pages opened from finder answers.
 					</p>
-					<div className='mt-5 flex h-32 items-end gap-2'>
-						{days.map((day) => (
-							<div
-								key={day.label}
-								className='flex flex-1 flex-col items-center gap-1'
-							>
-								<div className='flex h-24 w-full items-end gap-0.5'>
-									<div
-										className='w-1/2 rounded-t bg-primary/80'
-										style={{ height: `${(day.questions / peak) * 100}%` }}
-										title={`${day.questions} questions`}
-									/>
-									<div
-										className='w-1/2 rounded-t bg-primary/25'
-										style={{ height: `${(day.clicks / peak) * 100}%` }}
-										title={`${day.clicks} page clicks`}
-									/>
-								</div>
-								<span className='text-[10px] text-muted-foreground'>
-									{day.label}
-								</span>
-							</div>
-						))}
-					</div>
-					<div className='mt-2 flex gap-4 text-[11px] text-muted-foreground'>
-						<span className='flex items-center gap-1'>
-							<span className='size-2 rounded-sm bg-primary/80' /> Questions
-						</span>
-						<span className='flex items-center gap-1'>
-							<span className='size-2 rounded-sm bg-primary/25' /> Page clicks
-						</span>
+					<div className='mt-5'>
+						<ChartContainer config={activityConfig} className='h-56 w-full'>
+							<BarChart data={days} accessibilityLayer>
+								<CartesianGrid vertical={false} strokeDasharray='3 3' />
+								<XAxis
+									dataKey='label'
+									tickLine={false}
+									axisLine={false}
+									tickMargin={8}
+									fontSize={11}
+								/>
+								<ChartTooltip
+									cursor={false}
+									content={<ChartTooltipContent />}
+								/>
+								<ChartLegend content={<ChartLegendContent />} />
+								<Bar
+									dataKey='questions'
+									fill='var(--primary)'
+									radius={[4, 4, 0, 0]}
+								/>
+								<Bar
+									dataKey='clicks'
+									fill='var(--chart-1)'
+									radius={[4, 4, 0, 0]}
+								/>
+							</BarChart>
+						</ChartContainer>
 					</div>
 
 					<div className='mt-6 grid gap-5 sm:grid-cols-2'>
