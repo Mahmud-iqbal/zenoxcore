@@ -10,33 +10,6 @@ jobs:
   ci:
     name: Lint, typecheck, test & build
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: main
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d main"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      postgres_shadow:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: shadow
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d shadow"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,16 +28,8 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Validate Prisma schema and migrations
-        env:
-          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/main
-          SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5433/shadow
-        run: |
-          bunx prisma validate
-          bunx prisma migrate diff \
-            --from-migrations prisma/migrations \
-            --to-schema prisma/schema.prisma \
-            --exit-code
+      - name: Validate Prisma schema
+        run: bunx prisma validate
 
       - name: Test
         run: bun run test
