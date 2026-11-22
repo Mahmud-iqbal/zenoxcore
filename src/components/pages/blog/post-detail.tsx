@@ -1,4 +1,4 @@
-import { IconMail } from '@tabler/icons-react';
+import { IconExternalLink, IconMail } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import {
@@ -174,6 +174,32 @@ export function PostDetailPage({
 									: ''}
 								.
 							</p>
+						) : null}
+
+						{post.sources.length ? (
+							<section className='mt-12 border-t border-border pt-6'>
+								<h2 className='font-heading text-lg font-semibold tracking-tight'>
+									Sources
+								</h2>
+								<ul className='mt-4 space-y-2.5'>
+									{post.sources.map((source) => (
+										<li key={source.url}>
+											<a
+												href={source.url}
+												target='_blank'
+												rel='noreferrer'
+												className='inline-flex items-start gap-2 text-sm text-primary hover:underline focus-visible:outline-none'
+											>
+												<IconExternalLink
+													className='mt-0.5 size-3.5 shrink-0'
+													aria-hidden
+												/>
+												<span>{source.title}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</section>
 						) : null}
 
 						{/* Author strip + CTA */}
