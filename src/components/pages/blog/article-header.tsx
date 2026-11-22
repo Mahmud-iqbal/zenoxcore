@@ -36,7 +36,7 @@ function UpdatedByline({ post }: { post: PostDetail }) {
 function CoverImage({ post }: { post: PostDetail }) {
 	if (!post.coverImage) return null;
 	return (
-		<div className='mt-7 aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted sm:aspect-3/1'>
+		<div className='mt-7 aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted '>
 			<Image
 				src={post.coverImage}
 				alt={post.coverImageAlt ?? post.title}
@@ -58,7 +58,7 @@ export function ArticleHeader({
 }) {
 	return (
 		<header data-reveal className='pt-10 pb-8 lg:pt-14 lg:pb-12'>
-			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
+			<div className='container mx-auto max-w-6xl px-4 sm:px-6'>
 				<Link
 					to='/blog'
 					search={{ page: 1 }}
@@ -68,7 +68,7 @@ export function ArticleHeader({
 					All articles
 				</Link>
 
-				<h1 className='max-w-4xl font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl'>
+				<h1 className='text-2xl leading-[1.12] font-semibold tracking-tight sm:text-5xl'>
 					{post.title}
 				</h1>
 				<UpdatedByline post={post} />
@@ -81,7 +81,7 @@ export function ArticleHeader({
 						{POST_CATEGORY_LABELS[post.category]}
 					</Badge>
 					<span>{post.readingMinutes} min read</span>
-					<div className='ml-auto'>
+					<div className='md:ml-auto'>
 						<ShareButtons title={post.title} path={path} compact />
 					</div>
 				</div>
