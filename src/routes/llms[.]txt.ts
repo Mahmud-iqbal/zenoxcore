@@ -66,7 +66,7 @@ export const Route = createFileRoute('/llms.txt')({
 				new Response(buildLlmsTxt(await getSeoPosts()), {
 					headers: {
 						'content-type': 'text/plain; charset=utf-8',
-						'cache-control': 'public, max-age=3600',
+						'cache-control': 'public, max-age=300, stale-while-revalidate=600',
 					},
 				}),
 		},
