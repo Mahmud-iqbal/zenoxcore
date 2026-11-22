@@ -71,6 +71,12 @@ function ChatSettingsPage() {
 	const [geminiEnabled, setGeminiEnabled] = useState(
 		data.settings.geminiEnabled,
 	);
+	const [geminiOn, setGeminiOn] = useState(
+		!data.settings.disabledProviders.includes('gemini'),
+	);
+	const [groqOn, setGroqOn] = useState(
+		!data.settings.disabledProviders.includes('groq'),
+	);
 	const [dailyLimit, setDailyLimit] = useState(
 		String(data.settings.dailyModelLimit),
 	);
@@ -143,6 +149,10 @@ function ChatSettingsPage() {
 			await updateChatSettings({
 				data: {
 					geminiEnabled,
+					disabledProviders: [
+						...(geminiOn ? [] : ['gemini']),
+						...(groqOn ? [] : ['groq']),
+					],
 					dailyModelLimit: Number(dailyLimit) || 0,
 					geminiDailyLimit: Number(geminiLimit) || 0,
 					groqDailyLimit: Number(groqLimit) || 0,
@@ -322,10 +332,10 @@ function ChatSettingsPage() {
 				<section className='mt-6 rounded-xl border border-border bg-card p-5'>
 					<h2 className='font-heading text-lg font-semibold'>Model answers</h2>
 					<p className='mt-1 text-sm text-muted-foreground'>
-						Providers are tried in your configured order (Groq, then Gemini).
-						When one reaches its own daily limit or quota, the next provider
-						answers automatically. Answers are cached for 24 hours, and local
-						search is the final fallback.
+						Providers are tried in your configured order (Gemini, then Groq by
+						default). When one reaches its own daily limit or quota, the next
+						provider answers automatically. Unverified answers are never cached,
+						and local search is the final fallback.
 					</p>
 					<div className='mt-4 flex flex-wrap items-end gap-4'>
 						<label className='flex items-center gap-2 text-sm'>
@@ -336,6 +346,24 @@ function ChatSettingsPage() {
 								className='size-4 accent-[var(--primary)]'
 							/>
 							Enable model answers
+						</label>
+						<label className='flex items-center gap-2 text-sm'>
+							<input
+								type='checkbox'
+								checked={geminiOn}
+								onChange={(event) => setGeminiOn(event.target.checked)}
+								className='size-4 accent-[var(--primary)]'
+							/>
+							Gemini
+						</label>
+						<label className='flex items-center gap-2 text-sm'>
+							<input
+								type='checkbox'
+								checked={groqOn}
+								onChange={(event) => setGroqOn(event.target.checked)}
+								className='size-4 accent-[var(--primary)]'
+							/>
+							Groq
 						</label>
 						<label className='flex flex-col gap-1 text-sm'>
 							<span className='text-muted-foreground'>Total daily cap</span>

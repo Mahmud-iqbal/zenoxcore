@@ -4,12 +4,12 @@ import { getChatRuntimeConfig } from '@/server/chat-admin';
 import type { ChatTurn } from '@/server/chat-model';
 import {
 	answerCacheKey,
-	getModelProviders,
+	enabledProviders,
 	modelRequest,
 	parseModelReply,
 	setCachedAnswer,
 } from '@/server/chat-model';
-import { type ChatReply, selectForAnswer } from '@/server/chat-search';
+import type { ChatReply } from '@/server/chat-search';
 import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 
 const streamSchema = z.object({
@@ -50,13 +50,14 @@ async function fetchModelAnswer(
 	chunks: Chunk[],
 	history: ChatTurn[],
 	limits: ModelLimits,
+	disabled: string[],
 ): Promise<ModelAnswer | null> {
 	// Dynamic import keeps Prisma out of the client bundle.
 	const { consumeModelBudget, refundModelBudget } = await import(
 		'@/server/chat'
 	);
 
-	for (const provider of getModelProviders()) {
+	for (const provider of enabledProviders(disabled)) {
 		const request = modelRequest(question, chunks, false, provider, history);
 		if (!request) continue;
 		// Reserve the slot atomically *before* the paid call. Counting finalized
@@ -133,7 +134,8 @@ export const Route = createFileRoute('/api/chat-stream')({
 				// Dynamic import keeps Prisma and the index out of the client bundle.
 				const {
 					getChatIndex,
-					needsModel,
+					getModelChunks,
+					releaseChatReservation,
 					finalizeChatAnswer,
 					verifyStreamRequest,
 					streamFingerprint,
@@ -149,11 +151,10 @@ export const Route = createFileRoute('/api/chat-stream')({
 						status: 403,
 					});
 				}
+				// Reuse the exact context chosen by answerQuestion — re-ranking here
+				// could disagree with the reservation decision and waste the slot.
 				const index = await getChatIndex();
-				const chunks = selectForAnswer(index, input.message);
-				if (!needsModel(input.message, chunks)) {
-					return new Response('Local answer is sufficient', { status: 400 });
-				}
+				const chunks = getModelChunks(index, verified.sources ?? []);
 				const settings = (await getChatRuntimeConfig()).settings;
 				const answer = await fetchModelAnswer(
 					input.message,
@@ -164,8 +165,10 @@ export const Route = createFileRoute('/api/chat-stream')({
 						gemini: settings.geminiDailyLimit,
 						groq: settings.groqDailyLimit,
 					},
+					settings.disabledProviders,
 				);
 				if (!answer) {
+					await releaseChatReservation(input.id);
 					return new Response('All model providers unavailable', {
 						status: 502,
 					});
@@ -176,11 +179,16 @@ export const Route = createFileRoute('/api/chat-stream')({
 					answer: answer.reply.answer,
 					sources: answer.reply.sources.map((source) => source.url),
 					provider: answer.name,
+					unverified: answer.reply.unverified,
 				});
-				setCachedAnswer(
-					answerCacheKey(input.message, input.history),
-					answer.reply,
-				);
+				// Never cache an answer whose citations had to be repaired — a
+				// poisoned answer must not be served to later visitors for 24h.
+				if (!answer.reply.unverified) {
+					setCachedAnswer(
+						answerCacheKey(input.message, input.history),
+						answer.reply,
+					);
+				}
 
 				const stream = new ReadableStream<Uint8Array>({
 					start(controller) {

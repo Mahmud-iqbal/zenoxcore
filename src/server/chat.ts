@@ -7,8 +7,8 @@ import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
 import {
 	answerCacheKey,
+	enabledProviders,
 	getCachedAnswer,
-	getModelProviders,
 } from '@/server/chat-model';
 import {
 	buildChunks,
@@ -24,6 +24,7 @@ import {
 	normalize,
 	search,
 	searchScored,
+	selectForAnswer,
 	wasUnanswered,
 } from '@/server/chat-search';
 import {
@@ -224,6 +225,20 @@ export async function getChatIndex() {
 	return getIndex();
 }
 
+/** Rebuild the exact model context chosen when the answer was reserved. */
+export function getModelChunks(
+	index: ChatIndex,
+	sources: string[],
+): ChatChunk[] {
+	const bySource = new Map<string, ChatChunk>();
+	for (const chunk of index.chunks) {
+		if (!bySource.has(chunk.source)) bySource.set(chunk.source, chunk);
+	}
+	return sources
+		.map((source) => bySource.get(source))
+		.filter((chunk): chunk is ChatChunk => Boolean(chunk));
+}
+
 const LEAD_TERMS: Record<string, string[]> = {
 	sales: [
 		'price',
@@ -274,6 +289,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			config = {
 				settings: {
 					geminiEnabled: false,
+					disabledProviders: [],
 					dailyModelLimit: 0,
 					geminiDailyLimit: 0,
 					groqDailyLimit: 0,
@@ -285,7 +301,8 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// questions; everything else falls through to weighted search.
 		const intent = findIntent(data.message, config.intents);
 		const canUseModel =
-			getModelProviders().length > 0 && config.settings.geminiEnabled;
+			enabledProviders(config.settings.disabledProviders).length > 0 &&
+			config.settings.geminiEnabled;
 		let usedToday = 0;
 		if (canUseModel) {
 			// Advisory only — the stream endpoint reserves the slot atomically.
@@ -308,9 +325,13 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			if (cached) {
 				reply = cached;
 			} else if (usedToday < config.settings.dailyModelLimit) {
+				// Choose the model context here, once. The stream endpoint reuses
+				// exactly these sources from the reserved row instead of re-ranking
+				// with a different algorithm and rejecting the stream.
+				const modelChunks = selectForAnswer(index, data.message);
 				reply = {
 					answer: '',
-					sources: chunks.slice(0, 5).map((chunk) => ({
+					sources: modelChunks.map((chunk) => ({
 						url: chunk.source,
 						label: labelFromChunk(chunk),
 						excerpt: excerptFromChunk(chunk),
@@ -475,7 +496,7 @@ export const verifyStreamRequest = createServerOnlyFn(
 		id: string;
 		token: string;
 		fingerprint: string;
-	}): Promise<{ ok: boolean; reason?: string }> => {
+	}): Promise<{ ok: boolean; reason?: string; sources?: string[] }> => {
 		if (!streamTokenMatches(input.token, input.id, input.fingerprint)) {
 			return { ok: false, reason: 'Invalid stream token' };
 		}
@@ -501,11 +522,29 @@ export const verifyStreamRequest = createServerOnlyFn(
 			if (claimed.count !== 1) {
 				return { ok: false, reason: 'Question is not awaiting an answer' };
 			}
+			const row = await db.chatQuestion.findUnique({
+				where: { id: input.id },
+				select: { sources: true },
+			});
+			return { ok: true, sources: row?.sources ?? [] };
 		} catch (error) {
 			console.warn('[chat] could not verify stream request', error);
 			return { ok: false, reason: 'Verification failed' };
 		}
-		return { ok: true };
+	},
+);
+
+/** A stream that failed before producing an answer must not stay claimed. */
+export const releaseChatReservation = createServerOnlyFn(
+	async (id: string): Promise<void> => {
+		try {
+			await db.chatQuestion.updateMany({
+				where: { id, source: 'model:claimed', answer: '' },
+				data: { source: 'model:failed' },
+			});
+		} catch (error) {
+			console.warn('[chat] could not release stream reservation', error);
+		}
 	},
 );
 
@@ -516,6 +555,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 		answer: string;
 		sources: string[];
 		provider?: string;
+		unverified?: boolean;
 	}): Promise<void> => {
 		try {
 			await db.chatQuestion.update({
@@ -523,7 +563,11 @@ export const finalizeChatAnswer = createServerOnlyFn(
 				data: {
 					answer: input.answer.slice(0, 2000),
 					sources: input.sources.slice(0, 5),
-					source: input.provider ? `model:${input.provider}` : 'model',
+					source: input.provider
+						? `model:${input.provider}${input.unverified ? ':unverified' : ''}`
+						: input.unverified
+							? 'model:unverified'
+							: 'model',
 					unanswered: false,
 				},
 			});
