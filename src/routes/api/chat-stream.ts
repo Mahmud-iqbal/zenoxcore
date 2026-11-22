@@ -9,7 +9,7 @@ import {
 	parseModelReply,
 	setCachedAnswer,
 } from '@/server/chat-model';
-import { type ChatReply, selectForAnswer } from '@/server/chat-search';
+import type { ChatReply } from '@/server/chat-search';
 import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 
 const streamSchema = z.object({
@@ -133,7 +133,8 @@ export const Route = createFileRoute('/api/chat-stream')({
 				// Dynamic import keeps Prisma and the index out of the client bundle.
 				const {
 					getChatIndex,
-					needsModel,
+					getModelChunks,
+					releaseChatReservation,
 					finalizeChatAnswer,
 					verifyStreamRequest,
 					streamFingerprint,
@@ -149,11 +150,10 @@ export const Route = createFileRoute('/api/chat-stream')({
 						status: 403,
 					});
 				}
+				// Reuse the exact context chosen by answerQuestion — re-ranking here
+				// could disagree with the reservation decision and waste the slot.
 				const index = await getChatIndex();
-				const chunks = selectForAnswer(index, input.message);
-				if (!needsModel(input.message, chunks)) {
-					return new Response('Local answer is sufficient', { status: 400 });
-				}
+				const chunks = getModelChunks(index, verified.sources ?? []);
 				const settings = (await getChatRuntimeConfig()).settings;
 				const answer = await fetchModelAnswer(
 					input.message,
@@ -166,6 +166,7 @@ export const Route = createFileRoute('/api/chat-stream')({
 					},
 				);
 				if (!answer) {
+					await releaseChatReservation(input.id);
 					return new Response('All model providers unavailable', {
 						status: 502,
 					});
