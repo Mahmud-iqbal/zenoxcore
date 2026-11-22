@@ -39,8 +39,16 @@ function SubscribersPage() {
 						</p>
 					</div>
 					<Badge variant='outline' className='shrink-0'>
-						{subscribers.filter((s) => !s.unsubscribedAt).length} active /{' '}
-						{subscribers.length} total
+						{
+							subscribers.filter((s) => s.verifiedAt && !s.unsubscribedAt)
+								.length
+						}{' '}
+						active /{' '}
+						{
+							subscribers.filter((s) => !s.verifiedAt && !s.unsubscribedAt)
+								.length
+						}{' '}
+						pending / {subscribers.length} total
 					</Badge>
 				</div>
 
@@ -76,10 +84,18 @@ function SubscribersPage() {
 										<TableCell>
 											<Badge
 												variant={
-													subscriber.unsubscribedAt ? 'secondary' : 'default'
+													subscriber.unsubscribedAt
+														? 'secondary'
+														: subscriber.verifiedAt
+															? 'default'
+															: 'outline'
 												}
 											>
-												{subscriber.unsubscribedAt ? 'Unsubscribed' : 'Active'}
+												{subscriber.unsubscribedAt
+													? 'Unsubscribed'
+													: subscriber.verifiedAt
+														? 'Active'
+														: 'Pending'}
 											</Badge>
 										</TableCell>
 									</TableRow>
