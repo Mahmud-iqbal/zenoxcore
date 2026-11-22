@@ -45,6 +45,20 @@ describe('renderMarkdown sanitization', () => {
 		expect(html).not.toContain('data:');
 	});
 
+	test('rejects data URIs hidden behind whitespace or entities', () => {
+		const payload = 'data:image/svg+xml;base64,PHN2Zz4=';
+		const variants = [
+			`<img src=" ${payload}" />`,
+			`<img src="&#32;${payload}" />`,
+			`<img src="\t${payload}" />`,
+			`<img src="data:IMAGE/SVG+XML;base64,PHN2Zz4=" />`,
+		];
+
+		for (const variant of variants) {
+			expect(renderMarkdown(variant)).not.toContain('data:');
+		}
+	});
+
 	test('keeps heading ids used by the table of contents', () => {
 		const html = renderMarkdown('## Getting started');
 

@@ -7,6 +7,29 @@
 import sanitizeHtml from 'sanitize-html';
 import { renderArticleHtml } from '@/components/pages/blog/markdown-syntax';
 
+/**
+ * Only inline raster images may use a `data:` URI. Normalize before testing:
+ * sanitize-html strips leading control characters/entities when it checks a
+ * scheme, so a raw `startsWith('data:')` can be bypassed with a leading space,
+ * tab or `&#32;` — the scheme is then allowed but the raster check never fires.
+ */
+function safeImageSrc(value: string): string {
+	const normalized = value
+		.split('')
+		.filter((char) => char.charCodeAt(0) > 0x20)
+		.join('')
+		.toLowerCase();
+	if (!normalized.startsWith('data:')) return value;
+	if (
+		/^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/]+={0,2}$/.test(
+			normalized,
+		)
+	) {
+		return normalized;
+	}
+	return '';
+}
+
 const ALLOWED_TAGS = [
 	...sanitizeHtml.defaults.allowedTags,
 	'img',
@@ -65,11 +88,7 @@ export function renderMarkdown(markdown: string): string {
 				tagName: 'img',
 				attribs: {
 					...attribs,
-					src:
-						attribs.src?.startsWith('data:') &&
-						!/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(attribs.src)
-							? ''
-							: (attribs.src ?? ''),
+					src: safeImageSrc(attribs.src ?? ''),
 					loading: 'lazy',
 					decoding: 'async',
 				},
