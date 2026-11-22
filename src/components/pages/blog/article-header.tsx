@@ -67,6 +67,8 @@ export function ArticleHeader({
 				</h1>
 				<UpdatedByline post={post} />
 
+				<CoverImage post={post} />
+
 				<div className='mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-border py-3 text-xs text-muted-foreground'>
 					<Badge variant='outline' className='gap-2 bg-card/60 px-3 py-1'>
 						<span className='size-2 rounded-full bg-chart-1' aria-hidden />
@@ -77,8 +79,6 @@ export function ArticleHeader({
 						<ShareButtons title={post.title} path={path} compact />
 					</div>
 				</div>
-
-				<CoverImage post={post} />
 			</div>
 		</header>
 	);
