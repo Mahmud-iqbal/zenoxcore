@@ -14,12 +14,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { recordPostView } from '@/server/posts';
 import { ArticleHeader } from './article-header';
+import { CommentSection } from './comment-section';
 import { PostCard } from './post-card';
 import { ReadingProgress } from './reading-progress';
 import { ShareButtons } from './share-buttons';
 import { TableOfContents } from './table-of-contents';
 import {
 	BLOG_AUTHOR,
+	type CommentView,
 	extractHeadings,
 	formatPostDate,
 	type PostDetail,
@@ -81,9 +83,11 @@ function AuthorLine({ post }: { post: PostDetail }) {
 export function PostDetailPage({
 	post,
 	related,
+	comments,
 }: {
 	post: PostDetail;
 	related: PostSummary[];
+	comments: CommentView[];
 }) {
 	const headings = [
 		...extractHeadings(post.bodyHtml),
@@ -237,6 +241,8 @@ export function PostDetailPage({
 						</div>
 					</aside>
 				</div>
+
+				<CommentSection postId={post.id} comments={comments} />
 
 				{related.length ? (
 					<section className='border-t border-border py-16 lg:py-20'>

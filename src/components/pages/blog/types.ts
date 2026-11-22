@@ -93,6 +93,14 @@ export type PostDetail = PostSummary & {
 	focusKeyword: string | null;
 };
 
+/** An approved guest comment, safe to render on a public article page. */
+export type CommentView = {
+	id: string;
+	authorName: string;
+	body: string;
+	createdAt: string;
+};
+
 export type PostHeading = { id: string; text: string; level: 2 | 3 };
 
 export type PaginatedPosts = {

@@ -8,6 +8,7 @@ import {
 	faqPageSchema,
 	pageSeo,
 } from '@/lib/seo';
+import { listApprovedComments } from '@/server/comments';
 import { getPublishedPostBySlug } from '@/server/posts';
 
 export const Route = createFileRoute('/_public/blog/$slug')({
@@ -24,7 +25,10 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 				statusCode: 301,
 			});
 		}
-		return result;
+		const comments = await listApprovedComments({
+			data: { postId: result.post.id },
+		});
+		return { ...result, comments };
 	},
 	head: ({ loaderData }) => {
 		const result = loaderData;
@@ -104,6 +108,6 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 });
 
 function PostRoute() {
-	const { post, related } = Route.useLoaderData();
-	return <PostDetailPage post={post} related={related} />;
+	const { post, related, comments } = Route.useLoaderData();
+	return <PostDetailPage post={post} related={related} comments={comments} />;
 }
