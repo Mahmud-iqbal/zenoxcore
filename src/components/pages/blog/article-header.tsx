@@ -1,5 +1,6 @@
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
+import { Image } from '@unpic/react';
 import { formatDistanceToNow } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { ShareButtons } from './share-buttons';
@@ -35,11 +36,16 @@ function UpdatedByline({ post }: { post: PostDetail }) {
 function CoverImage({ post }: { post: PostDetail }) {
 	if (!post.coverImage) return null;
 	return (
-		<img
-			src={post.coverImage}
-			alt={post.coverImageAlt ?? post.title}
-			className='mt-7 aspect-video w-full rounded-2xl border border-border bg-muted object-cover sm:aspect-3/1'
-		/>
+		<div className='mt-7 aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted sm:aspect-3/1'>
+			<Image
+				src={post.coverImage}
+				alt={post.coverImageAlt ?? post.title}
+				layout='fullWidth'
+				loading='eager'
+				fetchPriority='high'
+				className='h-full w-full object-cover'
+			/>
+		</div>
 	);
 }
 

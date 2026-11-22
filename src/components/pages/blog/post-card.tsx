@@ -1,5 +1,6 @@
 import { IconArrowUpRight, IconClock } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
+import { Image } from '@unpic/react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { POST_CATEGORY_LABELS, type PostSummary } from './types';
@@ -20,9 +21,10 @@ export function PostCard({
 			<Card className='h-full gap-0 overflow-hidden border-border py-0 hover:border-primary/50'>
 				<div className='relative aspect-[4/3] overflow-hidden bg-muted'>
 					{post.coverImage ? (
-						<img
+						<Image
 							src={post.coverImage}
 							alt={post.coverImageAlt ?? post.title}
+							layout='fullWidth'
 							loading='lazy'
 							className='h-full w-full object-cover'
 						/>
