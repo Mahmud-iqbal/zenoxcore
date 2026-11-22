@@ -53,11 +53,7 @@ export function ArticleHeader({
 	return (
 		<header data-reveal className='pt-10 pb-8 lg:pt-14 lg:pb-12'>
 			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
-				<span
-					className='block h-0.5 w-16 rounded-full bg-primary'
-					aria-hidden
-				/>
-				<h1 className='mt-6 max-w-4xl font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl'>
+				<h1 className='max-w-4xl font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl'>
 					{post.title}
 				</h1>
 				<UpdatedByline post={post} />
