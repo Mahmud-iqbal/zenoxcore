@@ -1,6 +1,7 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { isAllowedChatHost } from '@/lib/chat';
+import { redactPii } from '@/lib/pii';
 import { getChatRuntimeConfig } from '@/server/chat-admin';
 import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
@@ -372,7 +373,7 @@ export const logChatQuestion = createServerOnlyFn(
 		try {
 			const row = await db.chatQuestion.create({
 				data: {
-					question: entry.question.slice(0, 500),
+					question: redactPii(entry.question).slice(0, 500),
 					answer: entry.answer.slice(0, 2000),
 					sources: entry.sources.slice(0, 5),
 					path: entry.path?.slice(0, 300) ?? null,
