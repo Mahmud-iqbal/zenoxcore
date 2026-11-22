@@ -39,7 +39,7 @@ type ShareButtonsProps = {
 
 type Common = ShareButtonsProps & { url: string };
 
-const VARIANTS = [1, 2, 3, 4] as const;
+const VARIANTS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const SHARE_VARIANT_EVENT = 'zenox:share-variant';
 
 function useShareVariant() {
@@ -379,6 +379,267 @@ function PopoverMenu({
 }
 
 /* -------------------------------------------------------------------------- */
+/* 5. Segmented group — one bordered control with divided cells              */
+/* -------------------------------------------------------------------------- */
+function SegmentedGroup({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const cell =
+		'inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+	const divided = `${cell} border-r border-border`;
+
+	return (
+		<div className='flex flex-wrap items-center gap-2'>
+			<ShareLabel compact={compact} />
+			<div className='inline-flex items-center rounded-full border border-border bg-card p-0.5 shadow-xs'>
+				<a
+					href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on Facebook'
+					className={divided}
+				>
+					<IconBrandFacebook className='size-4' aria-hidden />
+				</a>
+				<a
+					href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on X'
+					className={divided}
+				>
+					<IconBrandX className='size-4' aria-hidden />
+				</a>
+				<a
+					href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on LinkedIn'
+					className={divided}
+				>
+					<IconBrandLinkedin className='size-4' aria-hidden />
+				</a>
+				<a
+					href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on WhatsApp'
+					className={divided}
+				>
+					<IconBrandWhatsapp className='size-4' aria-hidden />
+				</a>
+				<button
+					type='button'
+					onClick={copy}
+					aria-label={copied ? 'Link copied' : 'Copy link'}
+					className={cell}
+				>
+					{copied ? (
+						<IconCheck className='size-4 text-primary' aria-hidden />
+					) : (
+						<IconLink className='size-4' aria-hidden />
+					)}
+				</button>
+			</div>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Labeled cards — small icon + name tiles                                 */
+/* -------------------------------------------------------------------------- */
+function LabeledCards({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const card =
+		'inline-flex items-center gap-2 rounded-xl border border-border bg-card px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+	const label = (text: string) =>
+		compact ? null : <span className='whitespace-nowrap'>{text}</span>;
+
+	return (
+		<div className='flex flex-wrap items-center gap-2'>
+			<a
+				href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on X'
+				className={card}
+			>
+				<IconBrandX className='size-4 text-muted-foreground' aria-hidden />
+				{label('X')}
+			</a>
+			<a
+				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on LinkedIn'
+				className={card}
+			>
+				<IconBrandLinkedin
+					className='size-4 text-muted-foreground'
+					aria-hidden
+				/>
+				{label('LinkedIn')}
+			</a>
+			<a
+				href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on Facebook'
+				className={card}
+			>
+				<IconBrandFacebook
+					className='size-4 text-muted-foreground'
+					aria-hidden
+				/>
+				{label('Facebook')}
+			</a>
+			<button
+				type='button'
+				onClick={copy}
+				aria-label={copied ? 'Link copied' : 'Copy link'}
+				className={card}
+			>
+				{copied ? (
+					<IconCheck className='size-4 text-primary' aria-hidden />
+				) : (
+					<IconLink className='size-4 text-muted-foreground' aria-hidden />
+				)}
+				{label(copied ? 'Copied' : 'Copy link')}
+			</button>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Text links — minimal inline text, no icons or borders                   */
+/* -------------------------------------------------------------------------- */
+function TextLinks({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const link =
+		'text-xs text-muted-foreground transition-colors hover:text-primary hover:underline focus-visible:outline-none';
+	const dot = <span aria-hidden>·</span>;
+
+	return (
+		<div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
+			{compact ? null : (
+				<span className='mr-1 text-xs font-medium text-muted-foreground'>
+					Share:
+				</span>
+			)}
+			<a
+				href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				className={link}
+			>
+				X
+			</a>
+			{dot}
+			<a
+				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				className={link}
+			>
+				LinkedIn
+			</a>
+			{dot}
+			<a
+				href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				className={link}
+			>
+				Facebook
+			</a>
+			{dot}
+			<button type='button' onClick={copy} className={link}>
+				{copied ? 'Copied' : 'Copy link'}
+			</button>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. Copy first — prominent copy action, providers tucked underneath         */
+/* -------------------------------------------------------------------------- */
+function CopyFirst({
+	title,
+	url,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const mini =
+		'inline-flex size-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+	return (
+		<div className='flex flex-col gap-2'>
+			<Button onClick={copy} size='sm' className='gap-2'>
+				{copied ? (
+					<IconCheck className='size-4' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+				{copied ? 'Link copied' : 'Copy link'}
+			</Button>
+			<div className='flex flex-wrap items-center gap-2'>
+				<span className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>
+					or share on
+				</span>
+				<a
+					href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on X'
+					className={mini}
+				>
+					<IconBrandX className='size-3.5' aria-hidden />
+				</a>
+				<a
+					href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on LinkedIn'
+					className={mini}
+				>
+					<IconBrandLinkedin className='size-3.5' aria-hidden />
+				</a>
+				<a
+					href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+					target='_blank'
+					rel='noreferrer'
+					aria-label='Share on Facebook'
+					className={mini}
+				>
+					<IconBrandFacebook className='size-3.5' aria-hidden />
+				</a>
+				<a
+					href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}
+					aria-label='Share by email'
+					className={mini}
+				>
+					<IconMail className='size-3.5' aria-hidden />
+				</a>
+			</div>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Preview plumbing — removed together with the unused variants               */
 /* -------------------------------------------------------------------------- */
 function VariantSwitcher({
@@ -436,6 +697,18 @@ export function ShareButtons({
 			) : null}
 			{variant === 4 ? (
 				<PopoverMenu {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 5 ? (
+				<SegmentedGroup {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 6 ? (
+				<LabeledCards {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 7 ? (
+				<TextLinks {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 8 ? (
+				<CopyFirst {...common} copied={copied} copy={copy} />
 			) : null}
 			{compact ? <VariantSwitcher variant={variant} onChange={select} /> : null}
 		</>
