@@ -1,5 +1,6 @@
 import { render } from '@react-email/render';
 import { Resend } from 'resend';
+import { NewsletterActivation } from '@/emails/newsletter-activation';
 import { NewsletterConfirmation } from '@/emails/newsletter-confirmation';
 import { site } from '@/lib/site';
 
@@ -54,6 +55,20 @@ export async function sendEmail({
 
 	if (error) return { ok: false, reason: error.message };
 	return { ok: true };
+}
+
+/** Send the activation link that must be clicked before joining the list. */
+export async function sendActivationEmail(
+	to: string,
+	verificationToken: string,
+) {
+	const confirmUrl = `${site.url}/confirm?token=${encodeURIComponent(verificationToken)}`;
+
+	return sendEmail({
+		to,
+		subject: `Confirm your ${site.name} newsletter subscription`,
+		template: <NewsletterActivation confirmUrl={confirmUrl} />,
+	});
 }
 
 /** Send a confirmation email with a personal unsubscribe link. */
