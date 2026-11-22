@@ -3,7 +3,7 @@ import {
 	streamFingerprint,
 	streamToken,
 	streamTokenMatches,
-} from '@/server/chat';
+} from '@/server/chat-token';
 
 afterEach(() => {
 	setSystemTime();
