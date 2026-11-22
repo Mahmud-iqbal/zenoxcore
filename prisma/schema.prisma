@@ -148,6 +148,11 @@ model ChatSetting {
   dailyModelLimit  Int      @default(20)
   geminiDailyLimit Int      @default(15)
   groqDailyLimit   Int      @default(15)
+  /// UTC day (YYYY-MM-DD) the counters below apply to.
+  usageDay         String   @default("")
+  modelUsed        Int      @default(0)
+  geminiUsed       Int      @default(0)
+  groqUsed         Int      @default(0)
   updatedAt        DateTime @updatedAt
 
   @@map("chat_setting")

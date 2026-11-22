@@ -1,4 +1,9 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import {
+	createHash,
+	createHmac,
+	randomUUID,
+	timingSafeEqual,
+} from 'node:crypto';
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { isAllowedChatHost } from '@/lib/chat';
@@ -38,43 +43,168 @@ type ChatAnswerResponse = ChatReply & {
 	streamToken?: string;
 };
 
-/** Bind a streamed answer to the question row issued by answerQuestion. */
-const streamToken = (id: string) =>
-	createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? 'zenox-core-dev')
-		.update(id)
-		.digest('base64url');
+const STREAM_TOKEN_TTL = 10 * 60 * 1000;
+let signingSecret: string | undefined;
 
-function streamTokenMatches(id: string, token: string): boolean {
-	const expected = Buffer.from(streamToken(id));
-	const actual = Buffer.from(token);
+function streamSecret(): string {
+	if (signingSecret) return signingSecret;
+	const configured = process.env.BETTER_AUTH_SECRET?.trim();
+	if (configured) {
+		signingSecret = configured;
+		return signingSecret;
+	}
+	if (process.env.NODE_ENV === 'production') {
+		throw new Error('BETTER_AUTH_SECRET is required in production');
+	}
+	// Ephemeral per-process fallback keeps local development usable without
+	// shipping a publicly known signing key. Tokens never survive a restart.
+	signingSecret = randomUUID();
+	console.warn(
+		'[chat] BETTER_AUTH_SECRET is unset; stream tokens are process-local',
+	);
+	return signingSecret;
+}
+
+/** A stable fingerprint of the exact question a token was issued for. */
+export function streamFingerprint(
+	message: string,
+	history?: { role: 'user' | 'assistant'; content: string }[],
+): string {
+	return createHash('sha256')
+		.update(message)
+		.update('\n')
+		.update(JSON.stringify(history ?? []))
+		.digest('hex');
+}
+
+/**
+ * Signed, short-lived token binding a stream to one exact question. The id
+ * alone was not enough: a valid token could replay against a different message
+ * and overwrite another row's stored answer.
+ */
+export function streamToken(id: string, fingerprint: string): string {
+	const payload = `${id}.${fingerprint}.${Date.now() + STREAM_TOKEN_TTL}`;
+	const signature = createHmac('sha256', streamSecret())
+		.update(payload)
+		.digest('base64url');
+	return `${Buffer.from(payload).toString('base64url')}.${signature}`;
+}
+
+export function streamTokenMatches(
+	token: string,
+	id: string,
+	fingerprint: string,
+): boolean {
+	const [encoded, signature] = token.split('.');
+	if (!encoded || !signature) return false;
+	const payload = Buffer.from(encoded, 'base64url').toString();
+	const parts = payload.split('.');
+	if (parts.length !== 3) return false;
+	const [tokenId, tokenFingerprint, expiresAt] = parts;
+	if (tokenId !== id || tokenFingerprint !== fingerprint) return false;
+	if (!/^\d+$/.test(expiresAt) || Date.now() > Number(expiresAt)) return false;
+	const expected = createHmac('sha256', streamSecret())
+		.update(payload)
+		.digest();
+	const actual = Buffer.from(signature, 'base64url');
 	return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-/** Only answers that were actually streamed to completion spend the budget. */
-async function modelCallsToday(): Promise<number> {
-	const startOfDay = new Date();
-	startOfDay.setHours(0, 0, 0, 0);
-	return db.chatQuestion.count({
-		where: {
-			source: { startsWith: 'model' },
-			answer: { not: '' },
-			createdAt: { gte: startOfDay },
-		},
-	});
+type ModelLimits = { total: number; gemini: number; groq: number };
+
+const utcDay = () => new Date().toISOString().slice(0, 10);
+const startOfUtcDay = () => new Date(`${utcDay()}T00:00:00.000Z`);
+
+/** Current counter values. An error or a stale day means "no calls left". */
+async function getModelUsage(): Promise<{
+	model: number;
+	gemini: number;
+	groq: number;
+}> {
+	try {
+		const row = await db.chatSetting.findUnique({
+			where: { id: 'singleton' },
+			select: {
+				usageDay: true,
+				modelUsed: true,
+				geminiUsed: true,
+				groqUsed: true,
+			},
+		});
+		if (!row || row.usageDay !== utcDay()) {
+			return { model: 0, gemini: 0, groq: 0 };
+		}
+		return {
+			model: row.modelUsed,
+			gemini: row.geminiUsed,
+			groq: row.groqUsed,
+		};
+	} catch {
+		return { model: Number.POSITIVE_INFINITY, gemini: 0, groq: 0 };
+	}
 }
+
+/**
+ * Atomically consume one model call from the day's quota. A single conditional
+ * UPDATE serializes concurrent requests and multiple instances; there is no
+ * read-then-write window before the paid provider call.
+ */
+export const consumeModelBudget = createServerOnlyFn(
+	async (provider: string, limits: ModelLimits): Promise<boolean> => {
+		const day = utcDay();
+		const isGemini = provider === 'gemini' ? 1 : 0;
+		const isGroq = provider === 'groq' ? 1 : 0;
+		try {
+			const updated = await db.$executeRaw`
+				UPDATE "chat_setting"
+				SET "usageDay" = ${day},
+				    "modelUsed" = CASE WHEN "usageDay" = ${day}
+				                       THEN "modelUsed" + 1 ELSE 1 END,
+				    "geminiUsed" = CASE WHEN ${isGemini}::int = 1
+				                        THEN CASE WHEN "usageDay" = ${day}
+				                                  THEN "geminiUsed" + 1 ELSE 1 END
+				                        ELSE "geminiUsed" END,
+				    "groqUsed" = CASE WHEN ${isGroq}::int = 1
+				                      THEN CASE WHEN "usageDay" = ${day}
+				                                THEN "groqUsed" + 1 ELSE 1 END
+				                      ELSE "groqUsed" END
+				WHERE "id" = 'singleton'
+				  AND (CASE WHEN "usageDay" = ${day} THEN "modelUsed" ELSE 0 END) < ${limits.total}
+				  AND (${isGemini}::int = 0 OR (CASE WHEN "usageDay" = ${day} THEN "geminiUsed" ELSE 0 END) < ${limits.gemini})
+				  AND (${isGroq}::int = 0 OR (CASE WHEN "usageDay" = ${day} THEN "groqUsed" ELSE 0 END) < ${limits.groq})
+			`;
+			return updated === 1;
+		} catch (error) {
+			console.warn('[chat] could not reserve model budget', error);
+			return false;
+		}
+	},
+);
+
+/** Give a slot back when a provider fails before producing an answer. */
+export const refundModelBudget = createServerOnlyFn(
+	async (provider: string): Promise<void> => {
+		try {
+			await db.$executeRaw`
+				UPDATE "chat_setting"
+				SET "modelUsed" = GREATEST("modelUsed" - 1, 0),
+				    "geminiUsed" = GREATEST("geminiUsed" - ${provider === 'gemini' ? 1 : 0}, 0),
+				    "groqUsed" = GREATEST("groqUsed" - ${provider === 'groq' ? 1 : 0}, 0)
+				WHERE "id" = 'singleton' AND "usageDay" = ${utcDay()}
+			`;
+		} catch (error) {
+			console.warn('[chat] could not refund model budget', error);
+		}
+	},
+);
 
 /** Calls today for one provider, e.g. "gemini" or "groq". */
 export const providerCallsToday = createServerOnlyFn(
 	async (provider: string): Promise<number> => {
-		const startOfDay = new Date();
-		startOfDay.setHours(0, 0, 0, 0);
-		return db.chatQuestion.count({
-			where: {
-				source: `model:${provider}`,
-				answer: { not: '' },
-				createdAt: { gte: startOfDay },
-			},
-		});
+		const usage = await getModelUsage();
+		if (provider === 'gemini') return usage.gemini;
+		if (provider === 'groq') return usage.groq;
+		return usage.model;
 	},
 );
 
@@ -222,11 +352,8 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			getModelProviders().length > 0 && config.settings.geminiEnabled;
 		let usedToday = 0;
 		if (canUseModel) {
-			try {
-				usedToday = await modelCallsToday();
-			} catch {
-				usedToday = config.settings.dailyModelLimit;
-			}
+			// Advisory only — the stream endpoint reserves the slot atomically.
+			usedToday = (await getModelUsage()).model;
 		}
 		const scored =
 			!intent && canUseModel ? searchScored(index, data.message) : null;
@@ -281,7 +408,14 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			// The streaming placeholder has no answer of its own. Keep the local
 			// result so the widget can recover if the model stream fails.
 			...(reply.stream ? { fallback: localFind(chunks) } : {}),
-			...(reply.stream && id ? { streamToken: streamToken(id) } : {}),
+			...(reply.stream && id
+				? {
+						streamToken: streamToken(
+							id,
+							streamFingerprint(data.message, data.history),
+						),
+					}
+				: {}),
 			leadKind,
 			id: id ?? undefined,
 		};
@@ -395,16 +529,18 @@ export const trackChatClick = createServerFn({ method: 'POST' })
 	});
 
 /**
- * Re-check admin settings, the daily budget and the reserved question row
- * before the stream endpoint spends model quota. The token proves the id was
- * issued by answerQuestion, so callers cannot overwrite unrelated rows.
+ * Re-check admin settings and atomically claim the reserved question row
+ * before the stream endpoint spends model quota. The signed token binds both
+ * the question id and the exact message/history it was issued for, and the
+ * conditional UPDATE makes the reservation single-use.
  */
 export const verifyStreamRequest = createServerOnlyFn(
 	async (input: {
 		id: string;
 		token: string;
+		fingerprint: string;
 	}): Promise<{ ok: boolean; reason?: string }> => {
-		if (!streamTokenMatches(input.id, input.token)) {
+		if (!streamTokenMatches(input.token, input.id, input.fingerprint)) {
 			return { ok: false, reason: 'Invalid stream token' };
 		}
 		let config: Awaited<ReturnType<typeof getChatRuntimeConfig>>;
@@ -417,14 +553,16 @@ export const verifyStreamRequest = createServerOnlyFn(
 			return { ok: false, reason: 'Model answers are disabled' };
 		}
 		try {
-			if ((await modelCallsToday()) >= config.settings.dailyModelLimit) {
-				return { ok: false, reason: 'Daily model limit reached' };
-			}
-			const row = await db.chatQuestion.findUnique({
-				where: { id: input.id },
-				select: { source: true, answer: true },
+			const claimed = await db.chatQuestion.updateMany({
+				where: {
+					id: input.id,
+					source: 'model',
+					answer: '',
+					createdAt: { gte: startOfUtcDay() },
+				},
+				data: { source: 'model:claimed' },
 			});
-			if (!row || row.source !== 'model' || row.answer !== '') {
+			if (claimed.count !== 1) {
 				return { ok: false, reason: 'Question is not awaiting an answer' };
 			}
 		} catch (error) {
