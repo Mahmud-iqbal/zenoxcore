@@ -19,6 +19,8 @@ export type LegalSection = {
 export type LegalDocument = {
 	title: string;
 	description: string;
+	/** Draft documents show a prominent review notice until legal signs off. */
+	draft?: boolean;
 	updated: string;
 	contactTitle: string;
 	contactText: string;
@@ -30,6 +32,7 @@ export const LEGAL_CONTACT_EMAIL = site.email;
 
 export const terms: LegalDocument = {
 	title: 'Terms of Service',
+	draft: true,
 	description:
 		'The terms that govern your use of the ZenoxCore website and services.',
 	updated: '27 October 2026',
@@ -334,6 +337,7 @@ export const terms: LegalDocument = {
 
 export const privacy: LegalDocument = {
 	title: 'Privacy Policy',
+	draft: true,
 	description:
 		'How ZenoxCore collects, uses and protects your personal information.',
 	updated: '27 October 2026',

@@ -1,4 +1,5 @@
 import {
+	IconAlertTriangle,
 	IconArrowRight,
 	IconCheck,
 	IconFileText,
@@ -145,6 +146,24 @@ export function LegalPage({ document }: { document: LegalDocument }) {
 					</div>
 				</div>
 			</section>
+
+			{document.draft ? (
+				<div className='border-b border-amber-500/30 bg-amber-500/10'>
+					<div className='container mx-auto px-4 py-4'>
+						<p className='flex items-start gap-3 text-sm leading-relaxed text-amber-200'>
+							<IconAlertTriangle
+								className='mt-0.5 size-4 shrink-0'
+								aria-hidden
+							/>
+							<span>
+								<strong>Draft — for legal review.</strong> This document is
+								placeholder text and is not legal advice. Do not rely on it
+								until it has been reviewed and replaced with final wording.
+							</span>
+						</p>
+					</div>
+				</div>
+			) : null}
 
 			{/* Document body */}
 			<section className='bg-background py-16 lg:py-24'>
