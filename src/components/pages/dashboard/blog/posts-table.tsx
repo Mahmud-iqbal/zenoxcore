@@ -100,6 +100,15 @@ export function PostsTable({
 		});
 	};
 
+	// Raw hrefs must keep the active filters for new-tab/copy-link/crawlers.
+	const pageHref = (target: number) => {
+		const params = new URLSearchParams();
+		params.set('page', String(target));
+		if (q) params.set('q', q);
+		if (status) params.set('status', status);
+		return `?${params.toString()}`;
+	};
+
 	const clearFilters = () => {
 		setSearch('');
 		void router.navigate({ to: '/dashboard/blog', search: {} });
@@ -326,7 +335,7 @@ export function PostsTable({
 								<PaginationContent>
 									<PaginationItem>
 										<PaginationPrevious
-											href={`?page=${Math.max(1, page - 1)}`}
+											href={pageHref(Math.max(1, page - 1))}
 											onClick={goTo(Math.max(1, page - 1))}
 											disabled={page <= 1}
 										/>
@@ -339,7 +348,7 @@ export function PostsTable({
 										) : (
 											<PaginationItem key={item}>
 												<PaginationLink
-													href={`?page=${item}`}
+													href={pageHref(item)}
 													onClick={goTo(item)}
 													isActive={item === page}
 												>
@@ -350,7 +359,7 @@ export function PostsTable({
 									)}
 									<PaginationItem>
 										<PaginationNext
-											href={`?page=${Math.min(totalPages, page + 1)}`}
+											href={pageHref(Math.min(totalPages, page + 1))}
 											onClick={goTo(Math.min(totalPages, page + 1))}
 											disabled={page >= totalPages}
 										/>

@@ -220,7 +220,22 @@ model Post {
   reviewedAt DateTime?
   sources    Json?
 
+  aliases PostSlugAlias[]
+
   @@index([status, publishedAt])
   @@index([category])
   @@map("post")
+}
+
+/// Old slugs of published posts. The public route 301s these to the current
+/// URL so inbound links, feeds and citations keep working after a rename.
+model PostSlugAlias {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+  @@map("post_slug_alias")
 }

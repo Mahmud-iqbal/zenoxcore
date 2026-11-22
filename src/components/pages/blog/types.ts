@@ -141,6 +141,8 @@ export function formatPostDate(iso: string): string {
 		day: 'numeric',
 		month: 'short',
 		year: 'numeric',
+		// Keep server and client in sync regardless of the visitor's timezone.
+		timeZone: 'UTC',
 	});
 }
 

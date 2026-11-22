@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { PostDetailPage } from '@/components/pages/blog/post-detail';
 import { POST_CATEGORY_LABELS } from '@/components/pages/blog/types';
 import { NotFoundPage } from '@/components/pages/not-found';
@@ -17,6 +17,13 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 			data: { slug: params.slug },
 		});
 		if (!result) throw notFound();
+		if (result.redirectTo) {
+			throw redirect({
+				to: '/blog/$slug',
+				params: { slug: result.redirectTo },
+				statusCode: 301,
+			});
+		}
 		return result;
 	},
 	head: ({ loaderData }) => {

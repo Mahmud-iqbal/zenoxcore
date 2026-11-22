@@ -106,10 +106,11 @@ export function PostDetailPage({
 	];
 	const path = `/blog/${post.slug}`;
 	const section = POST_CATEGORY_LABELS[post.category];
+	// Compare UTC date prefixes, not locale-dependent toDateString() output —
+	// the latter can differ between the server and the visitor's browser.
 	const wasUpdated = Boolean(
 		post.publishedAt &&
-			new Date(post.updatedAt).toDateString() !==
-				new Date(post.publishedAt).toDateString(),
+			post.updatedAt.slice(0, 10) !== post.publishedAt.slice(0, 10),
 	);
 
 	// Count one view per browser session; bots that don't run JS are skipped.

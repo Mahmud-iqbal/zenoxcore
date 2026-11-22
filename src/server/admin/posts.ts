@@ -166,10 +166,30 @@ export const getAdminPost = createServerFn({ method: 'GET' })
 const createSchema = postSchema;
 const updateSchema = postSchema.extend({ id: z.string().uuid() });
 
+/** A slug must be unique across both live posts and retired aliases. */
+async function slugIsTaken(
+	slug: string,
+	exceptPostId?: string,
+): Promise<boolean> {
+	const [post, alias] = await Promise.all([
+		db.post.findFirst({
+			where: { slug, ...(exceptPostId ? { id: { not: exceptPostId } } : {}) },
+			select: { id: true },
+		}),
+		db.postSlugAlias.findUnique({ where: { slug }, select: { id: true } }),
+	]);
+	return Boolean(post || alias);
+}
+
 export const createPost = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => createSchema.parse(input))
 	.handler(async ({ data }) => {
 		await requireSession();
+		if (await slugIsTaken(data.slug)) {
+			throw new Error(
+				`The slug "${data.slug}" is already in use. Choose another.`,
+			);
+		}
 		await db.post.create({
 			data: {
 				...toData(data),
@@ -187,9 +207,16 @@ export const updatePost = createServerFn({ method: 'POST' })
 		const { id, ...values } = data;
 		const existing = await db.post.findUnique({
 			where: { id },
-			select: { publishedAt: true },
+			select: { slug: true, publishedAt: true },
 		});
 		if (!existing) throw new Error('Post not found');
+
+		const slugChanged = values.slug !== existing.slug;
+		if (slugChanged && (await slugIsTaken(values.slug, id))) {
+			throw new Error(
+				`The slug "${values.slug}" is already in use. Choose another.`,
+			);
+		}
 
 		// Saving status from the editor must stamp the date too, otherwise the
 		// article renders "Draft" in place of its published date.
@@ -197,6 +224,15 @@ export const updatePost = createServerFn({ method: 'POST' })
 			values.status === 'published' && !existing.publishedAt
 				? { publishedAt: new Date() }
 				: {};
+
+		// Published URLs must keep working: keep the old slug as a 301 alias.
+		if (slugChanged && existing.publishedAt) {
+			await db.postSlugAlias.upsert({
+				where: { slug: existing.slug },
+				create: { slug: existing.slug, postId: id },
+				update: { postId: id },
+			});
+		}
 
 		await db.post.update({
 			where: { id },
@@ -245,6 +281,7 @@ export const setPostFeatured = createServerFn({ method: 'POST' })
 			where: { id: data.id },
 			data: { featured: data.featured },
 		});
+		invalidateChatIndex();
 		return { ok: true };
 	});
 

@@ -56,6 +56,16 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 		});
 	};
 
+	// Keep filters in the raw href too: new-tab clicks, copied links and
+	// crawlers don't go through goTo().
+	const pageHref = (page: number) => {
+		const params = new URLSearchParams();
+		params.set('page', String(page));
+		if (query.category) params.set('category', query.category);
+		if (query.q) params.set('q', query.q);
+		return `?${params.toString()}`;
+	};
+
 	return (
 		<main className='section-light bg-background pt-16 pb-24 lg:pt-20 lg:pb-32'>
 			<h1 className='sr-only'>Blog — ZenoxCore</h1>
@@ -246,7 +256,7 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 									<PaginationItem>
 										<PaginationPrevious
 											iconOnly
-											href={`?page=${Math.max(1, posts.page - 1)}`}
+											href={pageHref(Math.max(1, posts.page - 1))}
 											onClick={goTo(Math.max(1, posts.page - 1))}
 											disabled={posts.page <= 1}
 										/>
@@ -259,7 +269,7 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 										) : (
 											<PaginationItem key={item}>
 												<PaginationLink
-													href={`?page=${item}`}
+													href={pageHref(item)}
 													onClick={goTo(item)}
 													isActive={item === posts.page}
 												>
@@ -271,7 +281,9 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 									<PaginationItem>
 										<PaginationNext
 											iconOnly
-											href={`?page=${Math.min(posts.totalPages, posts.page + 1)}`}
+											href={pageHref(
+												Math.min(posts.totalPages, posts.page + 1),
+											)}
 											onClick={goTo(Math.min(posts.totalPages, posts.page + 1))}
 											disabled={posts.page >= posts.totalPages}
 										/>

@@ -11,7 +11,7 @@ import {
 } from '@/components/pages/blog/types';
 import { db } from '@/server/db';
 import { renderMarkdown } from '@/server/markdown';
-import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
+import { rateLimited, requestIp, siteOriginAllowed } from '@/server/rate-limit';
 
 export const POSTS_PER_PAGE = 15;
 
@@ -70,6 +70,8 @@ const listSchema = z.object({
 	page: z.number().int().min(1).max(500).optional(),
 	category: z.enum(POST_CATEGORY_VALUES).optional(),
 	q: z.string().trim().max(100).optional(),
+	/** The hero post on page 1 is rendered separately; skip it in the grid. */
+	excludeSlug: z.string().trim().max(200).optional(),
 });
 
 export const getPublishedPosts = createServerFn({ method: 'GET' })
@@ -79,6 +81,7 @@ export const getPublishedPosts = createServerFn({ method: 'GET' })
 		const term = data.q?.trim();
 		const where = {
 			status: 'published' as const,
+			...(data.excludeSlug ? { slug: { not: data.excludeSlug } } : {}),
 			...(data.category ? { category: data.category } : {}),
 			...(term
 				? {
@@ -146,7 +149,7 @@ const viewSchema = z.object({ id: z.string().uuid() });
 export const recordPostView = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => viewSchema.parse(input))
 	.handler(async ({ data }) => {
-		if (!originAllowed()) return { ok: false };
+		if (!siteOriginAllowed()) return { ok: false };
 		if (rateLimited(`view:${requestIp()}`, 30)) return { ok: false };
 		await db.$executeRaw`UPDATE "post" SET "views" = "views" + 1 WHERE "id" = ${data.id}`;
 		return { ok: true };
@@ -162,11 +165,26 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 		}): Promise<{
 			post: PostDetail;
 			related: PostSummary[];
+			redirectTo?: string;
 		} | null> => {
-			const row = await db.post.findFirst({
+			let row = await db.post.findFirst({
 				where: { slug: data.slug, status: 'published' },
 			});
-			if (!row) return null;
+			let redirectTo: string | undefined;
+
+			// A renamed published post keeps its old URL as an alias.
+			if (!row) {
+				const alias = await db.postSlugAlias.findUnique({
+					where: { slug: data.slug },
+					select: { postId: true },
+				});
+				if (!alias) return null;
+				row = await db.post.findFirst({
+					where: { id: alias.postId, status: 'published' },
+				});
+				if (!row) return null;
+				redirectTo = row.slug;
+			}
 
 			// Rank related articles: same category counts most, then shared tags.
 			const candidates = await db.post.findMany({
@@ -219,6 +237,7 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 			return {
 				post,
 				related: relatedRows.map((item) => toSummary(item as SummaryRow)),
+				...(redirectTo ? { redirectTo } : {}),
 			};
 		},
 	);

@@ -45,39 +45,98 @@ function escapeHtml(value: string): string {
 	});
 }
 
-/** Pull `:::type` fences out so marked never sees them. */
-function extractBlocks(markdown: string): {
-	markdown: string;
-	blocks: CustomBlock[];
-} {
-	const lines = markdown.split('\n');
-	const out: string[] = [];
-	const blocks: CustomBlock[] = [];
-	let index = 0;
+type Segment =
+	| { kind: 'markdown'; value: string }
+	| { kind: 'block'; value: CustomBlock };
 
-	while (index < lines.length) {
-		const open = /^:::([\w-]+)(?:\s+(.*))?\s*$/.exec(lines[index]);
+/** Match the start of a ``` or ~~~ fence and return its marker and length. */
+function fenceMarker(line: string): { char: string; length: number } | null {
+	const match = /^\s*(`{3,}|~{3,})/.exec(line);
+	if (!match) return null;
+	return { char: match[1][0], length: match[1].length };
+}
+
+/**
+ * Split the article into markdown and callout segments. `:::` is only special
+ * outside fenced code blocks, and an unclosed fence is left as plain text.
+ * No placeholder tokens are used, so author text can never collide with one.
+ */
+function splitBlocks(markdown: string): Segment[] {
+	const lines = markdown.split('\n');
+	const segments: Segment[] = [];
+	let pending: string[] = [];
+	let fence: { char: string; length: number } | null = null;
+
+	const flushMarkdown = () => {
+		if (pending.length) {
+			segments.push({ kind: 'markdown', value: pending.join('\n') });
+			pending = [];
+		}
+	};
+
+	for (let index = 0; index < lines.length; index += 1) {
+		const line = lines[index];
+		const marker = fenceMarker(line);
+
+		if (marker) {
+			if (!fence) fence = marker;
+			else if (marker.char === fence.char && marker.length >= fence.length) {
+				fence = null;
+			}
+		}
+		if (fence) {
+			pending.push(line);
+			continue;
+		}
+
+		const open = /^:::([\w-]+)(?:\s+(.*))?\s*$/.exec(line);
 		if (!open || !BLOCK_TYPES.has(open[1].toLowerCase())) {
-			out.push(lines[index]);
-			index += 1;
+			pending.push(line);
 			continue;
 		}
 
 		const type = open[1].toLowerCase();
 		const title = (open[2] ?? '').trim();
 		const body: string[] = [];
+		let innerFence: { char: string; length: number } | null = null;
+		let closed = false;
 		index += 1;
-		while (index < lines.length && !/^:::\s*$/.test(lines[index])) {
-			body.push(lines[index]);
+
+		while (index < lines.length) {
+			const candidate = lines[index];
+			const inner = fenceMarker(candidate);
+			if (inner) {
+				if (!innerFence) innerFence = inner;
+				else if (
+					inner.char === innerFence.char &&
+					inner.length >= innerFence.length
+				) {
+					innerFence = null;
+				}
+			}
+			if (!innerFence && /^:::\s*$/.test(candidate)) {
+				closed = true;
+				break;
+			}
+			body.push(candidate);
 			index += 1;
 		}
-		if (index < lines.length) index += 1; // consume the closing fence
 
-		blocks.push({ type, title, body: body.join('\n') });
-		out.push(`\n\nZENOX_BLOCK_${blocks.length - 1}\n\n`);
+		if (!closed) {
+			// Not a real callout — put the original lines back untouched.
+			pending.push(`:::${open[1]}${title ? ` ${title}` : ''}`, ...body);
+			continue;
+		}
+
+		flushMarkdown();
+		segments.push({
+			kind: 'block',
+			value: { type, title, body: body.join('\n') },
+		});
 	}
 
-	return { markdown: out.join('\n'), blocks };
+	flushMarkdown();
+	return segments;
 }
 
 function renderBlock(block: CustomBlock): string {
@@ -152,13 +211,13 @@ function styleStepHeadings(html: string): string {
 
 /** Full article HTML — still needs sanitizing before it reaches visitors. */
 export function renderArticleHtml(markdown: string): string {
-	const { markdown: cleaned, blocks } = extractBlocks(markdown);
-	let html = marked.parse(cleaned) as string;
-
-	html = html.replace(/<p>\s*(ZENOX_BLOCK_\d+)\s*<\/p>/g, (_match, token) => {
-		const index = Number(String(token).replace('ZENOX_BLOCK_', ''));
-		return blocks[index] ? renderBlock(blocks[index]) : '';
-	});
+	let html = splitBlocks(markdown)
+		.map((segment) =>
+			segment.kind === 'markdown'
+				? (marked.parse(segment.value) as string)
+				: renderBlock(segment.value),
+		)
+		.join('');
 
 	html = addHeadingIds(html);
 	return styleStepHeadings(html);
