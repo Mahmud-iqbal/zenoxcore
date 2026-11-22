@@ -124,8 +124,10 @@ export function Work() {
 							</CarouselItem>
 						))}
 					</CarouselContent>
-					<CarouselPrevious />
-					<CarouselNext />
+					{/* loop:true means these are always scrollable. Pinning disabled
+					    keeps SSR and the first client render identical. */}
+					<CarouselPrevious disabled={false} />
+					<CarouselNext disabled={false} />
 				</Carousel>
 			</div>
 		</section>
