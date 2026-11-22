@@ -106,10 +106,9 @@ export function PostDetailPage({
 	];
 	const path = `/blog/${post.slug}`;
 	const section = POST_CATEGORY_LABELS[post.category];
-	// Compare UTC date prefixes, not locale-dependent toDateString() output —
-	// the latter can differ between the server and the visitor's browser.
-	const wasUpdated =
-		post.updatedAt.slice(0, 10) !== post.createdAt.slice(0, 10);
+	// Compare the full ISO timestamps, not just calendar dates: publishing a
+	// post on its creation day still counts as an update and should show it.
+	const wasUpdated = post.updatedAt !== post.createdAt;
 
 	// Count one view per browser session; bots that don't run JS are skipped.
 	useEffect(() => {
