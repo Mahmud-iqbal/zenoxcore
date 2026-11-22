@@ -3,6 +3,16 @@ import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
+	getPageItems,
+	Pagination,
+	PaginationContent,
+	PaginationEllipsis,
+	PaginationItem,
+	PaginationLink,
+	PaginationNext,
+	PaginationPrevious,
+} from '@/components/ui/pagination';
+import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -18,10 +28,18 @@ import {
 	TableRow,
 } from '@/components/ui/table';
 import { budgetOptions, serviceOptions } from '@/data/contact';
-import { getEnquiries, setEnquiryStatus } from '@/server/contact';
+import { getEnquiriesPage, setEnquiryStatus } from '@/server/contact';
 
 export const Route = createFileRoute('/dashboard/enquiries')({
-	loader: () => getEnquiries(),
+	validateSearch: (search: Record<string, unknown>) => {
+		const page = Number(search.page);
+		return {
+			page:
+				Number.isInteger(page) && page > 0 ? Math.min(page, 500) : undefined,
+		};
+	},
+	loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+	loader: ({ deps }) => getEnquiriesPage({ data: { page: deps.page } }),
 	component: EnquiriesPage,
 });
 
@@ -79,7 +97,7 @@ function StatusSelect({ id, status }: { id: string; status: string }) {
 }
 
 function EnquiriesPage() {
-	const enquiries = Route.useLoaderData();
+	const { items: enquiries, total, page, totalPages } = Route.useLoaderData();
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
@@ -93,7 +111,7 @@ function EnquiriesPage() {
 						</p>
 					</div>
 					<Badge variant='outline' className='shrink-0'>
-						{enquiries.length} total
+						{total} total
 					</Badge>
 				</div>
 
@@ -149,6 +167,41 @@ function EnquiriesPage() {
 						</Table>
 					)}
 				</div>
+
+				{totalPages > 1 ? (
+					<Pagination className='mt-6'>
+						<PaginationContent>
+							<PaginationItem>
+								<PaginationPrevious
+									href={`/dashboard/enquiries?page=${Math.max(1, page - 1)}`}
+									disabled={page <= 1}
+								/>
+							</PaginationItem>
+							{getPageItems(page, totalPages).map((item) =>
+								item === 'ellipsis-left' || item === 'ellipsis-right' ? (
+									<PaginationItem key={item}>
+										<PaginationEllipsis />
+									</PaginationItem>
+								) : (
+									<PaginationItem key={item}>
+										<PaginationLink
+											href={`/dashboard/enquiries?page=${item}`}
+											isActive={item === page}
+										>
+											{item}
+										</PaginationLink>
+									</PaginationItem>
+								),
+							)}
+							<PaginationItem>
+								<PaginationNext
+									href={`/dashboard/enquiries?page=${Math.min(totalPages, page + 1)}`}
+									disabled={page >= totalPages}
+								/>
+							</PaginationItem>
+						</PaginationContent>
+					</Pagination>
+				) : null}
 			</div>
 		</main>
 	);

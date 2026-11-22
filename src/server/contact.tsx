@@ -86,13 +86,45 @@ export const submitEnquiry = createServerFn({ method: 'POST' })
 		return { ok: true };
 	});
 
-/** All enquiries, newest first. Dashboard use only. */
+/** Recent enquiries for the dashboard overview. */
 export const getEnquiries = createServerFn({ method: 'GET' }).handler(
 	async () => {
 		await requireSession();
-		return db.enquiry.findMany({ orderBy: { createdAt: 'desc' } });
+		return db.enquiry.findMany({
+			orderBy: { createdAt: 'desc' },
+			take: 10,
+		});
 	},
 );
+
+const ENQUIRIES_PER_PAGE = 20;
+
+/** Paginated enquiries for the full dashboard table. */
+export const getEnquiriesPage = createServerFn({ method: 'GET' })
+	.validator((input: unknown) =>
+		z
+			.object({ page: z.number().int().min(1).max(500).optional() })
+			.parse(input ?? {}),
+	)
+	.handler(async ({ data }) => {
+		await requireSession();
+		const page = data.page ?? 1;
+		const [total, items] = await Promise.all([
+			db.enquiry.count(),
+			db.enquiry.findMany({
+				orderBy: { createdAt: 'desc' },
+				skip: (page - 1) * ENQUIRIES_PER_PAGE,
+				take: ENQUIRIES_PER_PAGE,
+			}),
+		]);
+		return {
+			items,
+			total,
+			page,
+			perPage: ENQUIRIES_PER_PAGE,
+			totalPages: Math.max(1, Math.ceil(total / ENQUIRIES_PER_PAGE)),
+		};
+	});
 
 /** Update an enquiry's pipeline status. Dashboard use only. */
 export const setEnquiryStatus = createServerFn({ method: 'POST' })
