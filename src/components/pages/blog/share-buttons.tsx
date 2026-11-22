@@ -39,7 +39,9 @@ type ShareButtonsProps = {
 
 type Common = ShareButtonsProps & { url: string };
 
-const VARIANTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+const VARIANTS = [
+	1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+] as const;
 const SHARE_VARIANT_EVENT = 'zenox:share-variant';
 
 function useShareVariant() {
@@ -923,6 +925,305 @@ function UrlBar({
 }
 
 /* -------------------------------------------------------------------------- */
+/* 13. Sticky bottom bar — share controls pinned to the viewport              */
+/* -------------------------------------------------------------------------- */
+function StickyBottomBar({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const item =
+		'inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+	const controls = (
+		<div className='flex flex-wrap items-center gap-2'>
+			{compact ? null : (
+				<span className='mr-1 text-xs font-medium text-muted-foreground'>
+					Share this article
+				</span>
+			)}
+			<a
+				href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on X'
+				aria-label='Share on X'
+				className={item}
+			>
+				<IconBrandX className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on LinkedIn'
+				aria-label='Share on LinkedIn'
+				className={item}
+			>
+				<IconBrandLinkedin className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on Facebook'
+				aria-label='Share on Facebook'
+				className={item}
+			>
+				<IconBrandFacebook className='size-4' aria-hidden />
+			</a>
+			<button
+				type='button'
+				onClick={copy}
+				title={copied ? 'Link copied' : 'Copy link'}
+				aria-label={copied ? 'Link copied' : 'Copy link'}
+				className={item}
+			>
+				{copied ? (
+					<IconCheck className='size-4 text-primary' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+			</button>
+		</div>
+	);
+
+	if (compact) {
+		return (
+			<div className='fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-border bg-card/95 px-4 py-2 shadow-lg backdrop-blur'>
+				{controls}
+			</div>
+		);
+	}
+
+	return controls;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 14. Ghost icons — borderless, tooltip-only controls                        */
+/* -------------------------------------------------------------------------- */
+function GhostIcons({
+	title,
+	url,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const ghost =
+		'inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+	return (
+		<div className='flex flex-wrap items-center gap-1'>
+			<a
+				href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on X'
+				aria-label='Share on X'
+				className={ghost}
+			>
+				<IconBrandX className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on LinkedIn'
+				aria-label='Share on LinkedIn'
+				className={ghost}
+			>
+				<IconBrandLinkedin className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on Facebook'
+				aria-label='Share on Facebook'
+				className={ghost}
+			>
+				<IconBrandFacebook className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`}
+				target='_blank'
+				rel='noreferrer'
+				title='Share on WhatsApp'
+				aria-label='Share on WhatsApp'
+				className={ghost}
+			>
+				<IconBrandWhatsapp className='size-4' aria-hidden />
+			</a>
+			<button
+				type='button'
+				onClick={copy}
+				title={copied ? 'Link copied' : 'Copy link'}
+				aria-label={copied ? 'Link copied' : 'Copy link'}
+				className={ghost}
+			>
+				{copied ? (
+					<IconCheck className='size-4 text-primary' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+			</button>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 15. Stacked list — full-width labeled rows in a card                       */
+/* -------------------------------------------------------------------------- */
+function StackedList({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const row =
+		'flex w-full items-center gap-3 px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none';
+	const icon = 'size-4 shrink-0 text-muted-foreground';
+
+	return (
+		<div className='w-full max-w-xs overflow-hidden rounded-xl border border-border bg-card'>
+			<button
+				type='button'
+				onClick={copy}
+				className={`${row} border-b border-border`}
+			>
+				{copied ? (
+					<IconCheck className={`${icon} text-primary`} aria-hidden />
+				) : (
+					<IconLink className={icon} aria-hidden />
+				)}
+				{compact ? null : <span>{copied ? 'Copied!' : 'Copy link'}</span>}
+			</button>
+			<a
+				href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				className={`${row} border-b border-border`}
+			>
+				<IconBrandX className={icon} aria-hidden />
+				{compact ? null : <span>Share on X</span>}
+			</a>
+			<a
+				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				className={`${row} border-b border-border`}
+			>
+				<IconBrandLinkedin className={icon} aria-hidden />
+				{compact ? null : <span>Share on LinkedIn</span>}
+			</a>
+			{compact ? null : (
+				<a
+					href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}
+					className={row}
+				>
+					<IconMail className={icon} aria-hidden />
+					<span>Share by email</span>
+				</a>
+			)}
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 16. Split button — copy action plus a provider dropdown segment            */
+/* -------------------------------------------------------------------------- */
+function SplitButton({
+	title,
+	url,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const [open, setOpen] = useState(false);
+	const menuItem =
+		'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none';
+
+	const nativeShare = async () => {
+		setOpen(false);
+		if (typeof navigator === 'undefined' || !('share' in navigator)) {
+			await copy();
+			return;
+		}
+		try {
+			await navigator.share({ title, url });
+		} catch {
+			// Dismissed — nothing more to do.
+		}
+	};
+
+	return (
+		<div className='relative inline-flex'>
+			<button
+				type='button'
+				onClick={copy}
+				className='inline-flex items-center gap-2 rounded-l-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+			>
+				{copied ? (
+					<IconCheck className='size-4' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+				{copied ? 'Copied' : 'Copy link'}
+			</button>
+			<button
+				type='button'
+				onClick={() => setOpen((value) => !value)}
+				aria-label='More share options'
+				aria-expanded={open}
+				className='inline-flex items-center rounded-r-full border-l border-primary-foreground/25 bg-primary px-2 text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+			>
+				<IconChevronDown className='size-4' aria-hidden />
+			</button>
+
+			{open ? (
+				<div
+					role='menu'
+					className='absolute right-0 z-50 mt-2 w-56 rounded-xl border border-border bg-popover p-1.5 shadow-lg'
+				>
+					<button
+						type='button'
+						role='menuitem'
+						onClick={() => void nativeShare()}
+						className={menuItem}
+					>
+						<IconShare className='size-4 text-muted-foreground' aria-hidden />
+						Share with your device
+					</button>
+					<XShareButton
+						url={url}
+						text={title}
+						role='menuitem'
+						className={menuItem}
+					>
+						<IconBrandX className='size-4 text-muted-foreground' aria-hidden />
+						Share on X
+					</XShareButton>
+					<LinkedinShareButton url={url} role='menuitem' className={menuItem}>
+						<IconBrandLinkedin
+							className='size-4 text-muted-foreground'
+							aria-hidden
+						/>
+						Share on LinkedIn
+					</LinkedinShareButton>
+					<FacebookShareButton url={url} role='menuitem' className={menuItem}>
+						<IconBrandFacebook
+							className='size-4 text-muted-foreground'
+							aria-hidden
+						/>
+						Share on Facebook
+					</FacebookShareButton>
+				</div>
+			) : null}
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Preview plumbing — removed together with the unused variants               */
 /* -------------------------------------------------------------------------- */
 function VariantSwitcher({
@@ -933,7 +1234,7 @@ function VariantSwitcher({
 	onChange: (next: number) => void;
 }) {
 	return (
-		<div className='fixed bottom-4 left-4 z-50 flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 shadow-lg backdrop-blur'>
+		<div className='fixed bottom-20 left-4 z-50 flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 shadow-lg backdrop-blur'>
 			<span className='px-2 text-xs font-semibold text-muted-foreground'>
 				Share
 			</span>
@@ -1004,6 +1305,18 @@ export function ShareButtons({
 			) : null}
 			{variant === 12 ? (
 				<UrlBar {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 13 ? (
+				<StickyBottomBar {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 14 ? (
+				<GhostIcons {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 15 ? (
+				<StackedList {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 16 ? (
+				<SplitButton {...common} copied={copied} copy={copy} />
 			) : null}
 			{compact ? <VariantSwitcher variant={variant} onChange={select} /> : null}
 		</>
