@@ -162,11 +162,26 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 		}): Promise<{
 			post: PostDetail;
 			related: PostSummary[];
+			redirectTo?: string;
 		} | null> => {
-			const row = await db.post.findFirst({
+			let row = await db.post.findFirst({
 				where: { slug: data.slug, status: 'published' },
 			});
-			if (!row) return null;
+			let redirectTo: string | undefined;
+
+			// A renamed published post keeps its old URL as an alias.
+			if (!row) {
+				const alias = await db.postSlugAlias.findUnique({
+					where: { slug: data.slug },
+					select: { postId: true },
+				});
+				if (!alias) return null;
+				row = await db.post.findFirst({
+					where: { id: alias.postId, status: 'published' },
+				});
+				if (!row) return null;
+				redirectTo = row.slug;
+			}
 
 			// Rank related articles: same category counts most, then shared tags.
 			const candidates = await db.post.findMany({
@@ -219,6 +234,7 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 			return {
 				post,
 				related: relatedRows.map((item) => toSummary(item as SummaryRow)),
+				...(redirectTo ? { redirectTo } : {}),
 			};
 		},
 	);
