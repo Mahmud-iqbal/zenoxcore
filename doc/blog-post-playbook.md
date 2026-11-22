@@ -179,19 +179,15 @@ A practical tip.
 :::warning A site is never "finished"
 A caution.
 :::
-
-:::stats
-
-- 9+ | Years building websites
-- 120+ | Projects shipped
-- 98% | Client retention
-- 3.4x | Average ROI
-  :::
 ```
 
 `:::note`, `:::tip`, `:::warning` and `:::stats` are the only block types.
 A title after the block name is optional. In `:::stats`, each row is
 `value | label`.
+
+Do **not** add a `:::stats` block by default. Only use it when an article has
+its own verified figures to show; repeating the site-wide numbers in every
+post adds noise and goes stale.
 
 ### Style rules
 

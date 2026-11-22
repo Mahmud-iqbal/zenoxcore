@@ -1,9 +1,4 @@
-import {
-	IconArrowLeft,
-	IconChevronRight,
-	IconExternalLink,
-	IconMail,
-} from '@tabler/icons-react';
+import { IconExternalLink, IconMail } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import {
@@ -18,6 +13,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { recordPostView } from '@/server/posts';
+import { ArticleHeader } from './article-header';
 import { PostCard } from './post-card';
 import { ReadingProgress } from './reading-progress';
 import { ShareButtons } from './share-buttons';
@@ -26,7 +22,6 @@ import {
 	BLOG_AUTHOR,
 	extractHeadings,
 	formatPostDate,
-	POST_CATEGORY_LABELS,
 	type PostDetail,
 	type PostSummary,
 	slugify,
@@ -40,20 +35,14 @@ function authorHostname(url: string) {
 	}
 }
 
-function AuthorLine({
-	post,
-	large = false,
-}: {
-	post: PostDetail;
-	large?: boolean;
-}) {
+function AuthorLine({ post }: { post: PostDetail }) {
 	const name = post.authorName || BLOG_AUTHOR.name;
 	const role = post.authorRole || BLOG_AUTHOR.role;
 
 	return (
 		<div className='flex flex-wrap items-center gap-x-6 gap-y-3'>
 			<div className='flex items-center gap-3'>
-				<Avatar className={large ? 'size-10 bg-black' : 'size-9 bg-black'}>
+				<Avatar className='size-9 bg-black'>
 					<AvatarImage src='/logo.png' alt='' className='object-contain p-1' />
 					<AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
 						{name.slice(0, 2).toUpperCase()}
@@ -105,10 +94,6 @@ export function PostDetailPage({
 		})),
 	];
 	const path = `/blog/${post.slug}`;
-	const section = POST_CATEGORY_LABELS[post.category];
-	// Compare the full ISO timestamps, not just calendar dates: publishing a
-	// post on its creation day still counts as an update and should show it.
-	const wasUpdated = post.updatedAt !== post.createdAt;
 
 	// Count one view per browser session; bots that don't run JS are skipped.
 	useEffect(() => {
@@ -126,115 +111,7 @@ export function PostDetailPage({
 		<>
 			<ReadingProgress />
 			<article className='section-light bg-background'>
-				{/* Article header */}
-				<header data-reveal className='pt-12 pb-10 lg:pt-16 lg:pb-14'>
-					<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
-						<nav
-							aria-label='Breadcrumb'
-							className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'
-						>
-							<Link to='/' className='hover:text-primary'>
-								Home
-							</Link>
-							<IconChevronRight className='size-3' aria-hidden />
-							<Link
-								to='/blog'
-								search={{ page: 1 }}
-								className='hover:text-primary'
-							>
-								Blog
-							</Link>
-							<IconChevronRight className='size-3' aria-hidden />
-							<Link
-								to='/blog'
-								search={{ page: 1, category: post.category }}
-								className='hover:text-primary'
-							>
-								{section}
-							</Link>
-							<IconChevronRight className='size-3' aria-hidden />
-							<span className='max-w-52 truncate text-foreground/80'>
-								{post.title}
-							</span>
-						</nav>
-
-						<div className='mt-6 flex flex-wrap items-center justify-between gap-4'>
-							<Link
-								to='/blog'
-								search={{ page: 1 }}
-								className='inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary'
-							>
-								<IconArrowLeft className='size-4' aria-hidden />
-								All articles
-							</Link>
-							<ShareButtons title={post.title} path={path} compact />
-						</div>
-
-						{post.coverImage ? (
-							<img
-								src={post.coverImage}
-								alt={post.coverImageAlt ?? post.title}
-								className='mt-8 aspect-video md:aspect-21/9 w-full rounded-2xl border border-border bg-muted object-cover'
-							/>
-						) : null}
-
-						<div className='mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground'>
-							<Link
-								to='/blog'
-								search={{ page: 1, category: post.category }}
-								className='hover:text-primary'
-							>
-								<Badge
-									variant='outline'
-									className='gap-2 bg-card/60 px-3 py-1 backdrop-blur'
-								>
-									<span
-										className='size-2 rounded-full bg-chart-1'
-										aria-hidden
-									/>
-									{section}
-								</Badge>
-							</Link>
-							<span>{formatPostDate(post.createdAt)}</span>
-							{wasUpdated ? (
-								<>
-									<span className='size-1 rounded-full bg-border' aria-hidden />
-									<span>Updated {formatPostDate(post.updatedAt)}</span>
-								</>
-							) : null}
-							<span className='size-1 rounded-full bg-border' aria-hidden />
-							<span>{post.readingMinutes} min read</span>
-						</div>
-
-						<h1 className='mt-5 font-heading text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl'>
-							{post.title}
-						</h1>
-						{post.excerpt ? (
-							<p className='mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
-								{post.excerpt}
-							</p>
-						) : null}
-
-						{post.tags.length ? (
-							<div className='mt-6 flex flex-wrap gap-2'>
-								{post.tags.map((tag) => (
-									<Link
-										key={tag}
-										to='/blog'
-										search={{ page: 1, q: tag }}
-										className='rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary'
-									>
-										{tag}
-									</Link>
-								))}
-							</div>
-						) : null}
-
-						<div className='mt-10 border-t border-border pt-6'>
-							<AuthorLine post={post} large />
-						</div>
-					</div>
-				</header>
+				<ArticleHeader post={post} path={path} />
 
 				{headings.length > 0 ? (
 					<div className='container mx-auto px-4 pt-10 sm:px-6 lg:hidden'>

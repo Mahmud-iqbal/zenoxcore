@@ -1,5 +1,6 @@
 import { IconArrowRight, IconClock, IconSearch } from '@tabler/icons-react';
 import { Link, useRouter } from '@tanstack/react-router';
+import { Image } from '@unpic/react';
 import type { MouseEvent } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -82,9 +83,10 @@ export function BlogIndex({ data }: { data: BlogIndexData }) {
 								<div className='grid lg:grid-cols-[1.1fr_0.9fr]'>
 									<div className='relative min-h-64 overflow-hidden bg-muted lg:min-h-[28rem]'>
 										{featured.coverImage ? (
-											<img
+											<Image
 												src={featured.coverImage}
 												alt={featured.coverImageAlt ?? featured.title}
+												layout='fullWidth'
 												className='absolute inset-0 h-full w-full object-cover'
 											/>
 										) : (
