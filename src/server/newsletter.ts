@@ -33,17 +33,15 @@ export const subscribe = createServerFn({ method: 'POST' })
 			return { email, emailed: false };
 		}
 
-		const unsubscribeToken = existing?.unsubscribeToken ?? crypto.randomUUID();
-		if (existing) {
-			await db.subscriber.update({
-				where: { email },
-				data: { unsubscribedAt: null, unsubscribeToken },
-			});
-		} else {
-			await db.subscriber.create({
-				data: { email, unsubscribeToken },
-			});
-		}
+		// Always rotate the bearer token. A token that leaked once (an old email,
+		// a browser history entry) must not remain valid across resubscribes.
+		// upsert also removes the read-then-create race that could throw P2002.
+		const unsubscribeToken = crypto.randomUUID();
+		await db.subscriber.upsert({
+			where: { email },
+			create: { email, unsubscribeToken },
+			update: { unsubscribedAt: null, unsubscribeToken },
+		});
 
 		// An email failure should not undo a successful subscription.
 		const confirmation = await sendSubscribeConfirmation(
@@ -63,6 +61,7 @@ export const subscribe = createServerFn({ method: 'POST' })
 export const getSubscriberByToken = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => tokenSchema.parse(input))
 	.handler(async ({ data }) => {
+		if (rateLimited(`unsubscribe:${requestIp()}`, 20)) return null;
 		return db.subscriber.findUnique({
 			where: { unsubscribeToken: data.token },
 			select: { email: true, unsubscribedAt: true },
@@ -73,6 +72,9 @@ export const getSubscriberByToken = createServerFn({ method: 'POST' })
 export const unsubscribe = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => tokenSchema.parse(input))
 	.handler(async ({ data }) => {
+		if (rateLimited(`unsubscribe:${requestIp()}`, 20)) {
+			return { ok: false, email: null };
+		}
 		const subscriber = await db.subscriber.findUnique({
 			where: { unsubscribeToken: data.token },
 		});
@@ -93,6 +95,16 @@ export const unsubscribe = createServerFn({ method: 'POST' })
 export const getSubscribers = createServerFn({ method: 'GET' }).handler(
 	async () => {
 		await requireSession();
-		return db.subscriber.findMany({ orderBy: { createdAt: 'desc' } });
+		// Never serialize unsubscribeToken: it is the sole bearer credential for
+		// the unsubscribe links and must not reach the dashboard client.
+		return db.subscriber.findMany({
+			orderBy: { createdAt: 'desc' },
+			select: {
+				id: true,
+				email: true,
+				unsubscribedAt: true,
+				createdAt: true,
+			},
+		});
 	},
 );
