@@ -1,13 +1,32 @@
+/**
+ * Temporary preview playground for the share button redesign.
+ * Four variants live here so they can be compared via `?shareVariant=1|2|3|4`.
+ * Once one is chosen, the others and the switcher are removed.
+ */
 import {
 	IconBrandFacebook,
 	IconBrandLinkedin,
 	IconBrandWhatsapp,
 	IconBrandX,
 	IconCheck,
+	IconChevronDown,
 	IconLink,
 	IconMail,
+	IconShare,
 } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+	EmailIcon,
+	EmailShareButton,
+	FacebookIcon,
+	FacebookShareButton,
+	LinkedinIcon,
+	LinkedinShareButton,
+	WhatsappIcon,
+	WhatsappShareButton,
+	XIcon,
+	XShareButton,
+} from 'react-share';
 import { Button } from '@/components/ui/button';
 import { site } from '@/lib/site';
 
@@ -18,108 +37,407 @@ type ShareButtonsProps = {
 	compact?: boolean;
 };
 
-const brandButton =
-	'inline-flex size-9 shrink-0 items-center justify-center rounded-full border text-white shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+type Common = ShareButtonsProps & { url: string };
+
+const VARIANTS = [1, 2, 3, 4] as const;
+const SHARE_VARIANT_EVENT = 'zenox:share-variant';
+
+function useShareVariant() {
+	const [variant, setVariant] = useState<number>(1);
+
+	useEffect(() => {
+		const raw = new URLSearchParams(window.location.search).get('shareVariant');
+		const parsed = Number(raw);
+		if (VARIANTS.includes(parsed as (typeof VARIANTS)[number])) {
+			setVariant(parsed);
+		}
+		const sync = (event: Event) =>
+			setVariant((event as CustomEvent<number>).detail);
+		window.addEventListener(SHARE_VARIANT_EVENT, sync);
+		return () => window.removeEventListener(SHARE_VARIANT_EVENT, sync);
+	}, []);
+
+	const select = (next: number) => {
+		const url = new URL(window.location.href);
+		url.searchParams.set('shareVariant', String(next));
+		window.history.replaceState(null, '', url);
+		window.dispatchEvent(
+			new CustomEvent(SHARE_VARIANT_EVENT, { detail: next }),
+		);
+		setVariant(next);
+	};
+
+	return { variant, select };
+}
+
+function useCopy(url: string) {
+	const [copied, setCopied] = useState(false);
+	const copy = async () => {
+		try {
+			await navigator.clipboard.writeText(url);
+			setCopied(true);
+			window.setTimeout(() => setCopied(false), 2000);
+		} catch {
+			// Clipboard may be unavailable (insecure context) — leave state as-is.
+		}
+	};
+	return { copied, copy };
+}
+
+function ShareLabel({ compact }: { compact?: boolean }) {
+	if (compact) return null;
+	return (
+		<span className='mr-1 text-sm font-medium text-muted-foreground'>
+			Share this article
+		</span>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. Brand circles — colored react-share icons                               */
+/* -------------------------------------------------------------------------- */
+function BrandCircles({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const iconSize = compact ? 32 : 36;
+	const round =
+		'rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none transition-opacity hover:opacity-80';
+
+	return (
+		<div className='flex flex-wrap items-center gap-2'>
+			<ShareLabel compact={compact} />
+			<FacebookShareButton
+				url={url}
+				aria-label='Share on Facebook'
+				className={round}
+			>
+				<FacebookIcon size={iconSize} />
+			</FacebookShareButton>
+			<XShareButton
+				url={url}
+				text={title}
+				aria-label='Share on X'
+				className={round}
+			>
+				<XIcon size={iconSize} />
+			</XShareButton>
+			<LinkedinShareButton
+				url={url}
+				aria-label='Share on LinkedIn'
+				className={round}
+			>
+				<LinkedinIcon size={iconSize} />
+			</LinkedinShareButton>
+			<WhatsappShareButton
+				url={url}
+				message={title}
+				aria-label='Share on WhatsApp'
+				className={round}
+			>
+				<WhatsappIcon size={iconSize} />
+			</WhatsappShareButton>
+			<EmailShareButton
+				url={url}
+				subject={title}
+				body={url}
+				aria-label='Share by email'
+				className={round}
+			>
+				<EmailIcon size={iconSize} />
+			</EmailShareButton>
+			<button
+				type='button'
+				onClick={copy}
+				aria-label={copied ? 'Link copied' : 'Copy link'}
+				className='inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+			>
+				{copied ? (
+					<IconCheck className='size-4 text-primary' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+			</button>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Monochrome chips — one neutral treatment, brand icons on hover          */
+/* -------------------------------------------------------------------------- */
+function MonochromeChips({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const link =
+		'inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+	const sizing = compact ? 'size-9' : 'h-9 px-3';
+
+	return (
+		<div className='flex flex-wrap items-center gap-2'>
+			<ShareLabel compact={compact} />
+			<a
+				href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on Facebook'
+				className={`${link} ${sizing}`}
+			>
+				<IconBrandFacebook className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on X'
+				className={`${link} ${sizing}`}
+			>
+				<IconBrandX className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on LinkedIn'
+				className={`${link} ${sizing}`}
+			>
+				<IconBrandLinkedin className='size-4' aria-hidden />
+			</a>
+			<a
+				href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`}
+				target='_blank'
+				rel='noreferrer'
+				aria-label='Share on WhatsApp'
+				className={`${link} ${sizing}`}
+			>
+				<IconBrandWhatsapp className='size-4' aria-hidden />
+			</a>
+			<button
+				type='button'
+				onClick={copy}
+				aria-label={copied ? 'Link copied' : 'Copy link'}
+				className={`${link} ${sizing}`}
+			>
+				{copied ? (
+					<IconCheck className='size-4 text-primary' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+			</button>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Native first — Web Share API with copy fallback                         */
+/* -------------------------------------------------------------------------- */
+function NativeFirst({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const [canShare, setCanShare] = useState(false);
+
+	useEffect(() => {
+		setCanShare(typeof navigator !== 'undefined' && 'share' in navigator);
+	}, []);
+
+	const share = async () => {
+		if (canShare) {
+			try {
+				await navigator.share({ title, url });
+				return;
+			} catch {
+				// User dismissed the sheet — fall through to copying the link.
+			}
+		}
+		await copy();
+	};
+
+	return (
+		<div className='flex flex-wrap items-center gap-2'>
+			<Button onClick={share} size='sm' className='gap-2'>
+				<IconShare className='size-4' aria-hidden />
+				{compact ? 'Share' : 'Share this article'}
+			</Button>
+			<Button
+				variant='outline'
+				size={compact ? 'icon' : 'sm'}
+				onClick={copy}
+				aria-label={copied ? 'Link copied' : 'Copy link'}
+				className={compact ? 'size-8' : ''}
+			>
+				{copied ? (
+					<IconCheck className='size-4 text-primary' aria-hidden />
+				) : (
+					<IconLink className='size-4' aria-hidden />
+				)}
+				{!compact ? (copied ? 'Copied' : 'Copy link') : null}
+			</Button>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Popover menu — one trigger, full option list                            */
+/* -------------------------------------------------------------------------- */
+function PopoverMenu({
+	title,
+	url,
+	compact,
+	copied,
+	copy,
+}: Common & { copied: boolean; copy: () => void }) {
+	const [open, setOpen] = useState(false);
+	const item =
+		'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none';
+
+	return (
+		<div className='relative'>
+			<Button
+				variant='outline'
+				size='sm'
+				onClick={() => setOpen((value) => !value)}
+				aria-expanded={open}
+				aria-haspopup='menu'
+				className='gap-2'
+			>
+				<IconShare className='size-4' aria-hidden />
+				{compact ? 'Share' : 'Share this article'}
+				<IconChevronDown className='size-3.5' aria-hidden />
+			</Button>
+
+			{open ? (
+				<div
+					role='menu'
+					className='absolute right-0 z-50 mt-2 w-56 rounded-xl border border-border bg-popover p-1.5 shadow-lg'
+				>
+					<button
+						type='button'
+						role='menuitem'
+						onClick={() => {
+							void copy();
+							setOpen(false);
+						}}
+						className={item}
+					>
+						<IconLink className='size-4 text-muted-foreground' aria-hidden />
+						{copied ? 'Copied!' : 'Copy link'}
+					</button>
+					<XShareButton url={url} text={title} role='menuitem' className={item}>
+						<IconBrandX className='size-4 text-muted-foreground' aria-hidden />
+						Share on X
+					</XShareButton>
+					<LinkedinShareButton url={url} role='menuitem' className={item}>
+						<IconBrandLinkedin
+							className='size-4 text-muted-foreground'
+							aria-hidden
+						/>
+						Share on LinkedIn
+					</LinkedinShareButton>
+					<FacebookShareButton url={url} role='menuitem' className={item}>
+						<IconBrandFacebook
+							className='size-4 text-muted-foreground'
+							aria-hidden
+						/>
+						Share on Facebook
+					</FacebookShareButton>
+					<WhatsappShareButton
+						url={url}
+						message={title}
+						role='menuitem'
+						className={item}
+					>
+						<IconBrandWhatsapp
+							className='size-4 text-muted-foreground'
+							aria-hidden
+						/>
+						Share on WhatsApp
+					</WhatsappShareButton>
+					<EmailShareButton
+						url={url}
+						subject={title}
+						body={url}
+						role='menuitem'
+						className={item}
+					>
+						<IconMail className='size-4 text-muted-foreground' aria-hidden />
+						Share by email
+					</EmailShareButton>
+				</div>
+			) : null}
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Preview plumbing — removed together with the unused variants               */
+/* -------------------------------------------------------------------------- */
+function VariantSwitcher({
+	variant,
+	onChange,
+}: {
+	variant: number;
+	onChange: (next: number) => void;
+}) {
+	return (
+		<div className='fixed bottom-4 left-4 z-50 flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 shadow-lg backdrop-blur'>
+			<span className='px-2 text-xs font-semibold text-muted-foreground'>
+				Share
+			</span>
+			{VARIANTS.map((value) => (
+				<button
+					key={value}
+					type='button'
+					onClick={() => onChange(value)}
+					aria-label={`Preview share variant ${value}`}
+					aria-pressed={variant === value}
+					className={`size-7 rounded-full text-xs font-semibold transition-colors ${
+						variant === value
+							? 'bg-primary text-primary-foreground'
+							: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+					}`}
+				>
+					{value}
+				</button>
+			))}
+		</div>
+	);
+}
 
 export function ShareButtons({
 	title,
 	path,
 	compact = false,
 }: ShareButtonsProps) {
-	const [copied, setCopied] = useState(false);
 	const url = `${site.url}${path}`;
-	const encodedUrl = encodeURIComponent(url);
-	const encodedTitle = encodeURIComponent(title);
-
-	const copy = async () => {
-		await navigator.clipboard.writeText(url);
-		setCopied(true);
-		window.setTimeout(() => setCopied(false), 2000);
-	};
+	const { copied, copy } = useCopy(url);
+	const { variant, select } = useShareVariant();
+	const common: Common = { title, path, url, compact };
 
 	return (
-		<div className='flex flex-wrap items-center gap-2'>
-			{!compact ? (
-				<span className='mr-1 text-sm font-medium text-muted-foreground'>
-					Share this article
-				</span>
+		<>
+			{variant === 1 ? (
+				<BrandCircles {...common} copied={copied} copy={copy} />
 			) : null}
-
-			<a
-				href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
-				target='_blank'
-				rel='noreferrer'
-				className={`${brandButton} border-[#1877F2] bg-[#1877F2] hover:bg-[#1877F2]/90`}
-				aria-label='Share on Facebook'
-			>
-				<IconBrandFacebook className='size-4' aria-hidden />
-			</a>
-			<a
-				href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
-				target='_blank'
-				rel='noreferrer'
-				className={`${brandButton} border-black bg-black hover:bg-black/85`}
-				aria-label='Share on X'
-			>
-				<IconBrandX className='size-4' aria-hidden />
-			</a>
-			<a
-				href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
-				target='_blank'
-				rel='noreferrer'
-				className={`${brandButton} border-[#0A66C2] bg-[#0A66C2] hover:bg-[#0A66C2]/90`}
-				aria-label='Share on LinkedIn'
-			>
-				<IconBrandLinkedin className='size-4' aria-hidden />
-			</a>
-			<a
-				href={`https://wa.me/?text=${encodedTitle}%20${encodedUrl}`}
-				target='_blank'
-				rel='noreferrer'
-				className={`${brandButton} border-[#25D366] bg-[#25D366] hover:bg-[#25D366]/90`}
-				aria-label='Share on WhatsApp'
-			>
-				<IconBrandWhatsapp className='size-4' aria-hidden />
-			</a>
-			<a
-				href={`mailto:?subject=${encodedTitle}&body=${encodedUrl}`}
-				className={`${brandButton} border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
-				aria-label='Share by email'
-			>
-				<IconMail className='size-4' aria-hidden />
-			</a>
-
-			{compact ? (
-				<Button
-					type='button'
-					variant='outline'
-					size='icon'
-					className='size-9 rounded-full'
-					onClick={copy}
-					aria-label={copied ? 'Link copied' : 'Copy link'}
-				>
-					{copied ? (
-						<IconCheck className='size-4 text-primary' aria-hidden />
-					) : (
-						<IconLink className='size-4' aria-hidden />
-					)}
-				</Button>
-			) : (
-				<Button
-					type='button'
-					variant='outline'
-					size='sm'
-					className='rounded-full'
-					onClick={copy}
-				>
-					{copied ? (
-						<IconCheck className='size-4 text-primary' aria-hidden />
-					) : (
-						<IconLink className='size-4' aria-hidden />
-					)}
-					{copied ? 'Copied' : 'Copy link'}
-				</Button>
-			)}
-		</div>
+			{variant === 2 ? (
+				<MonochromeChips {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 3 ? (
+				<NativeFirst {...common} copied={copied} copy={copy} />
+			) : null}
+			{variant === 4 ? (
+				<PopoverMenu {...common} copied={copied} copy={copy} />
+			) : null}
+			{compact ? <VariantSwitcher variant={variant} onChange={select} /> : null}
+		</>
 	);
 }
