@@ -233,6 +233,8 @@ export function PostDetailPage({
 								<ShareButtons title={post.title} path={path} />
 							</div>
 						</div>
+
+						<CommentSection postId={post.id} comments={comments} />
 					</div>
 
 					<aside className='hidden lg:block'>
@@ -241,8 +243,6 @@ export function PostDetailPage({
 						</div>
 					</aside>
 				</div>
-
-				<CommentSection postId={post.id} comments={comments} />
 
 				{related.length ? (
 					<section className='border-t border-border py-16 lg:py-20'>

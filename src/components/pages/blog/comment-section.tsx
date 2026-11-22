@@ -50,8 +50,8 @@ export function CommentSection({
 	});
 
 	return (
-		<section className='border-t border-border py-16 lg:py-20'>
-			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
+		<section className='mt-16 border-t border-border pt-12'>
+			<div>
 				<p className='text-xs font-semibold uppercase tracking-[0.16em] text-primary'>
 					Join the conversation
 				</p>
