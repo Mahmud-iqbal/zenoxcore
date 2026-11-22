@@ -8,11 +8,14 @@ export type CoverUploadSignature = {
 	timestamp: number;
 	publicId: string;
 	folder: string;
+	/** Every signed parameter; the client must send these verbatim. */
+	fields: Record<string, string | number>;
 	signature: string;
 	uploadUrl: string;
 };
 
 const FOLDER = 'zenoxcore/blog';
+const ALLOWED_FORMATS = 'jpg,jpeg,png,webp,gif';
 
 function getConfig() {
 	const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
@@ -42,7 +45,17 @@ export const getCoverUploadSignature = createServerFn({
 	const { cloudName, apiKey, apiSecret } = getConfig();
 	const timestamp = Math.floor(Date.now() / 1000);
 	const publicId = randomUUID();
-	const params = { folder: FOLDER, public_id: publicId, timestamp };
+	// Pin resource type, allowed formats and overwrite in the signature. With
+	// only folder/public_id/timestamp signed, a client could add unsigned
+	// params and upload SVG/HTML or overwrite an existing asset.
+	const params = {
+		folder: FOLDER,
+		public_id: publicId,
+		timestamp,
+		allowed_formats: ALLOWED_FORMATS,
+		resource_type: 'image',
+		overwrite: 'false',
+	};
 
 	return {
 		cloudName,
@@ -50,6 +63,7 @@ export const getCoverUploadSignature = createServerFn({
 		timestamp,
 		publicId,
 		folder: FOLDER,
+		fields: params,
 		signature: sign(params, apiSecret),
 		uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
 	};

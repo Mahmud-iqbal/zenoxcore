@@ -16,17 +16,23 @@ export function CoverImageUpload({
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+	const maxBytes = 10 * 1024 * 1024;
+
 	const upload = async (file: File) => {
 		setBusy(true);
 		setError(null);
 		try {
+			if (!allowed.includes(file.type) || file.size > maxBytes) {
+				throw new Error('Use a JPG, PNG, WebP or GIF image under 10 MB.');
+			}
 			const signature = await getCoverUploadSignature();
 			const form = new FormData();
 			form.append('file', file);
+			for (const [key, value] of Object.entries(signature.fields)) {
+				form.append(key, String(value));
+			}
 			form.append('api_key', signature.apiKey);
-			form.append('timestamp', String(signature.timestamp));
-			form.append('public_id', signature.publicId);
-			form.append('folder', signature.folder);
 			form.append('signature', signature.signature);
 
 			const response = await fetch(signature.uploadUrl, {
@@ -57,6 +63,9 @@ export function CoverImageUpload({
 					className='aspect-[16/9] w-full rounded-lg border border-border object-cover'
 				/>
 			) : null}
+			<label htmlFor={id} className='sr-only'>
+				Cover image URL
+			</label>
 			<Input
 				id={id}
 				value={value}
