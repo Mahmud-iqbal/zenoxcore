@@ -70,6 +70,8 @@ const listSchema = z.object({
 	page: z.number().int().min(1).max(500).optional(),
 	category: z.enum(POST_CATEGORY_VALUES).optional(),
 	q: z.string().trim().max(100).optional(),
+	/** The hero post on page 1 is rendered separately; skip it in the grid. */
+	excludeSlug: z.string().trim().max(200).optional(),
 });
 
 export const getPublishedPosts = createServerFn({ method: 'GET' })
@@ -79,6 +81,7 @@ export const getPublishedPosts = createServerFn({ method: 'GET' })
 		const term = data.q?.trim();
 		const where = {
 			status: 'published' as const,
+			...(data.excludeSlug ? { slug: { not: data.excludeSlug } } : {}),
 			...(data.category ? { category: data.category } : {}),
 			...(term
 				? {

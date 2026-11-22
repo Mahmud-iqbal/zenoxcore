@@ -281,6 +281,7 @@ export const setPostFeatured = createServerFn({ method: 'POST' })
 			where: { id: data.id },
 			data: { featured: data.featured },
 		});
+		invalidateChatIndex();
 		return { ok: true };
 	});
 

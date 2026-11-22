@@ -39,14 +39,25 @@ export const Route = createFileRoute('/_public/blog/')({
 		category: search.category,
 		q: search.q,
 	}),
-	loader: async ({ deps }) => ({
-		posts: await getPublishedPosts({
-			data: { page: deps.page, category: deps.category, q: deps.q },
-		}),
-		categories: await getPostCategoryCounts(),
-		featured: deps.page === 1 ? await getFeaturedPost() : null,
-		query: { ...deps, page: deps.page },
-	}),
+	loader: async ({ deps }) => {
+		const showFeatured = deps.page === 1 && !deps.category && !deps.q;
+		const featured = showFeatured ? await getFeaturedPost() : null;
+		const posts = await getPublishedPosts({
+			data: {
+				page: deps.page,
+				category: deps.category,
+				q: deps.q,
+				// The hero card already shows it — don't repeat it in the grid.
+				...(featured ? { excludeSlug: featured.slug } : {}),
+			},
+		});
+		return {
+			posts,
+			categories: await getPostCategoryCounts(),
+			featured,
+			query: { ...deps, page: deps.page },
+		};
+	},
 	head: ({ loaderData }) =>
 		pageSeo({
 			title: 'Blog — ZenoxCore',
