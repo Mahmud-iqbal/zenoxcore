@@ -312,9 +312,188 @@ function CenteredHeader({ post, path }: HeaderProps) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* 5. Editorial — oversized title with a violet rule, ringed image           */
+/* -------------------------------------------------------------------------- */
+function EditorialHeader({ post, path }: HeaderProps) {
+	return (
+		<header data-reveal className='pt-12 pb-10 lg:pt-16 lg:pb-14'>
+			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
+				<div className='flex gap-5 sm:gap-8'>
+					<span
+						className='mt-2 hidden w-1 shrink-0 rounded-full bg-linear-to-b from-primary to-chart-1 sm:block'
+						aria-hidden
+					/>
+					<div className='min-w-0'>
+						<h1 className='font-heading text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl'>
+							{post.title}
+						</h1>
+						<UpdatedByline post={post} />
+						<MetaChips post={post} />
+						{post.excerpt ? (
+							<p className='mt-7 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
+								{post.excerpt}
+							</p>
+						) : null}
+					</div>
+				</div>
+
+				<CoverImage
+					post={post}
+					className='mt-9 aspect-video w-full rounded-2xl border border-primary/20 bg-muted object-cover shadow-lg shadow-primary/5 ring-4 ring-primary/5 md:aspect-21/9'
+				/>
+
+				<div className='mt-7 flex flex-wrap items-center justify-between gap-4'>
+					<BackLink />
+					<ShareButtons title={post.title} path={path} compact />
+				</div>
+			</div>
+		</header>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Glow — soft violet spotlight behind the copy, framed image             */
+/* -------------------------------------------------------------------------- */
+function GlowHeader({ post, path }: HeaderProps) {
+	return (
+		<header
+			data-reveal
+			className='relative isolate overflow-hidden pt-14 pb-10 lg:pt-20 lg:pb-14'
+		>
+			<div
+				aria-hidden
+				className='pointer-events-none absolute -top-48 -left-40 -z-10 size-[36rem] rounded-full bg-primary/15 blur-[120px]'
+			/>
+			<div
+				aria-hidden
+				className='pointer-events-none absolute -right-40 top-0 -z-10 size-[28rem] rounded-full bg-chart-1/15 blur-[100px]'
+			/>
+			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
+				<h1 className='max-w-4xl font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl'>
+					{post.title}
+				</h1>
+				<UpdatedByline post={post} />
+				<MetaChips post={post} />
+
+				{post.excerpt ? (
+					<p className='mt-7 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
+						{post.excerpt}
+					</p>
+				) : null}
+
+				<CoverImage
+					post={post}
+					className='mt-10 aspect-video w-full rounded-3xl border border-border/70 bg-card/70 object-cover p-1.5 shadow-xl shadow-primary/10 md:aspect-21/9'
+				/>
+
+				<div className='mt-7 flex flex-wrap items-center justify-between gap-4'>
+					<BackLink />
+					<ShareButtons title={post.title} path={path} compact />
+				</div>
+			</div>
+		</header>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Dark card — a contained plum panel, image in a strip below             */
+/* -------------------------------------------------------------------------- */
+function DarkCardHeader({ post, path }: HeaderProps) {
+	return (
+		<header data-reveal className='pt-12 pb-10 lg:pt-16 lg:pb-14'>
+			<div className='container mx-auto max-w-6xl px-4 sm:px-6'>
+				<div className='relative isolate overflow-hidden rounded-4xl bg-[#1b1226] p-8 sm:p-12 lg:p-14'>
+					<div
+						aria-hidden
+						className='pointer-events-none absolute -top-24 -right-24 -z-10 size-96 rounded-full bg-primary/35 blur-3xl'
+					/>
+					<h1 className='max-w-4xl font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl'>
+						{post.title}
+					</h1>
+					<UpdatedByline post={post} tone='dark' />
+					<MetaChips post={post} tone='dark' />
+					{post.excerpt ? (
+						<p className='mt-7 max-w-3xl text-lg leading-relaxed text-white/70'>
+							{post.excerpt}
+						</p>
+					) : null}
+				</div>
+
+				<CoverImage
+					post={post}
+					className='mt-6 aspect-video w-full rounded-3xl border border-border bg-muted object-cover shadow-lg shadow-primary/5 md:aspect-21/9'
+				/>
+
+				<div className='mt-7 flex flex-wrap items-center justify-between gap-4'>
+					<BackLink />
+					<ShareButtons title={post.title} path={path} compact />
+				</div>
+			</div>
+		</header>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. News strip — compact newsroom layout with a rule and a thin image      */
+/* -------------------------------------------------------------------------- */
+function NewsStripHeader({ post, path }: HeaderProps) {
+	return (
+		<header data-reveal className='pt-10 pb-8 lg:pt-14 lg:pb-12'>
+			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
+				<span
+					className='block h-0.5 w-16 rounded-full bg-primary'
+					aria-hidden
+				/>
+				<h1 className='mt-6 max-w-4xl font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl'>
+					{post.title}
+				</h1>
+				<UpdatedByline post={post} />
+
+				<div className='mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-border py-3 text-xs text-muted-foreground'>
+					<Badge variant='outline' className='gap-2 bg-card/60 px-3 py-1'>
+						<span className='size-2 rounded-full bg-chart-1' aria-hidden />
+						{POST_CATEGORY_LABELS[post.category]}
+					</Badge>
+					<span>{post.readingMinutes} min read</span>
+					<div className='ml-auto'>
+						<ShareButtons title={post.title} path={path} compact />
+					</div>
+				</div>
+
+				{post.excerpt ? (
+					<p className='mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
+						{post.excerpt}
+					</p>
+				) : null}
+
+				<CoverImage
+					post={post}
+					className='mt-7 aspect-video w-full rounded-2xl border border-border bg-muted object-cover sm:aspect-3/1'
+				/>
+
+				<div className='mt-6'>
+					<BackLink />
+				</div>
+			</div>
+		</header>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Preview plumbing — removed together with the unused variants              */
 /* -------------------------------------------------------------------------- */
-const VARIANTS = [1, 2, 3, 4] as const;
+const HEADER_VARIANTS = [
+	StackedHeader,
+	DarkHeroHeader,
+	SplitHeader,
+	CenteredHeader,
+	EditorialHeader,
+	GlowHeader,
+	DarkCardHeader,
+	NewsStripHeader,
+] as const;
+
+const VARIANTS = HEADER_VARIANTS.map((_, index) => index + 1);
 
 function VariantSwitcher({
 	variant,
@@ -339,7 +518,7 @@ function VariantSwitcher({
 					onClick={() => onChange(value)}
 					aria-label={`Preview header variant ${value}`}
 					aria-pressed={variant === value}
-					className={`size-8 rounded-full text-xs font-semibold transition-colors ${
+					className={`size-7 rounded-full text-xs font-semibold transition-colors ${
 						variant === value
 							? 'bg-primary text-primary-foreground'
 							: 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -372,12 +551,11 @@ export function ArticleHeader({ post, path }: HeaderProps) {
 		setVariant(next);
 	};
 
+	const Header = HEADER_VARIANTS[variant - 1] ?? StackedHeader;
+
 	return (
 		<>
-			{variant === 1 ? <StackedHeader post={post} path={path} /> : null}
-			{variant === 2 ? <DarkHeroHeader post={post} path={path} /> : null}
-			{variant === 3 ? <SplitHeader post={post} path={path} /> : null}
-			{variant === 4 ? <CenteredHeader post={post} path={path} /> : null}
+			<Header post={post} path={path} />
 			<VariantSwitcher variant={variant} onChange={selectVariant} />
 		</>
 	);
