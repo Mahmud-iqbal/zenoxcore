@@ -13,7 +13,6 @@ import {
 import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { SectionHeading } from '@/components/pages/home/section-heading';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -46,18 +45,8 @@ import {
 	nextSteps,
 	serviceOptions,
 } from '@/data/contact';
+import { type EnquiryValues, enquirySchema } from '@/lib/contact-schema';
 import { submitEnquiry } from '@/server/contact';
-
-const enquirySchema = z.object({
-	name: z.string().trim().min(2, 'Enter your name'),
-	email: z.email('Enter a valid email address'),
-	phone: z.string().trim().optional(),
-	service: z.string().optional(),
-	budget: z.string().optional(),
-	message: z.string().trim().min(10, 'Tell us a little more'),
-});
-
-type EnquiryValues = z.infer<typeof enquirySchema>;
 
 const directIcons = {
 	mail: IconMail,
