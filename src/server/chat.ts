@@ -37,9 +37,11 @@ import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 import { requireSession } from '@/server/session';
 
 export type { ChatChunk, ChatReply, ChatSource } from '@/server/chat-search';
-// Re-exported so the stream route can keep its dynamic import (node:crypto
-// must stay out of the client bundle).
-export { streamFingerprint } from '@/server/chat-token';
+
+// NOTE: do not re-export from `@/server/chat-token` here. This module is
+// imported by the client chat widget, and a module-scope re-export would pull
+// its `node:crypto` imports into the browser bundle. The stream route imports
+// `streamFingerprint` from `@/server/chat-token` directly instead.
 
 type ChatAnswerResponse = ChatReply & {
 	id?: string;

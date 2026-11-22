@@ -10,6 +10,9 @@ import {
 	setCachedAnswer,
 } from '@/server/chat-model';
 import type { ChatReply } from '@/server/chat-search';
+// Imported from its own server-only module so the chat widget's import of
+// `@/server/chat` never pulls `node:crypto` into the browser bundle.
+import { streamFingerprint } from '@/server/chat-token';
 import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
 
 const streamSchema = z.object({
@@ -138,7 +141,6 @@ export const Route = createFileRoute('/api/chat-stream')({
 					releaseChatReservation,
 					finalizeChatAnswer,
 					verifyStreamRequest,
-					streamFingerprint,
 				} = await import('@/server/chat');
 				const fingerprint = streamFingerprint(input.message, input.history);
 				const verified = await verifyStreamRequest({
