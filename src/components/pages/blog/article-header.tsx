@@ -53,6 +53,15 @@ export function ArticleHeader({
 	return (
 		<header data-reveal className='pt-10 pb-8 lg:pt-14 lg:pb-12'>
 			<div className='container mx-auto max-w-5xl px-4 sm:px-6'>
+				<Link
+					to='/blog'
+					search={{ page: 1 }}
+					className='mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary'
+				>
+					<IconArrowLeft className='size-4' aria-hidden />
+					All articles
+				</Link>
+
 				<h1 className='max-w-4xl font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl'>
 					{post.title}
 				</h1>
@@ -70,17 +79,6 @@ export function ArticleHeader({
 				</div>
 
 				<CoverImage post={post} />
-
-				<div className='mt-6'>
-					<Link
-						to='/blog'
-						search={{ page: 1 }}
-						className='inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary'
-					>
-						<IconArrowLeft className='size-4' aria-hidden />
-						All articles
-					</Link>
-				</div>
 			</div>
 		</header>
 	);
