@@ -180,12 +180,6 @@ function StackedHeader({ post, path }: HeaderProps) {
 				<UpdatedByline post={post} />
 				<MetaChips post={post} />
 
-				{post.excerpt ? (
-					<p className='mt-7 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
-						{post.excerpt}
-					</p>
-				) : null}
-
 				<div className='mt-8 flex flex-wrap items-center justify-between gap-4'>
 					<BackLink />
 					<ShareButtons title={post.title} path={path} compact />
@@ -222,12 +216,6 @@ function DarkHeroHeader({ post, path }: HeaderProps) {
 				<UpdatedByline post={post} tone='dark' />
 				<MetaChips post={post} tone='dark' />
 
-				{post.excerpt ? (
-					<p className='mt-7 max-w-3xl text-lg leading-relaxed text-white/70'>
-						{post.excerpt}
-					</p>
-				) : null}
-
 				<div className='mt-9 flex flex-wrap items-center justify-between gap-4'>
 					<BackLink tone='dark' />
 					<ShareButtons title={post.title} path={path} compact />
@@ -251,12 +239,6 @@ function SplitHeader({ post, path }: HeaderProps) {
 						</h1>
 						<UpdatedByline post={post} />
 						<MetaChips post={post} />
-
-						{post.excerpt ? (
-							<p className='mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground'>
-								{post.excerpt}
-							</p>
-						) : null}
 
 						<div className='mt-8 flex flex-wrap items-center justify-between gap-4'>
 							<BackLink />
@@ -291,12 +273,6 @@ function CenteredHeader({ post, path }: HeaderProps) {
 					<MetaChips post={post} />
 				</div>
 
-				{post.excerpt ? (
-					<p className='mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground'>
-						{post.excerpt}
-					</p>
-				) : null}
-
 				<CoverImage
 					post={post}
 					className='mx-auto mt-10 aspect-video w-full rounded-3xl border border-border bg-muted object-cover shadow-lg shadow-primary/5 md:aspect-21/9'
@@ -329,11 +305,6 @@ function EditorialHeader({ post, path }: HeaderProps) {
 						</h1>
 						<UpdatedByline post={post} />
 						<MetaChips post={post} />
-						{post.excerpt ? (
-							<p className='mt-7 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
-								{post.excerpt}
-							</p>
-						) : null}
 					</div>
 				</div>
 
@@ -375,12 +346,6 @@ function GlowHeader({ post, path }: HeaderProps) {
 				<UpdatedByline post={post} />
 				<MetaChips post={post} />
 
-				{post.excerpt ? (
-					<p className='mt-7 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
-						{post.excerpt}
-					</p>
-				) : null}
-
 				<CoverImage
 					post={post}
 					className='mt-10 aspect-video w-full rounded-3xl border border-border/70 bg-card/70 object-cover p-1.5 shadow-xl shadow-primary/10 md:aspect-21/9'
@@ -412,11 +377,6 @@ function DarkCardHeader({ post, path }: HeaderProps) {
 					</h1>
 					<UpdatedByline post={post} tone='dark' />
 					<MetaChips post={post} tone='dark' />
-					{post.excerpt ? (
-						<p className='mt-7 max-w-3xl text-lg leading-relaxed text-white/70'>
-							{post.excerpt}
-						</p>
-					) : null}
 				</div>
 
 				<CoverImage
@@ -459,12 +419,6 @@ function NewsStripHeader({ post, path }: HeaderProps) {
 						<ShareButtons title={post.title} path={path} compact />
 					</div>
 				</div>
-
-				{post.excerpt ? (
-					<p className='mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground'>
-						{post.excerpt}
-					</p>
-				) : null}
 
 				<CoverImage
 					post={post}
