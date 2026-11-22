@@ -8,7 +8,7 @@ type SeoRow = {
 	excerpt: string | null;
 	tags: string[];
 	coverImage: string | null;
-	publishedAt: Date | null;
+	createdAt: Date;
 	updatedAt: Date;
 };
 
@@ -19,7 +19,7 @@ function toSeoPost(row: SeoRow): SeoPost {
 		excerpt: row.excerpt,
 		tags: row.tags,
 		coverImage: row.coverImage,
-		publishedAt: row.publishedAt?.toISOString() ?? null,
+		createdAt: row.createdAt.toISOString(),
 		updatedAt: row.updatedAt.toISOString(),
 	};
 }
@@ -30,7 +30,7 @@ const SEO_SELECT = {
 	excerpt: true,
 	tags: true,
 	coverImage: true,
-	publishedAt: true,
+	createdAt: true,
 	updatedAt: true,
 } as const;
 
@@ -38,7 +38,7 @@ const SEO_SELECT = {
 export async function getSeoPosts(): Promise<SeoPost[]> {
 	const posts = await db.post.findMany({
 		where: { status: 'published' },
-		orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+		orderBy: [{ createdAt: 'desc' }],
 		select: SEO_SELECT,
 	});
 
@@ -49,7 +49,7 @@ export async function getSeoPosts(): Promise<SeoPost[]> {
 export async function getFullSeoPosts(): Promise<FullSeoPost[]> {
 	const posts = await db.post.findMany({
 		where: { status: 'published' },
-		orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+		orderBy: [{ createdAt: 'desc' }],
 		select: {
 			...SEO_SELECT,
 			body: true,

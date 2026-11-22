@@ -446,7 +446,7 @@ export const getChatSuggestions = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<{ label: string; query: string }[]> => {
 		const posts = await db.post.findMany({
 			where: { status: 'published' },
-			orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+			orderBy: [{ createdAt: 'desc' }],
 			take: 4,
 			select: { title: true },
 		});

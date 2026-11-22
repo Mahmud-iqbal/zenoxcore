@@ -62,7 +62,7 @@ export const getAdminPosts = createServerFn({ method: 'GET' }).handler(
 				category: true,
 				status: true,
 				featured: true,
-				publishedAt: true,
+				createdAt: true,
 				updatedAt: true,
 				readingMinutes: true,
 				views: true,
@@ -71,7 +71,7 @@ export const getAdminPosts = createServerFn({ method: 'GET' }).handler(
 
 		return rows.map((row) => ({
 			...row,
-			publishedAt: row.publishedAt?.toISOString() ?? null,
+			createdAt: row.createdAt.toISOString(),
 			updatedAt: row.updatedAt.toISOString(),
 		}));
 	},
@@ -119,7 +119,7 @@ export const getAdminPostsPage = createServerFn({ method: 'GET' })
 					category: true,
 					status: true,
 					featured: true,
-					publishedAt: true,
+					createdAt: true,
 					updatedAt: true,
 					readingMinutes: true,
 					views: true,
@@ -130,7 +130,7 @@ export const getAdminPostsPage = createServerFn({ method: 'GET' })
 		return {
 			items: rows.map((row) => ({
 				...row,
-				publishedAt: row.publishedAt?.toISOString() ?? null,
+				createdAt: row.createdAt.toISOString(),
 				updatedAt: row.updatedAt.toISOString(),
 			})),
 			total,
@@ -151,7 +151,6 @@ export const getAdminPost = createServerFn({ method: 'GET' })
 
 		return {
 			...post,
-			publishedAt: post.publishedAt?.toISOString() ?? null,
 			createdAt: post.createdAt.toISOString(),
 			updatedAt: post.updatedAt.toISOString(),
 			reviewedAt: post.reviewedAt?.toISOString().slice(0, 10) ?? '',
@@ -190,12 +189,7 @@ export const createPost = createServerFn({ method: 'POST' })
 				`The slug "${data.slug}" is already in use. Choose another.`,
 			);
 		}
-		await db.post.create({
-			data: {
-				...toData(data),
-				...(data.status === 'published' ? { publishedAt: new Date() } : {}),
-			},
-		});
+		await db.post.create({ data: toData(data) });
 		invalidateChatIndex();
 		return { ok: true };
 	});
@@ -207,7 +201,7 @@ export const updatePost = createServerFn({ method: 'POST' })
 		const { id, ...values } = data;
 		const existing = await db.post.findUnique({
 			where: { id },
-			select: { slug: true, publishedAt: true },
+			select: { slug: true, status: true },
 		});
 		if (!existing) throw new Error('Post not found');
 
@@ -218,15 +212,8 @@ export const updatePost = createServerFn({ method: 'POST' })
 			);
 		}
 
-		// Saving status from the editor must stamp the date too, otherwise the
-		// article renders "Draft" in place of its published date.
-		const firstPublish =
-			values.status === 'published' && !existing.publishedAt
-				? { publishedAt: new Date() }
-				: {};
-
 		// Published URLs must keep working: keep the old slug as a 301 alias.
-		if (slugChanged && existing.publishedAt) {
+		if (slugChanged && existing.status === 'published') {
 			await db.postSlugAlias.upsert({
 				where: { slug: existing.slug },
 				create: { slug: existing.slug, postId: id },
@@ -234,10 +221,7 @@ export const updatePost = createServerFn({ method: 'POST' })
 			});
 		}
 
-		await db.post.update({
-			where: { id },
-			data: { ...toData(values), ...firstPublish },
-		});
+		await db.post.update({ where: { id }, data: toData(values) });
 		invalidateChatIndex();
 		return { ok: true };
 	});
@@ -254,15 +238,9 @@ export const setPostStatus = createServerFn({ method: 'POST' })
 		const post = await db.post.findUnique({ where: { id: data.id } });
 		if (!post) throw new Error('Post not found');
 
-		// Stamp publishedAt once, on first publish, and keep it stable.
-		const publishedAt =
-			data.status === 'published' && !post.publishedAt
-				? new Date()
-				: post.publishedAt;
-
 		await db.post.update({
 			where: { id: data.id },
-			data: { status: data.status, publishedAt },
+			data: { status: data.status },
 		});
 		invalidateChatIndex();
 		return { ok: true };
@@ -277,10 +255,8 @@ export const setPostFeatured = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => featuredSchema.parse(input))
 	.handler(async ({ data }) => {
 		await requireSession();
-		await db.post.update({
-			where: { id: data.id },
-			data: { featured: data.featured },
-		});
+		// Raw SQL keeps @updatedAt untouched — starring a post is not a content edit.
+		await db.$executeRaw`UPDATE "post" SET "featured" = ${data.featured} WHERE "id" = ${data.id}`;
 		invalidateChatIndex();
 		return { ok: true };
 	});

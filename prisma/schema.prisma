@@ -180,8 +180,8 @@ enum PostCategory {
 }
 
 /// A blog article written from the dashboard. The body is Markdown, rendered
-/// and sanitized on the server before it reaches visitors. `publishedAt` is
-/// stamped on first publish and kept stable so ordering never jumps on edits.
+/// and sanitized on the server before it reaches visitors. `createdAt` is the
+/// article's date; `updatedAt` is the last content edit.
 model Post {
   id             String       @id @default(uuid())
   slug           String       @unique
@@ -200,7 +200,6 @@ model Post {
   authorSameAs   String[]
   readingMinutes Int          @default(1)
   views          Int          @default(0)
-  publishedAt    DateTime?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -224,7 +223,7 @@ model Post {
 
   aliases PostSlugAlias[]
 
-  @@index([status, publishedAt])
+  @@index([status, createdAt])
   @@index([category])
   @@map("post")
 }

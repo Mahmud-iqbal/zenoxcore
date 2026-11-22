@@ -11,7 +11,7 @@ const post: SeoPost = {
 	excerpt: 'A short summary.',
 	tags: ['ai'],
 	coverImage: null,
-	publishedAt: '2026-01-01T00:00:00.000Z',
+	createdAt: '2026-01-01T00:00:00.000Z',
 	updatedAt: '2026-01-02T00:00:00.000Z',
 };
 
@@ -23,10 +23,10 @@ describe('XML outputs', () => {
 		expect(xml).toContain('Badtitle');
 	});
 
-	test('omits pubDate instead of inventing one', () => {
-		const feed = renderRssFeed([{ ...post, publishedAt: null }]);
+	test('uses createdAt as the RSS pubDate', () => {
+		const feed = renderRssFeed([post]);
 
-		expect(feed).not.toContain('<pubDate>');
+		expect(feed).toContain('<pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>');
 	});
 });
 

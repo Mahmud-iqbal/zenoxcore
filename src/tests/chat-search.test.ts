@@ -92,7 +92,7 @@ describe('search', () => {
 				`Source: ${absoluteUrl('/blog/long-guide')}`,
 				'services services services '.repeat(60),
 			].join('\n'),
-			publishedAt: new Date().toISOString(),
+			createdAt: new Date().toISOString(),
 		};
 		const results = search(
 			buildIndex([longArticle, ...buildChunks('')]),

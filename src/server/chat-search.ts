@@ -7,8 +7,8 @@ export type ChatChunk = {
 	section: string;
 	source: string;
 	text: string;
-	/** ISO date for published articles; absent for static data sections. */
-	publishedAt?: string | null;
+	/** ISO creation date for articles; absent for static data sections. */
+	createdAt?: string | null;
 };
 
 export type ChatSource = {
@@ -177,9 +177,9 @@ export function chunkReference(reference: string): ChatChunk[] {
 		const text = lines.join('\n').trim();
 		if (!text) return;
 		const source = text.match(/Source:\s*(https?:\/\/\S+)/)?.[1] ?? site.url;
-		const publishedAt =
-			text.match(/Published:\s*(\d{4}-\d{2}-\d{2}[^\s]*)/)?.[1] ?? null;
-		chunks.push({ title, section, source, text, publishedAt });
+		const createdAt =
+			text.match(/Created:\s*(\d{4}-\d{2}-\d{2}[^\s]*)/)?.[1] ?? null;
+		chunks.push({ title, section, source, text, createdAt });
 	};
 
 	let section = 'About ZenoxCore';
@@ -307,8 +307,8 @@ export function buildIndex(chunks: ChatChunk[]): ChatIndex {
 
 /** An article published within the last week. */
 export function isNewChunk(chunk: ChatChunk): boolean {
-	if (!chunk.publishedAt) return false;
-	const time = new Date(chunk.publishedAt).getTime();
+	if (!chunk.createdAt) return false;
+	const time = new Date(chunk.createdAt).getTime();
 	return (
 		Number.isFinite(time) &&
 		time <= Date.now() &&
@@ -318,8 +318,8 @@ export function isNewChunk(chunk: ChatChunk): boolean {
 
 /** A small lift for fresh writing, never enough to beat a strong title match. */
 export function recencyBoost(chunk: ChatChunk): number {
-	if (!chunk.publishedAt) return 1;
-	const time = new Date(chunk.publishedAt).getTime();
+	if (!chunk.createdAt) return 1;
+	const time = new Date(chunk.createdAt).getTime();
 	if (!Number.isFinite(time)) return 1;
 	const age = Date.now() - time;
 	if (age < 0) return 1;

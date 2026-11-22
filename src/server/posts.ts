@@ -27,7 +27,6 @@ const SUMMARY_SELECT = {
 	featured: true,
 	readingMinutes: true,
 	authorName: true,
-	publishedAt: true,
 	createdAt: true,
 } as const;
 
@@ -43,7 +42,6 @@ type SummaryRow = {
 	featured: boolean;
 	readingMinutes: number;
 	authorName: string;
-	publishedAt: Date | null;
 	createdAt: Date;
 };
 
@@ -60,9 +58,7 @@ function toSummary(row: SummaryRow): PostSummary {
 		featured: row.featured,
 		readingMinutes: row.readingMinutes,
 		authorName: row.authorName,
-		// A published post should always have a date. Fall back to creation time
-		// so an incomplete row never renders "Draft" in the date slot.
-		publishedAt: (row.publishedAt ?? row.createdAt).toISOString(),
+		createdAt: row.createdAt.toISOString(),
 	};
 }
 
@@ -98,7 +94,7 @@ export const getPublishedPosts = createServerFn({ method: 'GET' })
 			db.post.count({ where }),
 			db.post.findMany({
 				where,
-				orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+				orderBy: [{ createdAt: 'desc' }],
 				skip: (page - 1) * POSTS_PER_PAGE,
 				take: POSTS_PER_PAGE,
 				select: SUMMARY_SELECT,
@@ -118,7 +114,7 @@ export const getFeaturedPost = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<PostSummary | null> => {
 		const row = await db.post.findFirst({
 			where: { status: 'published', featured: true },
-			orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+			orderBy: [{ createdAt: 'desc' }],
 			select: SUMMARY_SELECT,
 		});
 		return row ? toSummary(row as SummaryRow) : null;
@@ -189,7 +185,7 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 			// Rank related articles: same category counts most, then shared tags.
 			const candidates = await db.post.findMany({
 				where: { status: 'published', slug: { not: row.slug } },
-				orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+				orderBy: [{ createdAt: 'desc' }],
 				take: 60,
 				select: SUMMARY_SELECT,
 			});

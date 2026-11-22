@@ -45,7 +45,7 @@ export type AdminPostRow = {
 	category: PostCategory;
 	status: 'draft' | 'published';
 	featured: boolean;
-	publishedAt: string | null;
+	createdAt: string;
 	updatedAt: string;
 	readingMinutes: number;
 	views: number;
