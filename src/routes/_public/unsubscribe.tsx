@@ -28,10 +28,11 @@ export const Route = createFileRoute('/_public/unsubscribe')({
 			);
 		return { token: isUuid ? token : '' };
 	},
-	loader: ({ location }) => {
-		const token = (location.search as { token?: string }).token;
-		return token ? getSubscriberByToken({ data: { token } }) : null;
-	},
+	// Use the validated search value — reading location.search directly let a
+	// malformed token throw a Zod error instead of showing the friendly card.
+	loaderDeps: ({ search }) => ({ token: search.token }),
+	loader: ({ deps }) =>
+		deps.token ? getSubscriberByToken({ data: { token: deps.token } }) : null,
 	component: UnsubscribePage,
 });
 
