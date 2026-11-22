@@ -3,7 +3,10 @@ import { getRequestHeaders, getRequestIP } from '@tanstack/react-start/server';
 import { isAllowedChatHost } from '@/lib/chat';
 
 const WINDOW_MS = 10 * 60 * 1000;
+const MAX_BUCKETS = 10_000;
+const SWEEP_INTERVAL_MS = 60 * 1000;
 const buckets = new Map<string, { count: number; resetAt: number }>();
+let lastSweep = 0;
 
 /** Proxies allowed to append to the forwarded-IP chain. */
 export const trustedProxies = (process.env.TRUSTED_PROXIES ?? '')
@@ -32,19 +35,41 @@ const peerIsTrusted = (ip: string): boolean => {
 	return proxyAddresses.check(ip, family === 4 ? 'ipv4' : 'ipv6');
 };
 
-/** Per-process, in-memory limiter. Use a shared store for multi-instance limits. */
+/** Drop expired buckets periodically — never on every call (O(n) per request). */
+function sweep(now: number): void {
+	for (const [key, bucket] of buckets) {
+		if (bucket.resetAt <= now) buckets.delete(key);
+	}
+	lastSweep = now;
+}
+
+/**
+ * Per-process, in-memory limiter. Use a shared store for multi-instance limits.
+ *
+ * The map is capped and uses LRU eviction. Without the cap, anonymous callers
+ * could create unlimited *live* buckets (all with a 10-minute TTL) and exhaust
+ * process memory — the old "size > 5000" sweep only removed expired entries.
+ */
 export function rateLimited(key: string, max = 8): boolean {
 	const now = Date.now();
-	const bucket = buckets.get(key);
-	if (!bucket || bucket.resetAt <= now) {
-		buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
-		if (buckets.size > 5000) {
-			for (const [id, value] of buckets) {
-				if (value.resetAt <= now) buckets.delete(id);
-			}
-		}
-		return false;
+	if (now - lastSweep >= SWEEP_INTERVAL_MS) sweep(now);
+
+	let bucket = buckets.get(key);
+	if (bucket && bucket.resetAt <= now) {
+		buckets.delete(key);
+		bucket = undefined;
 	}
+	if (!bucket) {
+		if (buckets.size >= MAX_BUCKETS) {
+			const oldest = buckets.keys().next().value;
+			if (oldest !== undefined) buckets.delete(oldest);
+		}
+		bucket = { count: 0, resetAt: now + WINDOW_MS };
+	}
+	// Touch the bucket so it becomes most-recently-used.
+	buckets.delete(key);
+	buckets.set(key, bucket);
+
 	if (bucket.count >= max) return true;
 	bucket.count += 1;
 	return false;
