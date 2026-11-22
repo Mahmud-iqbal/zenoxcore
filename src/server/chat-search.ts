@@ -36,6 +36,8 @@ export type ChatReply = {
 	followUps?: string[];
 	/** True when the answer will arrive over the streaming endpoint. */
 	stream?: boolean;
+	/** True when model output had fabricated citations/sources stripped. */
+	unverified?: boolean;
 	/** Lead intent detected from the visitor's question. */
 	leadKind?: string | null;
 	/** Logged question id, used for 👍/👎 feedback. */

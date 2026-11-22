@@ -177,11 +177,16 @@ export const Route = createFileRoute('/api/chat-stream')({
 					answer: answer.reply.answer,
 					sources: answer.reply.sources.map((source) => source.url),
 					provider: answer.name,
+					unverified: answer.reply.unverified,
 				});
-				setCachedAnswer(
-					answerCacheKey(input.message, input.history),
-					answer.reply,
-				);
+				// Never cache an answer whose citations had to be repaired — a
+				// poisoned answer must not be served to later visitors for 24h.
+				if (!answer.reply.unverified) {
+					setCachedAnswer(
+						answerCacheKey(input.message, input.history),
+						answer.reply,
+					);
+				}
 
 				const stream = new ReadableStream<Uint8Array>({
 					start(controller) {

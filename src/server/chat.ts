@@ -553,6 +553,7 @@ export const finalizeChatAnswer = createServerOnlyFn(
 		answer: string;
 		sources: string[];
 		provider?: string;
+		unverified?: boolean;
 	}): Promise<void> => {
 		try {
 			await db.chatQuestion.update({
@@ -560,7 +561,11 @@ export const finalizeChatAnswer = createServerOnlyFn(
 				data: {
 					answer: input.answer.slice(0, 2000),
 					sources: input.sources.slice(0, 5),
-					source: input.provider ? `model:${input.provider}` : 'model',
+					source: input.provider
+						? `model:${input.provider}${input.unverified ? ':unverified' : ''}`
+						: input.unverified
+							? 'model:unverified'
+							: 'model',
 					unanswered: false,
 				},
 			});
