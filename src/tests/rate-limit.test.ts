@@ -36,4 +36,18 @@ describe('rateLimited', () => {
 		setSystemTime(new Date('2030-01-01T00:10:01Z'));
 		expect(rateLimited(key, 1)).toBe(false);
 	});
+
+	test('live buckets are capped instead of growing without bound', () => {
+		const first = `test:${randomUUID()}`;
+		expect(rateLimited(first, 1)).toBe(false);
+		expect(rateLimited(first, 1)).toBe(true);
+
+		// All of these buckets are live, so an expiry-only sweep cannot reclaim
+		// them. The hard LRU cap must evict the least-recently-used one.
+		for (let i = 0; i < 10_001; i += 1) {
+			rateLimited(`test:flood:${i}`, 1);
+		}
+
+		expect(rateLimited(first, 1)).toBe(false);
+	});
 });

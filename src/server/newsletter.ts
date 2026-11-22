@@ -19,10 +19,9 @@ export const subscribe = createServerFn({ method: 'POST' })
 	.handler(async ({ data }) => {
 		if (!originAllowed()) throw new Error('Forbidden');
 		const email = data.email.toLowerCase().trim();
-		if (
-			rateLimited(`subscribe:${email}`, 3) ||
-			rateLimited(`subscribe-ip:${requestIp()}`, 8)
-		) {
+		// Key on the connection-derived IP only. An attacker-controlled value here
+		// (e.g. the email) would create unbounded live buckets in the limiter.
+		if (rateLimited(`subscribe:${requestIp()}`, 5)) {
 			throw new Error(
 				'Too many subscription attempts. Please try again later.',
 			);

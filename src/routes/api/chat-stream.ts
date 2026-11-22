@@ -43,33 +43,26 @@ type ModelAnswer = { reply: ChatReply; name: string; label: string };
  * makes failover deterministic (we know the answer succeeded before emitting
  * anything) and avoids runtime-specific streaming incompatibilities.
  */
+type ModelLimits = { total: number; gemini: number; groq: number };
+
 async function fetchModelAnswer(
 	question: string,
 	chunks: Chunk[],
 	history: ChatTurn[],
+	limits: ModelLimits,
 ): Promise<ModelAnswer | null> {
 	// Dynamic import keeps Prisma out of the client bundle.
-	const { providerCallsToday } = await import('@/server/chat');
-	const settings = (await getChatRuntimeConfig()).settings;
+	const { consumeModelBudget, refundModelBudget } = await import(
+		'@/server/chat'
+	);
 
 	for (const provider of getModelProviders()) {
 		const request = modelRequest(question, chunks, false, provider, history);
 		if (!request) continue;
-		// Each provider has its own daily cap. When one is spent, skip it and
-		// let the next provider answer instead of dropping to local search.
-		const limit =
-			request.name === 'gemini'
-				? settings.geminiDailyLimit
-				: request.name === 'groq'
-					? settings.groqDailyLimit
-					: settings.dailyModelLimit;
-		let used = 0;
-		try {
-			used = await providerCallsToday(request.name);
-		} catch {
-			used = limit;
-		}
-		if (used >= limit) {
+		// Reserve the slot atomically *before* the paid call. Counting finalized
+		// rows first was a TOCTOU race that let concurrent streams spend quota
+		// well past the daily cap.
+		if (!(await consumeModelBudget(request.name, limits))) {
 			console.warn(`[chat] provider ${request.name} daily limit reached`);
 			continue;
 		}
@@ -90,6 +83,7 @@ async function fetchModelAnswer(
 				console.warn(
 					`[chat] provider ${request.name} failed with ${response.status}; trying next`,
 				);
+				await refundModelBudget(request.name);
 				continue;
 			}
 			const payload = (await response.json()) as {
@@ -98,6 +92,7 @@ async function fetchModelAnswer(
 			const content = payload.choices?.[0]?.message?.content?.trim();
 			if (!content) {
 				console.warn(`[chat] provider ${request.name} returned no answer`);
+				await refundModelBudget(request.name);
 				continue;
 			}
 			const reply = parseModelReply(content, chunks);
@@ -106,6 +101,7 @@ async function fetchModelAnswer(
 		} catch (error) {
 			clearTimeout(timer);
 			console.warn(`[chat] provider ${request.name} unavailable`, error);
+			await refundModelBudget(request.name);
 		}
 	}
 	return null;
@@ -140,10 +136,13 @@ export const Route = createFileRoute('/api/chat-stream')({
 					needsModel,
 					finalizeChatAnswer,
 					verifyStreamRequest,
+					streamFingerprint,
 				} = await import('@/server/chat');
+				const fingerprint = streamFingerprint(input.message, input.history);
 				const verified = await verifyStreamRequest({
 					id: input.id,
 					token: input.token,
+					fingerprint,
 				});
 				if (!verified.ok) {
 					return new Response(verified.reason ?? 'Forbidden', {
@@ -155,10 +154,16 @@ export const Route = createFileRoute('/api/chat-stream')({
 				if (!needsModel(input.message, chunks)) {
 					return new Response('Local answer is sufficient', { status: 400 });
 				}
+				const settings = (await getChatRuntimeConfig()).settings;
 				const answer = await fetchModelAnswer(
 					input.message,
 					chunks,
 					input.history ?? [],
+					{
+						total: settings.dailyModelLimit,
+						gemini: settings.geminiDailyLimit,
+						groq: settings.groqDailyLimit,
+					},
 				);
 				if (!answer) {
 					return new Response('All model providers unavailable', {
