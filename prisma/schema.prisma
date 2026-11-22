@@ -201,10 +201,6 @@ model Post {
   tags           String[]
   status         PostStatus   @default(draft)
   featured       Boolean      @default(false)
-  authorName     String       @default("ZenoxCore")
-  authorRole     String?
-  authorCredentials String?
-  authorSameAs   String[]
   readingMinutes Int          @default(1)
   views          Int          @default(0)
   createdAt      DateTime     @default(now())

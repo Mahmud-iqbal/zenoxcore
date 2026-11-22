@@ -26,7 +26,6 @@ const SUMMARY_SELECT = {
 	tags: true,
 	featured: true,
 	readingMinutes: true,
-	authorName: true,
 	createdAt: true,
 } as const;
 
@@ -41,7 +40,6 @@ type SummaryRow = {
 	tags: string[];
 	featured: boolean;
 	readingMinutes: number;
-	authorName: string;
 	createdAt: Date;
 };
 
@@ -57,7 +55,6 @@ function toSummary(row: SummaryRow): PostSummary {
 		tags: row.tags,
 		featured: row.featured,
 		readingMinutes: row.readingMinutes,
-		authorName: row.authorName,
 		createdAt: row.createdAt.toISOString(),
 	};
 }
@@ -218,9 +215,6 @@ export const getPublishedPostBySlug = createServerFn({ method: 'GET' })
 				faqs: toFaqs(row.faqs),
 				sources: toSources(row.sources),
 				speakable: row.speakable,
-				authorRole: row.authorRole,
-				authorCredentials: row.authorCredentials,
-				authorSameAs: row.authorSameAs,
 				reviewedBy: row.reviewedBy,
 				reviewedAt: row.reviewedAt ? row.reviewedAt.toISOString() : null,
 				metaTitle: row.metaTitle,

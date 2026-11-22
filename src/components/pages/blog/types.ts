@@ -65,7 +65,6 @@ export type PostSummary = {
 	tags: string[];
 	featured: boolean;
 	readingMinutes: number;
-	authorName: string;
 	/** When the post was created — used as its displayed date. */
 	createdAt: string;
 };
@@ -81,9 +80,6 @@ export type PostDetail = PostSummary & {
 	faqs: FaqEntry[];
 	sources: SourceEntry[];
 	speakable: boolean;
-	authorRole: string | null;
-	authorCredentials: string | null;
-	authorSameAs: string[];
 	reviewedBy: string | null;
 	reviewedAt: string | null;
 	metaTitle: string | null;

@@ -57,7 +57,6 @@ export async function getFullSeoPosts(): Promise<FullSeoPost[]> {
 			keyTakeaways: true,
 			faqs: true,
 			sources: true,
-			authorName: true,
 			reviewedBy: true,
 			reviewedAt: true,
 		},
@@ -70,7 +69,6 @@ export async function getFullSeoPosts(): Promise<FullSeoPost[]> {
 		keyTakeaways: post.keyTakeaways,
 		faqs: toFaqs(post.faqs),
 		sources: toSources(post.sources),
-		authorName: post.authorName,
 		reviewedBy: post.reviewedBy,
 		reviewedAt: post.reviewedAt?.toISOString() ?? null,
 	}));

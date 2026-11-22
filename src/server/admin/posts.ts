@@ -27,10 +27,6 @@ function toData(values: PostFormValues) {
 		tags: values.tags,
 		status: values.status,
 		featured: values.featured,
-		authorName: values.authorName,
-		authorRole: values.authorRole || null,
-		authorCredentials: values.authorCredentials || null,
-		authorSameAs: values.authorSameAs,
 		readingMinutes: estimateReadingMinutes(values.body),
 
 		metaTitle: values.metaTitle || null,

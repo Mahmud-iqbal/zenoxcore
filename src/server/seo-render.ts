@@ -1,3 +1,4 @@
+import { BLOG_AUTHOR } from '@/components/pages/blog/types';
 import { faqCategories } from '@/data/faq';
 import { categories, flatItems, getServiceDetail } from '@/data/services';
 import { projects } from '@/data/work';
@@ -20,7 +21,6 @@ export type FullSeoPost = SeoPost & {
 	keyTakeaways: string[];
 	faqs: { q: string; a: string }[];
 	sources: { title: string; url: string }[];
-	authorName: string;
 	reviewedBy: string | null;
 	reviewedAt: string | null;
 };
@@ -244,7 +244,7 @@ Source: ${absoluteUrl('/faq')}`,
 				`Source: ${absoluteUrl(`/blog/${post.slug}`)}`,
 				`Created: ${post.createdAt}`,
 				`Updated: ${post.updatedAt}`,
-				`Author: ${mdInline(post.authorName)}`,
+				`Author: ${mdInline(BLOG_AUTHOR.name)}`,
 				post.tags.length ? `Topics: ${post.tags.map(mdInline).join(', ')}` : '',
 				post.reviewedBy
 					? `Reviewed by: ${mdInline(post.reviewedBy)}${post.reviewedAt ? ` (${post.reviewedAt})` : ''}`

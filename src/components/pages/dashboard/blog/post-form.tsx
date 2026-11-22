@@ -84,10 +84,6 @@ export function PostForm({
 			keyTakeaways: watched.keyTakeaways ?? [],
 			faqs: watched.faqs ?? [],
 			speakable: watched.speakable ?? false,
-			authorName: watched.authorName ?? '',
-			authorRole: watched.authorRole ?? '',
-			authorCredentials: watched.authorCredentials ?? '',
-			authorSameAs: watched.authorSameAs ?? [],
 			reviewedBy: watched.reviewedBy ?? '',
 			reviewedAt: watched.reviewedAt ?? '',
 			sources: watched.sources ?? [],
@@ -294,45 +290,6 @@ export function PostForm({
 											))}
 										</SelectContent>
 									</Select>
-								)}
-							/>
-						</Field>
-						<Field>
-							<FieldLabel htmlFor='field-author-name'>Author name</FieldLabel>
-							<Input id='field-author-name' {...form.register('authorName')} />
-						</Field>
-						<Field>
-							<FieldLabel htmlFor='field-author-role'>Author role</FieldLabel>
-							<Input id='field-author-role' {...form.register('authorRole')} />
-						</Field>
-						<Field>
-							<FieldLabel htmlFor='field-author-credentials'>
-								Credentials
-							</FieldLabel>
-							<Input
-								id='field-author-credentials'
-								{...form.register('authorCredentials')}
-							/>
-						</Field>
-						<Field>
-							<FieldLabel htmlFor='field-author-same-as'>
-								Profile URLs{' '}
-								<span className='font-normal text-muted-foreground'>
-									(one per line)
-								</span>
-							</FieldLabel>
-							<Controller
-								control={form.control}
-								name='authorSameAs'
-								render={({ field }) => (
-									<Textarea
-										id='field-author-same-as'
-										rows={2}
-										value={linesToText(field.value)}
-										onChange={(event) =>
-											field.onChange(textToLines(event.target.value))
-										}
-									/>
 								)}
 							/>
 						</Field>
