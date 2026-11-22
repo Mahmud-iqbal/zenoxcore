@@ -46,10 +46,6 @@ export type ScoreInput = {
 	keyTakeaways: string[];
 	faqs: FaqEntry[];
 	speakable: boolean;
-	authorName: string;
-	authorRole: string;
-	authorCredentials: string;
-	authorSameAs: string[];
 	reviewedBy: string;
 	reviewedAt: string;
 	sources: SourceEntry[];
@@ -321,22 +317,6 @@ export function calculateSeoScore(input: ScoreInput): SeoScoreResult {
 	];
 
 	const geoChecks: SeoCheck[] = [
-		check(
-			'author',
-			'Author identity',
-			input.authorName.trim() && input.authorRole.trim() ? 'good' : 'warning',
-			'Add an author name and role to build trust signals.',
-			6,
-		),
-		check(
-			'author-credentials',
-			'Author credentials',
-			input.authorCredentials.trim() || input.authorSameAs.length > 0
-				? 'good'
-				: 'bad',
-			'Add credentials or profile links for the author.',
-			5,
-		),
 		check(
 			'review',
 			'Reviewed by / date',

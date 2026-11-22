@@ -29,53 +29,19 @@ import {
 	slugify,
 } from './types';
 
-function authorHostname(url: string) {
-	try {
-		return new URL(url).hostname.replace(/^www\./, '');
-	} catch {
-		return 'Website';
-	}
-}
-
-function AuthorLine({ post }: { post: PostDetail }) {
-	const name = post.authorName || BLOG_AUTHOR.name;
-	const role = post.authorRole || BLOG_AUTHOR.role;
-
+function AuthorLine() {
 	return (
-		<div className='flex flex-wrap items-center gap-x-6 gap-y-3'>
-			<div className='flex items-center gap-3'>
-				<Avatar className='size-9 bg-black'>
-					<AvatarImage src='/logo.png' alt='' className='object-contain p-1' />
-					<AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
-						{name.slice(0, 2).toUpperCase()}
-					</AvatarFallback>
-				</Avatar>
-				<div>
-					<p className='text-sm font-medium'>{name}</p>
-					<p className='text-xs text-muted-foreground'>{role}</p>
-					{post.authorCredentials ? (
-						<p className='mt-1 text-xs text-muted-foreground'>
-							{post.authorCredentials}
-						</p>
-					) : null}
-				</div>
+		<div className='flex items-center gap-3'>
+			<Avatar className='size-9 bg-black'>
+				<AvatarImage src='/logo.png' alt='' className='object-contain p-1' />
+				<AvatarFallback className='bg-primary/10 text-xs font-semibold text-primary'>
+					{BLOG_AUTHOR.name.slice(0, 2).toUpperCase()}
+				</AvatarFallback>
+			</Avatar>
+			<div>
+				<p className='text-sm font-medium'>{BLOG_AUTHOR.name}</p>
+				<p className='text-xs text-muted-foreground'>{BLOG_AUTHOR.role}</p>
 			</div>
-			{post.authorSameAs.length ? (
-				<div className='flex flex-wrap items-center gap-3'>
-					{post.authorSameAs.map((url) => (
-						<a
-							key={url}
-							href={url}
-							target='_blank'
-							rel='noreferrer'
-							className='inline-flex items-center gap-1 text-xs text-primary hover:underline'
-						>
-							<IconExternalLink className='size-3' aria-hidden />
-							{authorHostname(url)}
-						</a>
-					))}
-				</div>
-			) : null}
 		</div>
 	);
 }
@@ -210,9 +176,35 @@ export function PostDetailPage({
 							</p>
 						) : null}
 
+						{post.sources.length ? (
+							<section className='mt-12 border-t border-border pt-6'>
+								<h2 className='font-heading text-lg font-semibold tracking-tight'>
+									Sources
+								</h2>
+								<ul className='mt-4 space-y-2.5'>
+									{post.sources.map((source) => (
+										<li key={source.url}>
+											<a
+												href={source.url}
+												target='_blank'
+												rel='noreferrer'
+												className='inline-flex items-start gap-2 text-sm text-primary hover:underline focus-visible:outline-none'
+											>
+												<IconExternalLink
+													className='mt-0.5 size-3.5 shrink-0'
+													aria-hidden
+												/>
+												<span>{source.title}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</section>
+						) : null}
+
 						{/* Author strip + CTA */}
 						<div className='mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-border py-6'>
-							<AuthorLine post={post} />
+							<AuthorLine />
 							<Link
 								to='/contact'
 								className={buttonVariants({ variant: 'outline', size: 'sm' })}

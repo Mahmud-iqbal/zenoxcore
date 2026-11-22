@@ -65,7 +65,6 @@ export type PostSummary = {
 	tags: string[];
 	featured: boolean;
 	readingMinutes: number;
-	authorName: string;
 	/** When the post was created — used as its displayed date. */
 	createdAt: string;
 };
@@ -81,9 +80,6 @@ export type PostDetail = PostSummary & {
 	faqs: FaqEntry[];
 	sources: SourceEntry[];
 	speakable: boolean;
-	authorRole: string | null;
-	authorCredentials: string | null;
-	authorSameAs: string[];
 	reviewedBy: string | null;
 	reviewedAt: string | null;
 	metaTitle: string | null;
@@ -202,13 +198,17 @@ export function toFaqs(value: unknown): FaqEntry[] {
 
 export function toSources(value: unknown): SourceEntry[] {
 	if (!Array.isArray(value)) return [];
-	return value
-		.filter(
-			(item): item is SourceEntry =>
-				Boolean(item) &&
-				typeof item === 'object' &&
-				typeof (item as SourceEntry).title === 'string' &&
-				typeof (item as SourceEntry).url === 'string',
-		)
-		.map((item) => ({ title: item.title, url: item.url }));
+	return (
+		value
+			.filter(
+				(item): item is SourceEntry =>
+					Boolean(item) &&
+					typeof item === 'object' &&
+					typeof (item as SourceEntry).title === 'string' &&
+					typeof (item as SourceEntry).url === 'string',
+			)
+			.map((item) => ({ title: item.title, url: item.url }))
+			// Only http(s) links are safe to render as anchors or ship in SEO data.
+			.filter((item) => /^https?:\/\//i.test(item.url))
+	);
 }

@@ -1,6 +1,9 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { PostDetailPage } from '@/components/pages/blog/post-detail';
-import { POST_CATEGORY_LABELS } from '@/components/pages/blog/types';
+import {
+	BLOG_AUTHOR,
+	POST_CATEGORY_LABELS,
+} from '@/components/pages/blog/types';
 import { NotFoundPage } from '@/components/pages/not-found';
 import {
 	blogPostingSchema,
@@ -62,7 +65,7 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 			type: 'article',
 			image: ogImage || post.coverImage || undefined,
 			keywords: post.tags,
-			author: post.authorName,
+			author: BLOG_AUTHOR.name,
 			schema: [
 				blogPostingSchema({
 					title: post.title,
@@ -73,10 +76,8 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 					dateModified: post.updatedAt,
 					section,
 					tags: post.tags,
-					authorName: post.authorName,
-					authorRole: post.authorRole,
-					authorCredentials: post.authorCredentials,
-					authorSameAs: post.authorSameAs,
+					authorName: BLOG_AUTHOR.name,
+					authorRole: BLOG_AUTHOR.role,
 					reviewedBy: post.reviewedBy,
 					reviewedAt: post.reviewedAt,
 					sources: post.sources,

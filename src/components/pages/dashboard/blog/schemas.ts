@@ -35,13 +35,6 @@ export const postSchema = z.object({
 	status: z.enum(POST_STATUS_VALUES, { message: 'Choose a status.' }),
 	featured: z.boolean(),
 
-	authorName: z.string().trim().min(2).max(80),
-	authorRole: z.string().trim().max(80),
-	authorCredentials: z.string().trim().max(200),
-	authorSameAs: lines.pipe(
-		z.array(z.string().url('Enter full profile URLs.')).max(5),
-	),
-
 	// SEO
 	metaTitle: z.string().trim().max(80),
 	metaDescription: z.string().trim().max(200),
@@ -85,10 +78,6 @@ export const emptyPostValues: PostFormValues = {
 	coverImageAlt: '',
 	status: 'draft',
 	featured: false,
-	authorName: 'ZenoxCore Editorial Staff',
-	authorRole: '',
-	authorCredentials: '',
-	authorSameAs: [],
 	metaTitle: '',
 	metaDescription: '',
 	canonicalUrl: '',

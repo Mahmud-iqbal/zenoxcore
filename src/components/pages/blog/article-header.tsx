@@ -6,10 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { ShareButtons } from './share-buttons';
 import { BLOG_AUTHOR, POST_CATEGORY_LABELS, type PostDetail } from './types';
 
-function authorName(post: PostDetail) {
-	return post.authorName || BLOG_AUTHOR.name;
-}
-
 function relativeUpdate(post: PostDetail) {
 	try {
 		return formatDistanceToNow(new Date(post.updatedAt), {
@@ -27,7 +23,7 @@ function UpdatedByline({ post }: { post: PostDetail }) {
 			className='mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base'
 		>
 			This article was last updated by{' '}
-			<span className='font-medium text-foreground'>{authorName(post)}</span>{' '}
+			<span className='font-medium text-foreground'>{BLOG_AUTHOR.name}</span>{' '}
 			{relativeUpdate(post)}.
 		</p>
 	);
