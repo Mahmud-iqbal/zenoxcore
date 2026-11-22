@@ -67,8 +67,13 @@ const check = (
 	status,
 	detail,
 	maxPoints,
+	// Integer points keep each group's displayed score adding up to the total.
 	points:
-		status === 'good' ? maxPoints : status === 'warning' ? maxPoints / 2 : 0,
+		status === 'good'
+			? maxPoints
+			: status === 'warning'
+				? Math.floor(maxPoints / 2)
+				: 0,
 });
 
 const wordCount = (text: string) =>
@@ -100,10 +105,13 @@ export function calculateSeoScore(input: ScoreInput): SeoScoreResult {
 	const title = input.title.trim();
 	const metaTitle = input.metaTitle.trim();
 	const metaDescription = input.metaDescription.trim();
+	const excerpt = input.excerpt.trim();
+	const canonicalUrl = input.canonicalUrl.trim();
 	const keyword = input.focusKeyword.trim().toLowerCase();
 	const body = input.body;
 	const plainBody = stripMarkdown(body);
-	const intro = plainBody.slice(0, 600).toLowerCase();
+	// The check copy says "first 100 words" — make the code match.
+	const intro = plainBody.split(/\s+/).slice(0, 100).join(' ').toLowerCase();
 	const words = wordCount(plainBody);
 	const h2Count = (body.match(/^##\s+/gm) ?? []).length;
 	const titleLower = title.toLowerCase();
@@ -154,6 +162,28 @@ export function calculateSeoScore(input: ScoreInput): SeoScoreResult {
 				? `${metaDescription.length} characters. Aim for 120–160.`
 				: 'Add a 120–160 character description for search snippets.',
 			5,
+		),
+		check(
+			'excerpt',
+			'Article excerpt',
+			excerpt.length >= 40 && excerpt.length <= 180
+				? 'good'
+				: excerpt.length > 0
+					? 'warning'
+					: 'bad',
+			excerpt
+				? `${excerpt.length} characters. Aim for 40–180.`
+				: 'Add a short excerpt for listings and social previews.',
+			2,
+		),
+		check(
+			'canonical',
+			'Canonical URL',
+			!canonicalUrl || /^https?:\/\//i.test(canonicalUrl) ? 'good' : 'bad',
+			canonicalUrl
+				? 'Leave blank to use the article URL, or enter a full http(s) URL.'
+				: 'Blank uses the article URL — usually correct.',
+			2,
 		),
 		check(
 			'focus-keyword',
