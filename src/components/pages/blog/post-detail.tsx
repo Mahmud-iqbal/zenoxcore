@@ -14,12 +14,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { recordPostView } from '@/server/posts';
 import { ArticleHeader } from './article-header';
+import { CommentSection } from './comment-section';
 import { PostCard } from './post-card';
 import { ReadingProgress } from './reading-progress';
 import { ShareButtons } from './share-buttons';
 import { TableOfContents } from './table-of-contents';
 import {
 	BLOG_AUTHOR,
+	type CommentView,
 	extractHeadings,
 	formatPostDate,
 	type PostDetail,
@@ -81,9 +83,11 @@ function AuthorLine({ post }: { post: PostDetail }) {
 export function PostDetailPage({
 	post,
 	related,
+	comments,
 }: {
 	post: PostDetail;
 	related: PostSummary[];
+	comments: CommentView[];
 }) {
 	const headings = [
 		...extractHeadings(post.bodyHtml),
@@ -229,6 +233,8 @@ export function PostDetailPage({
 								<ShareButtons title={post.title} path={path} />
 							</div>
 						</div>
+
+						<CommentSection postId={post.id} comments={comments} />
 					</div>
 
 					<aside className='hidden lg:block'>
@@ -241,10 +247,7 @@ export function PostDetailPage({
 				{related.length ? (
 					<section className='border-t border-border py-16 lg:py-20'>
 						<div className='container mx-auto px-4 sm:px-6'>
-							<p className='text-xs font-semibold uppercase tracking-[0.16em] text-primary'>
-								Keep reading
-							</p>
-							<h2 className='mt-3 font-heading text-2xl font-semibold tracking-tight sm:text-3xl'>
+							<h2 className='font-heading text-2xl font-semibold tracking-tight sm:text-3xl'>
 								Related articles
 							</h2>
 							<div className='mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3'>

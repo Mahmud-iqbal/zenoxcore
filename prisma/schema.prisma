@@ -169,6 +169,13 @@ enum PostStatus {
   published
 }
 
+/// Moderation state for a guest comment. Only approved comments are public.
+enum CommentStatus {
+  pending
+  approved
+  rejected
+}
+
 enum PostCategory {
   design
   development
@@ -221,11 +228,28 @@ model Post {
   reviewedAt DateTime?
   sources    Json?
 
-  aliases PostSlugAlias[]
+  aliases  PostSlugAlias[]
+  comments PostComment[]
 
   @@index([status, createdAt])
   @@index([category])
   @@map("post")
+}
+
+/// A guest comment on an article, held for moderation before it goes public.
+model PostComment {
+  id          String        @id @default(uuid())
+  postId      String
+  post        Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorName  String
+  authorEmail String
+  body        String
+  status      CommentStatus @default(pending)
+  createdAt   DateTime      @default(now())
+
+  @@index([postId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("post_comment")
 }
 
 /// Old slugs of published posts. The public route 301s these to the current

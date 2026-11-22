@@ -30,6 +30,7 @@ import { Route as ApiChatStreamRouteImport } from './routes/api/chat-stream'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardChatQuestionsRouteImport } from './routes/dashboard/chat-questions'
 import { Route as DashboardChatSettingsRouteImport } from './routes/dashboard/chat-settings'
+import { Route as DashboardCommentsRouteImport } from './routes/dashboard/comments'
 import { Route as DashboardEnquiriesRouteImport } from './routes/dashboard/enquiries'
 import { Route as DashboardSubscribersRouteImport } from './routes/dashboard/subscribers'
 import { Route as PublicBlogIndexRouteImport } from './routes/_public/blog/index'
@@ -148,6 +149,11 @@ const DashboardChatSettingsRoute = DashboardChatSettingsRouteImport.update({
   path: '/chat-settings',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardCommentsRoute = DashboardCommentsRouteImport.update({
+  id: '/comments',
+  path: '/comments',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardEnquiriesRoute = DashboardEnquiriesRouteImport.update({
   id: '/enquiries',
   path: '/enquiries',
@@ -234,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/api/chat-stream': typeof ApiChatStreamRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/chat-settings': typeof DashboardChatSettingsRoute
+  '/dashboard/comments': typeof DashboardCommentsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -267,6 +274,7 @@ export interface FileRoutesByTo {
   '/api/chat-stream': typeof ApiChatStreamRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/chat-settings': typeof DashboardChatSettingsRoute
+  '/dashboard/comments': typeof DashboardCommentsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/': typeof PublicIndexRoute
@@ -304,6 +312,7 @@ export interface FileRoutesById {
   '/api/chat-stream': typeof ApiChatStreamRoute
   '/dashboard/chat-questions': typeof DashboardChatQuestionsRoute
   '/dashboard/chat-settings': typeof DashboardChatSettingsRoute
+  '/dashboard/comments': typeof DashboardCommentsRoute
   '/dashboard/enquiries': typeof DashboardEnquiriesRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/_public/': typeof PublicIndexRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
     | '/api/chat-stream'
     | '/dashboard/chat-questions'
     | '/dashboard/chat-settings'
+    | '/dashboard/comments'
     | '/dashboard/enquiries'
     | '/dashboard/subscribers'
     | '/dashboard/'
@@ -375,6 +385,7 @@ export interface FileRouteTypes {
     | '/api/chat-stream'
     | '/dashboard/chat-questions'
     | '/dashboard/chat-settings'
+    | '/dashboard/comments'
     | '/dashboard/enquiries'
     | '/dashboard/subscribers'
     | '/'
@@ -411,6 +422,7 @@ export interface FileRouteTypes {
     | '/api/chat-stream'
     | '/dashboard/chat-questions'
     | '/dashboard/chat-settings'
+    | '/dashboard/comments'
     | '/dashboard/enquiries'
     | '/dashboard/subscribers'
     | '/_public/'
@@ -589,6 +601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardChatSettingsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/comments': {
+      id: '/dashboard/comments'
+      path: '/comments'
+      fullPath: '/dashboard/comments'
+      preLoaderRoute: typeof DashboardCommentsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/enquiries': {
       id: '/dashboard/enquiries'
       path: '/enquiries'
@@ -728,6 +747,7 @@ const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
 interface DashboardRouteRouteChildren {
   DashboardChatQuestionsRoute: typeof DashboardChatQuestionsRoute
   DashboardChatSettingsRoute: typeof DashboardChatSettingsRoute
+  DashboardCommentsRoute: typeof DashboardCommentsRoute
   DashboardEnquiriesRoute: typeof DashboardEnquiriesRoute
   DashboardSubscribersRoute: typeof DashboardSubscribersRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -740,6 +760,7 @@ interface DashboardRouteRouteChildren {
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardChatQuestionsRoute: DashboardChatQuestionsRoute,
   DashboardChatSettingsRoute: DashboardChatSettingsRoute,
+  DashboardCommentsRoute: DashboardCommentsRoute,
   DashboardEnquiriesRoute: DashboardEnquiriesRoute,
   DashboardSubscribersRoute: DashboardSubscribersRoute,
   DashboardIndexRoute: DashboardIndexRoute,
