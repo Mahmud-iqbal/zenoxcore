@@ -152,6 +152,8 @@ model ChatSetting {
   dailyModelLimit  Int      @default(20)
   geminiDailyLimit Int      @default(15)
   groqDailyLimit   Int      @default(15)
+  /// Provider ids admins have switched off (e.g. "gemini", "groq").
+  disabledProviders String[] @default([])
   /// UTC day (YYYY-MM-DD) the counters below apply to.
   usageDay         String   @default("")
   modelUsed        Int      @default(0)

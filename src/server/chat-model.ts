@@ -113,6 +113,12 @@ export function getModelProviders(): ModelProvider[] {
 		.filter((provider): provider is ModelProvider => provider !== null);
 }
 
+/** Configured providers with admin-disabled ones removed. */
+export function enabledProviders(disabled: string[] = []): ModelProvider[] {
+	const off = new Set(disabled);
+	return getModelProviders().filter((provider) => !off.has(provider.name));
+}
+
 export function answerCacheKey(
 	question: string,
 	history: ChatTurn[] = [],

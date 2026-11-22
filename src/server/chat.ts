@@ -7,8 +7,8 @@ import { getIndexVersion } from '@/server/chat-index';
 import { findIntent } from '@/server/chat-intents';
 import {
 	answerCacheKey,
+	enabledProviders,
 	getCachedAnswer,
-	getModelProviders,
 } from '@/server/chat-model';
 import {
 	buildChunks,
@@ -289,6 +289,7 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 			config = {
 				settings: {
 					geminiEnabled: false,
+					disabledProviders: [],
 					dailyModelLimit: 0,
 					geminiDailyLimit: 0,
 					groqDailyLimit: 0,
@@ -300,7 +301,8 @@ export const answerQuestion = createServerFn({ method: 'POST' })
 		// questions; everything else falls through to weighted search.
 		const intent = findIntent(data.message, config.intents);
 		const canUseModel =
-			getModelProviders().length > 0 && config.settings.geminiEnabled;
+			enabledProviders(config.settings.disabledProviders).length > 0 &&
+			config.settings.geminiEnabled;
 		let usedToday = 0;
 		if (canUseModel) {
 			// Advisory only — the stream endpoint reserves the slot atomically.

@@ -4,7 +4,7 @@ import { getChatRuntimeConfig } from '@/server/chat-admin';
 import type { ChatTurn } from '@/server/chat-model';
 import {
 	answerCacheKey,
-	getModelProviders,
+	enabledProviders,
 	modelRequest,
 	parseModelReply,
 	setCachedAnswer,
@@ -50,13 +50,14 @@ async function fetchModelAnswer(
 	chunks: Chunk[],
 	history: ChatTurn[],
 	limits: ModelLimits,
+	disabled: string[],
 ): Promise<ModelAnswer | null> {
 	// Dynamic import keeps Prisma out of the client bundle.
 	const { consumeModelBudget, refundModelBudget } = await import(
 		'@/server/chat'
 	);
 
-	for (const provider of getModelProviders()) {
+	for (const provider of enabledProviders(disabled)) {
 		const request = modelRequest(question, chunks, false, provider, history);
 		if (!request) continue;
 		// Reserve the slot atomically *before* the paid call. Counting finalized
@@ -164,6 +165,7 @@ export const Route = createFileRoute('/api/chat-stream')({
 						gemini: settings.geminiDailyLimit,
 						groq: settings.groqDailyLimit,
 					},
+					settings.disabledProviders,
 				);
 				if (!answer) {
 					await releaseChatReservation(input.id);

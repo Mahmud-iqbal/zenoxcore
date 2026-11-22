@@ -4,6 +4,7 @@ import type { ChatIntentOverride } from '@/server/chat-intents';
 
 type Settings = {
 	geminiEnabled: boolean;
+	disabledProviders: string[];
 	dailyModelLimit: number;
 	geminiDailyLimit: number;
 	groqDailyLimit: number;
@@ -40,6 +41,7 @@ export async function getChatRuntimeConfig(): Promise<RuntimeConfig> {
 	const config: RuntimeConfig = {
 		settings: {
 			geminiEnabled: setting?.geminiEnabled ?? true,
+			disabledProviders: setting?.disabledProviders ?? [],
 			dailyModelLimit: setting?.dailyModelLimit ?? 20,
 			geminiDailyLimit: setting?.geminiDailyLimit ?? 15,
 			groqDailyLimit: setting?.groqDailyLimit ?? 15,
@@ -83,6 +85,7 @@ export const getChatAdminData = createServerFn({ method: 'GET' }).handler(
 		return {
 			settings: {
 				geminiEnabled: setting?.geminiEnabled ?? true,
+				disabledProviders: setting?.disabledProviders ?? [],
 				dailyModelLimit: setting?.dailyModelLimit ?? 20,
 				geminiDailyLimit: setting?.geminiDailyLimit ?? 15,
 				groqDailyLimit: setting?.groqDailyLimit ?? 15,
@@ -134,6 +137,7 @@ export const deleteChatIntent = createServerFn({ method: 'POST' })
 
 const settingsSchema = z.object({
 	geminiEnabled: z.boolean(),
+	disabledProviders: z.array(z.string().trim().min(1).max(40)).max(20),
 	dailyModelLimit: z.number().int().min(0).max(1000),
 	geminiDailyLimit: z.number().int().min(0).max(1000),
 	groqDailyLimit: z.number().int().min(0).max(1000),
