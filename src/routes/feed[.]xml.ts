@@ -8,7 +8,7 @@ export const Route = createFileRoute('/feed.xml')({
 				new Response(renderRssFeed(await getSeoPosts()), {
 					headers: {
 						'content-type': 'application/rss+xml; charset=utf-8',
-						'cache-control': 'public, max-age=3600',
+						'cache-control': 'public, max-age=300, stale-while-revalidate=600',
 					},
 				}),
 		},
