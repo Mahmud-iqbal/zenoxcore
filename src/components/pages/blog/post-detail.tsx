@@ -108,10 +108,8 @@ export function PostDetailPage({
 	const section = POST_CATEGORY_LABELS[post.category];
 	// Compare UTC date prefixes, not locale-dependent toDateString() output —
 	// the latter can differ between the server and the visitor's browser.
-	const wasUpdated = Boolean(
-		post.publishedAt &&
-			post.updatedAt.slice(0, 10) !== post.publishedAt.slice(0, 10),
-	);
+	const wasUpdated =
+		post.updatedAt.slice(0, 10) !== post.createdAt.slice(0, 10);
 
 	// Count one view per browser session; bots that don't run JS are skipped.
 	useEffect(() => {
@@ -198,9 +196,7 @@ export function PostDetailPage({
 									{section}
 								</Badge>
 							</Link>
-							<span>
-								{post.publishedAt ? formatPostDate(post.publishedAt) : 'Draft'}
-							</span>
+							<span>{formatPostDate(post.createdAt)}</span>
 							{wasUpdated ? (
 								<>
 									<span className='size-1 rounded-full bg-border' aria-hidden />

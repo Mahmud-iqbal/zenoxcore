@@ -65,7 +65,7 @@ export const Route = createFileRoute('/_public/blog/$slug')({
 					description,
 					path,
 					image: ogImage || post.coverImage,
-					datePublished: post.publishedAt,
+					datePublished: post.createdAt,
 					dateModified: post.updatedAt,
 					section,
 					tags: post.tags,

@@ -10,7 +10,7 @@ export type SeoPost = {
 	excerpt: string | null;
 	tags: string[];
 	coverImage: string | null;
-	publishedAt: string | null;
+	createdAt: string;
 	updatedAt: string;
 };
 
@@ -125,7 +125,7 @@ export function renderRssFeed(posts: SeoPost[]): string {
 	const items = posts
 		.map((post) => {
 			const url = absoluteUrl(`/blog/${post.slug}`);
-			const pubDate = rfc822(post.publishedAt);
+			const pubDate = rfc822(post.createdAt);
 			return `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${escapeXml(url)}</link>
@@ -242,7 +242,7 @@ Source: ${absoluteUrl('/faq')}`,
 		.map((post) => {
 			const meta = [
 				`Source: ${absoluteUrl(`/blog/${post.slug}`)}`,
-				`Published: ${post.publishedAt ?? 'unknown'}`,
+				`Created: ${post.createdAt}`,
 				`Updated: ${post.updatedAt}`,
 				`Author: ${mdInline(post.authorName)}`,
 				post.tags.length ? `Topics: ${post.tags.map(mdInline).join(', ')}` : '',

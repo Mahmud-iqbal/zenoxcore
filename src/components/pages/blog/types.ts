@@ -66,8 +66,8 @@ export type PostSummary = {
 	featured: boolean;
 	readingMinutes: number;
 	authorName: string;
-	/** ISO date string, or null while the post is still a draft. */
-	publishedAt: string | null;
+	/** When the post was created — used as its displayed date. */
+	createdAt: string;
 };
 
 /** A full published article for the detail page. */

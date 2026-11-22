@@ -23,7 +23,8 @@ Useful files:
 | `src/server/markdown.ts`                            | Sanitizing rules                                       |
 | `src/routes/_public/blog/$slug.tsx`                 | Meta tags and structured data                          |
 
-`publishedAt` is stamped on first publish and never changes on edits.
+There is no separate publish date: `createdAt` is the article's date and
+`updatedAt` records the last content edit.
 `readingMinutes` is calculated automatically at 200 words per minute — don't
 type it manually. The excerpt is **not** automatic; write it yourself.
 
