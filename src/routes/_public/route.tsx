@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { createFileRoute, Outlet, useMatchRoute } from '@tanstack/react-router';
 import { AiChatWidget } from '@/components/layout/ai-chat-widget';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
@@ -9,13 +9,19 @@ export const Route = createFileRoute('/_public')({
 });
 
 function RouteComponent() {
+	const matchRoute = useMatchRoute();
+	// No finder on the blog index or individual articles.
+	const isBlogPage =
+		Boolean(matchRoute({ to: '/blog' })) ||
+		Boolean(matchRoute({ to: '/blog/$slug' }));
+
 	return (
 		<div>
 			<ScrollReveal />
 			<Header />
 			<Outlet />
 			<Footer />
-			<AiChatWidget />
+			{!isBlogPage && <AiChatWidget />}
 		</div>
 	);
 }
