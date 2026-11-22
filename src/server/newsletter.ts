@@ -140,21 +140,54 @@ export const unsubscribe = createServerFn({ method: 'POST' })
 		return { ok: true, email: subscriber.email };
 	});
 
-/** All newsletter subscribers, newest first. Dashboard use only. */
+const SUBSCRIBER_FIELDS = {
+	// Never serialize unsubscribeToken: it is the sole bearer credential for
+	// the unsubscribe links and must not reach the dashboard client.
+	id: true,
+	email: true,
+	verifiedAt: true,
+	unsubscribedAt: true,
+	createdAt: true,
+} as const;
+
+/** Recent subscribers for the dashboard overview. */
 export const getSubscribers = createServerFn({ method: 'GET' }).handler(
 	async () => {
 		await requireSession();
-		// Never serialize unsubscribeToken: it is the sole bearer credential for
-		// the unsubscribe links and must not reach the dashboard client.
 		return db.subscriber.findMany({
 			orderBy: { createdAt: 'desc' },
-			select: {
-				id: true,
-				email: true,
-				verifiedAt: true,
-				unsubscribedAt: true,
-				createdAt: true,
-			},
+			take: 10,
+			select: SUBSCRIBER_FIELDS,
 		});
 	},
 );
+
+const SUBSCRIBERS_PER_PAGE = 20;
+
+/** Paginated subscribers for the full dashboard table. */
+export const getSubscribersPage = createServerFn({ method: 'GET' })
+	.validator((input: unknown) =>
+		z
+			.object({ page: z.number().int().min(1).max(500).optional() })
+			.parse(input ?? {}),
+	)
+	.handler(async ({ data }) => {
+		await requireSession();
+		const page = data.page ?? 1;
+		const [total, items] = await Promise.all([
+			db.subscriber.count(),
+			db.subscriber.findMany({
+				orderBy: { createdAt: 'desc' },
+				skip: (page - 1) * SUBSCRIBERS_PER_PAGE,
+				take: SUBSCRIBERS_PER_PAGE,
+				select: SUBSCRIBER_FIELDS,
+			}),
+		]);
+		return {
+			items,
+			total,
+			page,
+			perPage: SUBSCRIBERS_PER_PAGE,
+			totalPages: Math.max(1, Math.ceil(total / SUBSCRIBERS_PER_PAGE)),
+		};
+	});

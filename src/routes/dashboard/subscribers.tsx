@@ -2,6 +2,16 @@ import { IconMail } from '@tabler/icons-react';
 import { createFileRoute } from '@tanstack/react-router';
 import { Badge } from '@/components/ui/badge';
 import {
+	getPageItems,
+	Pagination,
+	PaginationContent,
+	PaginationEllipsis,
+	PaginationItem,
+	PaginationLink,
+	PaginationNext,
+	PaginationPrevious,
+} from '@/components/ui/pagination';
+import {
 	Table,
 	TableBody,
 	TableCell,
@@ -9,10 +19,18 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table';
-import { getSubscribers } from '@/server/newsletter';
+import { getSubscribersPage } from '@/server/newsletter';
 
 export const Route = createFileRoute('/dashboard/subscribers')({
-	loader: () => getSubscribers(),
+	validateSearch: (search: Record<string, unknown>) => {
+		const page = Number(search.page);
+		return {
+			page:
+				Number.isInteger(page) && page > 0 ? Math.min(page, 500) : undefined,
+		};
+	},
+	loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+	loader: ({ deps }) => getSubscribersPage({ data: { page: deps.page } }),
 	component: SubscribersPage,
 });
 
@@ -25,7 +43,7 @@ function formatDate(value: Date | string) {
 }
 
 function SubscribersPage() {
-	const subscribers = Route.useLoaderData();
+	const { items: subscribers, total, page, totalPages } = Route.useLoaderData();
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
@@ -39,16 +57,7 @@ function SubscribersPage() {
 						</p>
 					</div>
 					<Badge variant='outline' className='shrink-0'>
-						{
-							subscribers.filter((s) => s.verifiedAt && !s.unsubscribedAt)
-								.length
-						}{' '}
-						active /{' '}
-						{
-							subscribers.filter((s) => !s.verifiedAt && !s.unsubscribedAt)
-								.length
-						}{' '}
-						pending / {subscribers.length} total
+						{total} total
 					</Badge>
 				</div>
 
@@ -104,6 +113,41 @@ function SubscribersPage() {
 						</Table>
 					)}
 				</div>
+
+				{totalPages > 1 ? (
+					<Pagination className='mt-6'>
+						<PaginationContent>
+							<PaginationItem>
+								<PaginationPrevious
+									href={`/dashboard/subscribers?page=${Math.max(1, page - 1)}`}
+									disabled={page <= 1}
+								/>
+							</PaginationItem>
+							{getPageItems(page, totalPages).map((item) =>
+								item === 'ellipsis-left' || item === 'ellipsis-right' ? (
+									<PaginationItem key={item}>
+										<PaginationEllipsis />
+									</PaginationItem>
+								) : (
+									<PaginationItem key={item}>
+										<PaginationLink
+											href={`/dashboard/subscribers?page=${item}`}
+											isActive={item === page}
+										>
+											{item}
+										</PaginationLink>
+									</PaginationItem>
+								),
+							)}
+							<PaginationItem>
+								<PaginationNext
+									href={`/dashboard/subscribers?page=${Math.min(totalPages, page + 1)}`}
+									disabled={page >= totalPages}
+								/>
+							</PaginationItem>
+						</PaginationContent>
+					</Pagination>
+				) : null}
 			</div>
 		</main>
 	);
