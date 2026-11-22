@@ -19,6 +19,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicSplatRouteImport } from './routes/_public/$'
 import { Route as PublicAboutRouteImport } from './routes/_public/about'
+import { Route as PublicConfirmRouteImport } from './routes/_public/confirm'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicFaqRouteImport } from './routes/_public/faq'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
@@ -90,6 +91,11 @@ const PublicSplatRoute = PublicSplatRouteImport.update({
 const PublicAboutRoute = PublicAboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicConfirmRoute = PublicConfirmRouteImport.update({
+  id: '/confirm',
+  path: '/confirm',
   getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicContactRoute = PublicContactRouteImport.update({
@@ -218,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$': typeof PublicSplatRoute
   '/about': typeof PublicAboutRoute
+  '/confirm': typeof PublicConfirmRoute
   '/contact': typeof PublicContactRoute
   '/faq': typeof PublicFaqRoute
   '/login': typeof PublicLoginRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$': typeof PublicSplatRoute
   '/about': typeof PublicAboutRoute
+  '/confirm': typeof PublicConfirmRoute
   '/contact': typeof PublicContactRoute
   '/faq': typeof PublicFaqRoute
   '/login': typeof PublicLoginRoute
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_public/$': typeof PublicSplatRoute
   '/_public/about': typeof PublicAboutRoute
+  '/_public/confirm': typeof PublicConfirmRoute
   '/_public/contact': typeof PublicContactRoute
   '/_public/faq': typeof PublicFaqRoute
   '/_public/login': typeof PublicLoginRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$'
     | '/about'
+    | '/confirm'
     | '/contact'
     | '/faq'
     | '/login'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$'
     | '/about'
+    | '/confirm'
     | '/contact'
     | '/faq'
     | '/login'
@@ -390,6 +401,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_public/$'
     | '/_public/about'
+    | '/_public/confirm'
     | '/_public/contact'
     | '/_public/faq'
     | '/_public/login'
@@ -498,6 +510,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof PublicAboutRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/confirm': {
+      id: '/_public/confirm'
+      path: '/confirm'
+      fullPath: '/confirm'
+      preLoaderRoute: typeof PublicConfirmRouteImport
       parentRoute: typeof PublicRouteRoute
     }
     '/_public/contact': {
@@ -667,6 +686,7 @@ declare module '@tanstack/react-router' {
 interface PublicRouteRouteChildren {
   PublicSplatRoute: typeof PublicSplatRoute
   PublicAboutRoute: typeof PublicAboutRoute
+  PublicConfirmRoute: typeof PublicConfirmRoute
   PublicContactRoute: typeof PublicContactRoute
   PublicFaqRoute: typeof PublicFaqRoute
   PublicLoginRoute: typeof PublicLoginRoute
@@ -685,6 +705,7 @@ interface PublicRouteRouteChildren {
 const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicSplatRoute: PublicSplatRoute,
   PublicAboutRoute: PublicAboutRoute,
+  PublicConfirmRoute: PublicConfirmRoute,
   PublicContactRoute: PublicContactRoute,
   PublicFaqRoute: PublicFaqRoute,
   PublicLoginRoute: PublicLoginRoute,

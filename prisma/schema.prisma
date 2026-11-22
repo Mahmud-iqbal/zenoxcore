@@ -74,6 +74,10 @@ model Subscriber {
   id               String    @id @default(uuid())
   email            String    @unique
   unsubscribeToken String    @unique
+  /// Single-use token emailed to the address before it joins the list.
+  verificationToken String?  @unique
+  /// Null until the visitor follows the activation link.
+  verifiedAt       DateTime?
   unsubscribedAt   DateTime?
   createdAt        DateTime  @default(now())
 

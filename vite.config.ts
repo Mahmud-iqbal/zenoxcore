@@ -20,6 +20,7 @@ const config = defineConfig({
 				},
 				'/login': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
 				'/unsubscribe': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+				'/confirm': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
 				'/dashboard/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
 				'/api/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
 			},

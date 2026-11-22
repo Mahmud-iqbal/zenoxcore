@@ -20,7 +20,9 @@ const subscribeFormSchema = z.object({
 type SubscribeValues = z.infer<typeof subscribeFormSchema>;
 
 function SubscribeForm() {
-	const [done, setDone] = useState<string | null>(null);
+	const [done, setDone] = useState<{ email: string; pending: boolean } | null>(
+		null,
+	);
 	const form = useForm<SubscribeValues>({
 		resolver: zodResolver(subscribeFormSchema),
 		defaultValues: { email: '' },
@@ -30,7 +32,13 @@ function SubscribeForm() {
 		form.clearErrors('root');
 		try {
 			const result = await subscribe({ data: values });
-			setDone(result.email);
+			if (result.pending && !result.emailed) {
+				form.setError('root', {
+					message: 'Could not send the confirmation email. Please try again.',
+				});
+				return;
+			}
+			setDone({ email: result.email, pending: result.pending });
 		} catch {
 			form.setError('root', {
 				message: 'Could not subscribe right now. Please try again.',
@@ -46,10 +54,12 @@ function SubscribeForm() {
 				</span>
 				<div>
 					<p className='text-sm font-semibold text-foreground'>
-						You're on the list.
+						{done.pending ? 'Check your inbox.' : "You're on the list."}
 					</p>
 					<p className='mt-0.5 text-xs text-muted-foreground'>
-						We'll send occasional notes to {done}.
+						{done.pending
+							? `We sent a confirmation link to ${done.email}. Click it to join the list.`
+							: `We'll send occasional notes to ${done.email}.`}
 					</p>
 				</div>
 			</output>
