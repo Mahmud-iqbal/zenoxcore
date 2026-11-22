@@ -11,7 +11,7 @@ import {
 } from '@/components/pages/blog/types';
 import { db } from '@/server/db';
 import { renderMarkdown } from '@/server/markdown';
-import { originAllowed, rateLimited, requestIp } from '@/server/rate-limit';
+import { rateLimited, requestIp, siteOriginAllowed } from '@/server/rate-limit';
 
 export const POSTS_PER_PAGE = 15;
 
@@ -149,7 +149,7 @@ const viewSchema = z.object({ id: z.string().uuid() });
 export const recordPostView = createServerFn({ method: 'POST' })
 	.validator((input: unknown) => viewSchema.parse(input))
 	.handler(async ({ data }) => {
-		if (!originAllowed()) return { ok: false };
+		if (!siteOriginAllowed()) return { ok: false };
 		if (rateLimited(`view:${requestIp()}`, 30)) return { ok: false };
 		await db.$executeRaw`UPDATE "post" SET "views" = "views" + 1 WHERE "id" = ${data.id}`;
 		return { ok: true };

@@ -1,6 +1,7 @@
 import { BlockList, isIP } from 'node:net';
 import { getRequestHeaders, getRequestIP } from '@tanstack/react-start/server';
 import { isAllowedChatHost } from '@/lib/chat';
+import { site } from '@/lib/site';
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_BUCKETS = 10_000;
@@ -116,6 +117,30 @@ export function originAllowed(): boolean {
 		if (!value) continue;
 		try {
 			if (!isAllowedChatHost(new URL(value).hostname)) return false;
+		} catch {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * First-party check for non-chat endpoints (e.g. article view counting).
+ * Derived from the canonical site URL, not the chat widget's host allowlist,
+ * so views work on any domain the site is actually deployed to.
+ */
+export function siteOriginAllowed(): boolean {
+	const expected = new URL(site.url).origin;
+	const headers = getRequestHeaders();
+	for (const header of ['origin', 'referer']) {
+		const value = headers.get(header);
+		if (!value) continue;
+		try {
+			const url = new URL(value);
+			const localDev =
+				process.env.NODE_ENV !== 'production' &&
+				(url.hostname === 'localhost' || url.hostname === '127.0.0.1');
+			if (url.origin !== expected && !localDev) return false;
 		} catch {
 			return false;
 		}
