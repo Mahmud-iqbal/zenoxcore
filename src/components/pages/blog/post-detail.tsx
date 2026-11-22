@@ -247,10 +247,7 @@ export function PostDetailPage({
 				{related.length ? (
 					<section className='border-t border-border py-16 lg:py-20'>
 						<div className='container mx-auto px-4 sm:px-6'>
-							<p className='text-xs font-semibold uppercase tracking-[0.16em] text-primary'>
-								Keep reading
-							</p>
-							<h2 className='mt-3 font-heading text-2xl font-semibold tracking-tight sm:text-3xl'>
+							<h2 className='font-heading text-2xl font-semibold tracking-tight sm:text-3xl'>
 								Related articles
 							</h2>
 							<div className='mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3'>
