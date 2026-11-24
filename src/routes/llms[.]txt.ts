@@ -3,7 +3,7 @@ import type { SeoProject } from '@/components/pages/work/types';
 import { categories } from '@/data/services';
 import { absoluteUrl, indexablePages } from '@/lib/seo';
 import { site } from '@/lib/site';
-import { getSeoProjects } from '@/server/projects';
+import { getSeoProjects } from '@/server/project-seo';
 import { getSeoPosts, renderBlogLlmsSection, type SeoPost } from '@/server/seo';
 
 function buildLlmsTxt(posts: SeoPost[], projects: SeoProject[]) {

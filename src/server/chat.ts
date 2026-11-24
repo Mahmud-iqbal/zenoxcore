@@ -156,7 +156,7 @@ let inflight: Promise<ChatIndex> | null = null;
 async function build(): Promise<ChatIndex> {
 	// Dynamic import keeps the DB-backed SEO module out of the client bundle.
 	const { getFullSeoPosts, renderLlmsFullTxt } = await import('@/server/seo');
-	const { getSeoProjects } = await import('@/server/projects');
+	const { getSeoProjects } = await import('@/server/project-seo');
 	const reference = renderLlmsFullTxt(
 		await getFullSeoPosts(),
 		await getSeoProjects(),
