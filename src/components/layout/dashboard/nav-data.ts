@@ -8,6 +8,7 @@ import {
 	IconMessages,
 	IconRobot,
 	IconSettings,
+	IconTarget,
 } from '@tabler/icons-react';
 import type { FileRouteTypes } from '@/routeTree.gen';
 
@@ -67,6 +68,7 @@ export const dashboardNav: DashboardNavGroup[] = [
 	{
 		label: 'Inbox',
 		items: [
+			{ title: 'Leads', to: '/dashboard/leads', icon: IconTarget },
 			{ title: 'Comments', to: '/dashboard/comments', icon: IconMessages },
 			{ title: 'Enquiries', to: '/dashboard/enquiries', icon: IconInbox },
 			{ title: 'Subscribers', to: '/dashboard/subscribers', icon: IconMail },

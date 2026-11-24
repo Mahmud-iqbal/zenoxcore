@@ -301,3 +301,82 @@ model PostSlugAlias {
   @@index([postId])
   @@map("post_slug_alias")
 }
+
+enum LeadStatus {
+  new
+  contacted
+  qualified
+  proposal
+  won
+  lost
+}
+
+enum LeadSource {
+  referral
+  linkedin
+  facebook
+  instagram
+  google
+  event
+  cold_outreach
+  website
+  other
+}
+
+enum FollowUpKind {
+  call
+  email
+  whatsapp
+  meeting
+  note
+  status_change
+}
+
+/// Admin-only lead. No public routes, emails or website writes touch this.
+/// Every user-entered field is optional so a partial lead can be saved.
+model Lead {
+  id              String         @id @default(uuid())
+  name            String?
+  company         String?
+  email           String?
+  phone           String?
+  whatsapp        String?
+  website         String?
+  linkedin        String?
+  facebook        String?
+  instagram       String?
+  x               String?
+  source          LeadSource     @default(other)
+  sourceDetail    String?
+  service         String?
+  budget          String?
+  status          LeadStatus     @default(new)
+  estimatedValue  String?
+  nextFollowUpAt  DateTime?
+  lastContactedAt DateTime?
+  notes           String?
+  tags            String[]
+  followUps       LeadFollowUp[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([nextFollowUpAt])
+  @@map("lead")
+}
+
+/// A logged interaction with a lead. The lead's nextFollowUpAt is kept in sync
+/// so the dashboard can sort by due date without a join.
+model LeadFollowUp {
+  id             String       @id @default(uuid())
+  leadId         String
+  lead           Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kind           FollowUpKind @default(note)
+  note           String?
+  occurredAt     DateTime     @default(now())
+  nextFollowUpAt DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([leadId, occurredAt])
+  @@map("lead_follow_up")
+}
