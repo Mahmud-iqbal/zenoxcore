@@ -368,9 +368,13 @@ export function LeadsTable({
 													{initialsFor(lead)}
 												</span>
 												<div className='min-w-0'>
-													<div className='truncate font-medium'>
+													<Link
+														to='/dashboard/leads/$id'
+														params={{ id: lead.id }}
+														className='block truncate font-medium hover:underline'
+													>
 														{lead.name ?? lead.company ?? 'Unnamed lead'}
-													</div>
+													</Link>
 													<div className='truncate text-xs text-muted-foreground'>
 														{lead.name && lead.company
 															? lead.company
@@ -446,6 +450,16 @@ export function LeadsTable({
 										</TableCell>
 										<TableCell>
 											<div className='flex items-center justify-end gap-1'>
+												<Link
+													to='/dashboard/leads/$id'
+													params={{ id: lead.id }}
+													className={buttonVariants({
+														variant: 'ghost',
+														size: 'sm',
+													})}
+												>
+													View
+												</Link>
 												<Link
 													to='/dashboard/leads/$id/edit'
 													params={{ id: lead.id }}
