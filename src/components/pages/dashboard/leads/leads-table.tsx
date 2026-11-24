@@ -1,4 +1,9 @@
-import { IconBrandWhatsapp, IconSearch, IconTrash } from '@tabler/icons-react';
+import {
+	IconBrandWhatsapp,
+	IconInbox,
+	IconSearch,
+	IconTrash,
+} from '@tabler/icons-react';
 import { Link, useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useEffect, useState } from 'react';
 import {
@@ -79,8 +84,34 @@ function formatDate(value: string) {
 	}).format(new Date(value));
 }
 
-function isOverdue(value: string | null) {
-	return value ? new Date(value).getTime() < Date.now() : false;
+function initialsFor(lead: AdminLeadRow): string {
+	const source = lead.name ?? lead.company ?? lead.email ?? lead.phone ?? '?';
+	const parts = source.trim().split(/\s+/).slice(0, 2);
+	return parts.map((part) => part[0]?.toUpperCase() ?? '').join('') || '?';
+}
+
+function DueDate({ value }: { value: string | null }) {
+	if (!value) return <span className='text-muted-foreground'>—</span>;
+	const date = new Date(value);
+	const now = new Date();
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+	const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+	const days = Math.round((day.getTime() - today.getTime()) / 86_400_000);
+	const label =
+		days < 0
+			? 'Overdue'
+			: days === 0
+				? 'Today'
+				: days === 1
+					? 'Tomorrow'
+					: formatDate(value);
+	return (
+		<Badge
+			variant={days < 0 ? 'destructive' : days <= 1 ? 'default' : 'outline'}
+		>
+			{label}
+		</Badge>
+	);
 }
 
 export function LeadsTable({
@@ -299,11 +330,30 @@ export function LeadsTable({
 					<TableBody>
 						{leads.length === 0 ? (
 							<TableRow>
-								<TableCell
-									colSpan={5}
-									className='py-10 text-center text-muted-foreground'
-								>
-									No leads found.
+								<TableCell colSpan={5} className='py-14'>
+									<div className='flex flex-col items-center text-center'>
+										<span className='flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground'>
+											<IconInbox className='size-5' aria-hidden />
+										</span>
+										<p className='mt-4 font-medium'>
+											{q || status || sourceFilter || due
+												? 'No leads match those filters'
+												: 'No leads yet'}
+										</p>
+										<p className='mt-1 text-sm text-muted-foreground'>
+											{q || status || sourceFilter || due
+												? 'Try changing or clearing a filter.'
+												: 'Add your first lead to start tracking follow-ups.'}
+										</p>
+										{!q && !status && !sourceFilter && !due ? (
+											<Link
+												to='/dashboard/leads/new'
+												className={`${buttonVariants({ size: 'sm' })} mt-5`}
+											>
+												New lead
+											</Link>
+										) : null}
+									</div>
 								</TableCell>
 							</TableRow>
 						) : (
@@ -313,13 +363,22 @@ export function LeadsTable({
 								return (
 									<TableRow key={lead.id}>
 										<TableCell className='max-w-xs align-top'>
-											<div className='font-medium'>{labelFor(lead)}</div>
-											{lead.name && lead.company ? (
-												<div className='text-xs text-muted-foreground'>
-													{lead.name}
+											<div className='flex items-start gap-3'>
+												<span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary'>
+													{initialsFor(lead)}
+												</span>
+												<div className='min-w-0'>
+													<div className='truncate font-medium'>
+														{lead.name ?? lead.company ?? 'Unnamed lead'}
+													</div>
+													<div className='truncate text-xs text-muted-foreground'>
+														{lead.name && lead.company
+															? lead.company
+															: (lead.email ?? lead.phone ?? '—')}
+													</div>
 												</div>
-											) : null}
-											<div className='mt-1 flex flex-wrap items-center gap-2'>
+											</div>
+											<div className='mt-2 flex flex-wrap items-center gap-2'>
 												{digits ? (
 													<a
 														href={`https://wa.me/${digits}`}
@@ -382,20 +441,8 @@ export function LeadsTable({
 										<TableCell className='align-top text-sm text-muted-foreground'>
 											{LEAD_SOURCE_LABELS[lead.source]}
 										</TableCell>
-										<TableCell className='align-top text-sm text-muted-foreground'>
-											{lead.nextFollowUpAt ? (
-												<span
-													className={
-														isOverdue(lead.nextFollowUpAt)
-															? 'text-destructive'
-															: undefined
-													}
-												>
-													{formatDate(lead.nextFollowUpAt)}
-												</span>
-											) : (
-												'—'
-											)}
+										<TableCell className='align-top'>
+											<DueDate value={lead.nextFollowUpAt} />
 										</TableCell>
 										<TableCell>
 											<div className='flex items-center justify-end gap-1'>

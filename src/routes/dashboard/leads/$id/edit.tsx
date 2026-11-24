@@ -75,7 +75,7 @@ function EditLeadPage() {
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
-			<div className='mx-auto max-w-4xl space-y-6'>
+			<div className='mx-auto max-w-6xl space-y-6'>
 				<div className='flex flex-wrap items-center justify-between gap-3'>
 					<div className='flex flex-wrap items-center gap-3'>
 						<h1 className='font-heading text-2xl font-semibold'>Edit lead</h1>
@@ -99,15 +99,16 @@ function EditLeadPage() {
 					</div>
 				</div>
 
-				<LeadForm
-					defaultValues={defaults}
-					submitLabel='Save changes'
-					onSubmit={async (values) => {
-						await updateLead({ data: { ...values, id: lead.id } });
-					}}
-				/>
-
-				<FollowUpPanel leadId={lead.id} followUps={followUps} />
+				<div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]'>
+					<LeadForm
+						defaultValues={defaults}
+						submitLabel='Save changes'
+						onSubmit={async (values) => {
+							await updateLead({ data: { ...values, id: lead.id } });
+						}}
+					/>
+					<FollowUpPanel leadId={lead.id} followUps={followUps} />
+				</div>
 			</div>
 
 			<AlertDialog

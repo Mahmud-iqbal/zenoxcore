@@ -123,6 +123,14 @@ export const getAdminLeadsPage = createServerFn({ method: 'GET' })
 			}),
 		]);
 
+		const [newCount, pipelineCount, overdueCount] = await Promise.all([
+			db.lead.count({ where: { status: 'new' } }),
+			db.lead.count({
+				where: { status: { in: ['contacted', 'qualified', 'proposal'] } },
+			}),
+			db.lead.count({ where: { nextFollowUpAt: { lt: now } } }),
+		]);
+
 		return {
 			items: rows.map((row) => ({
 				...row,
@@ -134,6 +142,12 @@ export const getAdminLeadsPage = createServerFn({ method: 'GET' })
 			page,
 			perPage: PAGE_SIZE,
 			totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+			stats: {
+				total: await db.lead.count(),
+				new: newCount,
+				inPipeline: pipelineCount,
+				overdue: overdueCount,
+			},
 		};
 	});
 
