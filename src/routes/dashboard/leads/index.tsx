@@ -1,3 +1,9 @@
+import {
+	IconCalendarDue,
+	IconTrendingUp,
+	IconUserPlus,
+	IconUsers,
+} from '@tabler/icons-react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { LeadsTable } from '@/components/pages/dashboard/leads/leads-table';
 import {
@@ -6,6 +12,7 @@ import {
 	type LeadFormValues,
 } from '@/components/pages/dashboard/leads/schemas';
 import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { getAdminLeadsPage } from '@/server/admin/leads';
 
 type LeadsSearch = {
@@ -65,8 +72,15 @@ export const Route = createFileRoute('/dashboard/leads/')({
 });
 
 function LeadsPage() {
-	const { items, page, total, totalPages } = Route.useLoaderData();
+	const { items, page, total, totalPages, stats } = Route.useLoaderData();
 	const { q, status, source, due } = Route.useSearch();
+
+	const cards = [
+		{ label: 'All leads', value: stats.total, icon: IconUsers },
+		{ label: 'New', value: stats.new, icon: IconUserPlus },
+		{ label: 'In pipeline', value: stats.inPipeline, icon: IconTrendingUp },
+		{ label: 'Follow-ups due', value: stats.overdue, icon: IconCalendarDue },
+	];
 
 	return (
 		<main className='flex-1 bg-muted/25 px-4 py-8'>
@@ -83,7 +97,26 @@ function LeadsPage() {
 						New lead
 					</Link>
 				</div>
-				<div className='mt-8'>
+				<div className='mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+					{cards.map(({ label, value, icon: Icon }) => (
+						<Card key={label}>
+							<CardContent className='flex items-center justify-between gap-3 p-4'>
+								<div>
+									<p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
+										{label}
+									</p>
+									<p className='mt-1 font-heading text-2xl font-semibold'>
+										{value}
+									</p>
+								</div>
+								<span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary'>
+									<Icon className='size-5' aria-hidden />
+								</span>
+							</CardContent>
+						</Card>
+					))}
+				</div>
+				<div className='mt-6'>
 					<LeadsTable
 						leads={items}
 						page={page}
