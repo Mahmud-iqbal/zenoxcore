@@ -1,8 +1,8 @@
 import { IconArrowUpRight } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { Image } from '@unpic/react';
+import type { Project } from '@/components/pages/work/types';
 import { Badge } from '@/components/ui/badge';
-import type { Project } from '@/data/work';
 
 export function WorkGrid({ projects }: { projects: Project[] }) {
 	return (
@@ -32,7 +32,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
 						</p>
 					</div>
 					<Badge variant='outline' className='w-fit px-3 py-1'>
-						{projects.length} projects
+						{projects.length} {projects.length === 1 ? 'project' : 'projects'}
 					</Badge>
 				</div>
 

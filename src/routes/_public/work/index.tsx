@@ -1,12 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CtaBand } from '@/components/pages/services/cta-band';
 import { WorkGrid } from '@/components/pages/work/work-grid';
-import { projects } from '@/data/work';
 import { breadcrumbSchema, itemListSchema, pageSeo } from '@/lib/seo';
+import { getPublishedProjects } from '@/server/projects';
 
 export const Route = createFileRoute('/_public/work/')({
-	component: Work,
-	head: () =>
+	loader: () => getPublishedProjects(),
+	head: ({ loaderData }) =>
 		pageSeo({
 			title: 'Selected Work — ZenoxCore',
 			description:
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_public/work/')({
 					{ name: 'Work', path: '/work' },
 				]),
 				itemListSchema(
-					projects.map((project) => ({
+					(loaderData ?? []).map((project) => ({
 						name: `${project.client} — ${project.title}`,
 						path: `/work/${project.slug}`,
 						description: project.summary,
@@ -26,12 +26,13 @@ export const Route = createFileRoute('/_public/work/')({
 				),
 			],
 		}),
+	component: Work,
 });
 
 function Work() {
 	return (
 		<>
-			<WorkGrid projects={projects} />
+			<WorkGrid projects={Route.useLoaderData()} />
 			<CtaBand />
 		</>
 	);

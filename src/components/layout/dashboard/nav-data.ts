@@ -1,6 +1,7 @@
 import {
 	type Icon,
 	IconArticle,
+	IconBriefcase,
 	IconInbox,
 	IconLayoutDashboard,
 	IconMail,
@@ -50,6 +51,15 @@ export const dashboardNav: DashboardNavGroup[] = [
 					{ title: 'All posts', to: '/dashboard/blog' },
 					{ title: 'New post', to: '/dashboard/blog/new' },
 					{ title: 'Categories', to: '/dashboard/blog/categories' },
+				],
+			},
+			{
+				title: 'Projects',
+				to: '/dashboard/projects',
+				icon: IconBriefcase,
+				items: [
+					{ title: 'All projects', to: '/dashboard/projects' },
+					{ title: 'New project', to: '/dashboard/projects/new' },
 				],
 			},
 		],

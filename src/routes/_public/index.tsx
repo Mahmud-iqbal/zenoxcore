@@ -13,7 +13,6 @@ import { Values } from '@/components/pages/home/values';
 import { Work } from '@/components/pages/home/work';
 import { homeFaqs } from '@/data/faq';
 import { categories } from '@/data/services';
-import { projects } from '@/data/work';
 import {
 	faqPageSchema,
 	itemListSchema,
@@ -22,10 +21,14 @@ import {
 	pageSeo,
 	websiteSchema,
 } from '@/lib/seo';
+import { getFeaturedProjects, getPublishedProjects } from '@/server/projects';
 
 export const Route = createFileRoute('/_public/')({
-	component: Home,
-	head: () =>
+	loader: async () => ({
+		projects: await getPublishedProjects(),
+		featured: await getFeaturedProjects(),
+	}),
+	head: ({ loaderData }) =>
 		pageSeo({
 			title: 'ZenoxCore — Complete Digital Solutions at the Core',
 			description:
@@ -43,7 +46,7 @@ export const Route = createFileRoute('/_public/')({
 					})),
 				),
 				itemListSchema(
-					projects.map((project) => ({
+					(loaderData?.projects ?? []).map((project) => ({
 						name: `${project.client} — ${project.title}`,
 						path: `/work/${project.slug}`,
 						description: project.summary,
@@ -52,9 +55,11 @@ export const Route = createFileRoute('/_public/')({
 				faqPageSchema(homeFaqs),
 			],
 		}),
+	component: Home,
 });
 
 function Home() {
+	const { projects, featured } = Route.useLoaderData();
 	return (
 		<main>
 			<Hero />
@@ -62,9 +67,9 @@ function Home() {
 			<Services />
 			<Stats />
 			<Process />
-			<Work />
+			<Work projects={featured.length ? featured : projects} />
 			<Values />
-			<Testimonials />
+			<Testimonials projects={projects} />
 			<Engagement />
 			<Faq />
 			<Newsletter />
