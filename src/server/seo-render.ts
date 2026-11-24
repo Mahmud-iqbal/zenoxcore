@@ -1,7 +1,7 @@
 import { BLOG_AUTHOR } from '@/components/pages/blog/types';
+import type { SeoProject } from '@/components/pages/work/types';
 import { faqCategories } from '@/data/faq';
 import { categories, flatItems, getServiceDetail } from '@/data/services';
-import { projects } from '@/data/work';
 import { absoluteUrl } from '@/lib/seo';
 import { site } from '@/lib/site';
 
@@ -54,7 +54,10 @@ type Entry = {
 };
 
 /** Full sitemap: static pages, services, work and published articles. */
-export function renderSitemapXml(posts: SeoPost[]): string {
+export function renderSitemapXml(
+	posts: SeoPost[],
+	projects: SeoProject[],
+): string {
 	const entries: Entry[] = [
 		{ path: '/', changefreq: 'weekly', priority: 1 },
 		{ path: '/services', changefreq: 'monthly', priority: 0.9 },
@@ -175,7 +178,10 @@ ${lines || '(no published articles yet)'}
 }
 
 /** Complete plain-text reference of the site, for grounding and citation. */
-export function renderLlmsFullTxt(posts: FullSeoPost[]): string {
+export function renderLlmsFullTxt(
+	posts: FullSeoPost[],
+	projects: SeoProject[],
+): string {
 	const services = categories
 		.map((category) => {
 			const detail = getServiceDetail(category.slug);
@@ -221,8 +227,7 @@ Approach: ${project.approach}
 
 Outcome: ${project.outcome}
 
-Metrics: ${project.metrics.map((metric) => `${metric.value} ${metric.label}`).join('; ')}.
-Testimonial — ${project.testimonial.name}, ${project.testimonial.role}: "${project.testimonial.quote}"`,
+${project.metrics?.length ? `Metrics: ${project.metrics.map((metric) => `${metric.value} ${metric.label}`).join('; ')}.` : ''}${project.testimonial ? `\nTestimonial — ${project.testimonial.name}, ${project.testimonial.role}: "${project.testimonial.quote}"` : ''}`,
 		)
 		.join('\n\n');
 

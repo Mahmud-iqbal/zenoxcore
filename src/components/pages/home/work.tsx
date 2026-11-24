@@ -7,6 +7,7 @@ import { Link } from '@tanstack/react-router';
 import { Image } from '@unpic/react';
 import Autoplay from 'embla-carousel-autoplay';
 import { useEffect, useRef, useState } from 'react';
+import type { Project } from '@/components/pages/work/types';
 import { Badge } from '@/components/ui/badge';
 import {
 	Carousel,
@@ -15,10 +16,9 @@ import {
 	CarouselNext,
 	CarouselPrevious,
 } from '@/components/ui/carousel';
-import { homeProjectCards } from '@/data/home';
 import { SectionHeading } from './section-heading';
 
-export function Work() {
+export function Work({ projects }: { projects: Project[] }) {
 	const autoplay = useRef(
 		Autoplay({ delay: 4000, stopOnInteraction: true, stopOnMouseEnter: true }),
 	);
@@ -38,6 +38,8 @@ export function Work() {
 		else autoplay.current.stop();
 		setPaused(!paused);
 	};
+
+	if (projects.length === 0) return null;
 
 	return (
 		<section
@@ -77,14 +79,14 @@ export function Work() {
 
 				<Carousel
 					aria-label='Selected work'
-					opts={{ align: 'start', loop: true }}
+					opts={{ align: 'start', loop: projects.length > 1 }}
 					plugins={[autoplay.current]}
 					className='mt-14 px-1 sm:px-12'
 				>
 					<CarouselContent className='-ml-6'>
-						{homeProjectCards.map((project, index) => (
+						{projects.map((project, index) => (
 							<CarouselItem
-								key={project.title}
+								key={project.id}
 								className='pl-6 md:basis-1/2 lg:basis-1/3'
 							>
 								<Link
@@ -116,7 +118,7 @@ export function Work() {
 												{project.title}
 											</h3>
 											<p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
-												{project.description}
+												{project.homeDescription ?? project.summary}
 											</p>
 										</div>
 									</article>

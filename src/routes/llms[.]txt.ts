@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
+import type { SeoProject } from '@/components/pages/work/types';
 import { categories } from '@/data/services';
-import { projects } from '@/data/work';
 import { absoluteUrl, indexablePages } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { getSeoProjects } from '@/server/projects';
 import { getSeoPosts, renderBlogLlmsSection, type SeoPost } from '@/server/seo';
 
-function buildLlmsTxt(posts: SeoPost[]) {
+function buildLlmsTxt(posts: SeoPost[], projects: SeoProject[]) {
 	const pages = indexablePages
 		.map((page) => `- [${page.name}](${absoluteUrl(page.path)})`)
 		.join('\n');
@@ -63,12 +64,16 @@ export const Route = createFileRoute('/llms.txt')({
 	server: {
 		handlers: {
 			GET: async () =>
-				new Response(buildLlmsTxt(await getSeoPosts()), {
-					headers: {
-						'content-type': 'text/plain; charset=utf-8',
-						'cache-control': 'public, max-age=300, stale-while-revalidate=600',
+				new Response(
+					buildLlmsTxt(await getSeoPosts(), await getSeoProjects()),
+					{
+						headers: {
+							'content-type': 'text/plain; charset=utf-8',
+							'cache-control':
+								'public, max-age=300, stale-while-revalidate=600',
+						},
 					},
-				}),
+				),
 		},
 	},
 });

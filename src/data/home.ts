@@ -11,7 +11,6 @@ import {
 	IconWorld,
 } from '@tabler/icons-react';
 import { getCategory } from '@/data/services';
-import { getProject } from '@/data/work';
 
 /* -------------------------------------------------------------------------- */
 /* Hero                                                                       */
@@ -71,54 +70,6 @@ export const homeServiceCards = SERVICE_CARDS.map(({ slug, blurb, points }) => {
 		blurb,
 		points: [...points],
 	};
-});
-
-/* -------------------------------------------------------------------------- */
-/* Work + testimonials — identity comes from the canonical projects           */
-/* -------------------------------------------------------------------------- */
-
-const PROJECT_CARDS = [
-	{
-		slug: 'northline-interiors',
-		description: 'A slower, heavier site turned into a fast lead machine.',
-	},
-	{
-		slug: 'cadence-health',
-		description: 'An AI assistant that handles the repetitive front desk work.',
-	},
-	{
-		slug: 'morrow-studio',
-		description: 'From invisible on search to first page in six months.',
-	},
-	{
-		slug: 'halcyon-labs',
-		description: 'An internal system that replaced a stack of spreadsheets.',
-	},
-] as const;
-
-export const homeProjectCards = PROJECT_CARDS.map(({ slug, description }) => {
-	const project = getProject(slug);
-	if (!project) throw new Error(`Unknown project card slug: ${slug}`);
-	return {
-		slug: project.slug,
-		title: project.client,
-		category: project.category,
-		result: project.result,
-		description,
-		image: project.image,
-	};
-});
-
-const TESTIMONIAL_SLUGS = [
-	'northline-interiors',
-	'cadence-health',
-	'morrow-studio',
-] as const;
-
-export const homeTestimonials = TESTIMONIAL_SLUGS.map((slug) => {
-	const project = getProject(slug);
-	if (!project) throw new Error(`Unknown testimonial slug: ${slug}`);
-	return project.testimonial;
 });
 
 /* -------------------------------------------------------------------------- */

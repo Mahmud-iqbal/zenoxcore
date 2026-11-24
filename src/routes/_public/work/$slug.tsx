@@ -1,20 +1,27 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { WorkDetail } from '@/components/pages/work/work-detail';
 import { buttonVariants } from '@/components/ui/button';
-import { getProject, getProjectExtra, projects } from '@/data/work';
 import { articleSchema, breadcrumbSchema, pageSeo } from '@/lib/seo';
+import { getPublishedProjectBySlug } from '@/server/projects';
 
 export const Route = createFileRoute('/_public/work/$slug')({
-	head: ({ params }) => {
-		const project = getProject(params.slug);
-		if (!project) {
+	loader: async ({ params }) => {
+		const result = await getPublishedProjectBySlug({
+			data: { slug: params.slug },
+		});
+		if (!result) throw notFound();
+		return result;
+	},
+	head: ({ loaderData }) => {
+		if (!loaderData) {
 			return pageSeo({
 				title: 'Project not found — ZenoxCore',
 				description: 'That case study does not exist.',
-				path: `/work/${params.slug}`,
+				path: '/work',
 				noindex: true,
 			});
 		}
+		const { project } = loaderData;
 		return pageSeo({
 			title: `${project.title} — ${project.client} | ZenoxCore`,
 			description: project.summary,
@@ -35,10 +42,6 @@ export const Route = createFileRoute('/_public/work/$slug')({
 				}),
 			],
 		});
-	},
-	loader: ({ params }) => {
-		if (!getProject(params.slug)) throw notFound();
-		return { slug: params.slug };
 	},
 	notFoundComponent: () => (
 		<main className='bg-background px-4 py-24 lg:py-32'>
@@ -62,20 +65,6 @@ export const Route = createFileRoute('/_public/work/$slug')({
 });
 
 function WorkPage() {
-	const data = Route.useLoaderData();
-	if (!data) throw notFound();
-	const { slug } = data;
-	const index = projects.findIndex((project) => project.slug === slug);
-	const project = getProject(slug);
-	const extra = getProjectExtra(slug);
-
-	if (!project || !extra) throw notFound();
-
-	return (
-		<WorkDetail
-			project={project}
-			extra={extra}
-			next={projects[index + 1] ?? null}
-		/>
-	);
+	const { project, extra, next } = Route.useLoaderData();
+	return <WorkDetail project={project} extra={extra} next={next} />;
 }

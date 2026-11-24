@@ -5,7 +5,6 @@ import * as home from '@/data/home';
 import * as legal from '@/data/legal';
 import * as services from '@/data/services';
 import * as stats from '@/data/stats';
-import * as work from '@/data/work';
 import { absoluteUrl } from '@/lib/seo';
 import type { ChatChunk } from '@/server/chat';
 
@@ -73,7 +72,6 @@ const SOURCES: Source[] = [
 		path: '/services',
 		module: services as Record<string, unknown>,
 	},
-	{ label: 'Work', path: '/work', module: work as Record<string, unknown> },
 	{ label: 'FAQ', path: '/faq', module: faq as Record<string, unknown> },
 	{
 		label: 'Contact',

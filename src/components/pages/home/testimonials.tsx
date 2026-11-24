@@ -1,4 +1,5 @@
 import { IconQuote } from '@tabler/icons-react';
+import type { Project } from '@/components/pages/work/types';
 import { Card, CardContent } from '@/components/ui/card';
 import {
 	Carousel,
@@ -7,10 +8,14 @@ import {
 	CarouselNext,
 	CarouselPrevious,
 } from '@/components/ui/carousel';
-import { homeTestimonials } from '@/data/home';
 import { SectionHeading } from './section-heading';
 
-export function Testimonials() {
+export function Testimonials({ projects }: { projects: Project[] }) {
+	const testimonials = projects.flatMap((project) =>
+		project.testimonial ? [project.testimonial] : [],
+	);
+	if (testimonials.length === 0) return null;
+
 	return (
 		<section className='section-light border-b border-border bg-background py-20 lg:py-24'>
 			<div className='container mx-auto px-4'>
@@ -27,7 +32,7 @@ export function Testimonials() {
 					className='px-1 sm:px-12'
 				>
 					<CarouselContent>
-						{homeTestimonials.map(({ quote, name, role }, index) => (
+						{testimonials.map(({ quote, name, role }, index) => (
 							<CarouselItem key={name} className='md:basis-1/2 lg:basis-1/2'>
 								<Card
 									data-reveal

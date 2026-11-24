@@ -1,15 +1,16 @@
 import {
 	IconArrowLeft,
 	IconArrowRight,
+	IconArrowUpRight,
 	IconCheck,
 	IconQuote,
 } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import { Image } from '@unpic/react';
 import { CtaBand } from '@/components/pages/services/cta-band';
+import type { Project, ProjectExtra } from '@/components/pages/work/types';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import type { Project, ProjectExtra } from '@/data/work';
 
 function Cover({ project }: { project: Project }) {
 	return (
@@ -49,12 +50,26 @@ function Cover({ project }: { project: Project }) {
 					<p className='mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg'>
 						{project.summary}
 					</p>
-					<a
-						href='#results'
-						className='mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
-					>
-						See the results <IconArrowRight className='size-4' />
-					</a>
+					<div className='mt-8 flex flex-wrap items-center gap-x-6 gap-y-3'>
+						{project.metrics?.length ? (
+							<a
+								href='#results'
+								className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
+							>
+								See the results <IconArrowRight className='size-4' />
+							</a>
+						) : null}
+						{project.liveUrl ? (
+							<a
+								href={project.liveUrl}
+								target='_blank'
+								rel='noreferrer'
+								className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline'
+							>
+								Visit live site <IconArrowUpRight className='size-4' />
+							</a>
+						) : null}
+					</div>
 				</div>
 				<div className='relative aspect-[4/3] overflow-hidden rounded-2xl border border-border'>
 					<Image
@@ -212,8 +227,8 @@ function Gallery({
 				<h2 className='mt-4 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl'>
 					Inside the work.
 				</h2>
-				<div className='mt-10 grid gap-5 lg:grid-cols-2'>
-					{[project.image, ...extra.gallery].slice(0, 2).map((src, i) => (
+				<div className='mt-10 grid gap-5 sm:grid-cols-2'>
+					{[project.image, ...extra.gallery].slice(0, 4).map((src, i) => (
 						<div
 							key={src}
 							className='relative aspect-[4/3] overflow-hidden rounded-2xl border border-border'
@@ -234,6 +249,8 @@ function Gallery({
 }
 
 function Results({ project }: { project: Project }) {
+	if (!project.metrics?.length) return null;
+
 	return (
 		<section
 			id='results'
@@ -331,6 +348,8 @@ function BuiltWith({ extra }: { extra: ProjectExtra }) {
 }
 
 function Testimonial({ project }: { project: Project }) {
+	if (!project.testimonial) return null;
+
 	return (
 		<section className='section-light border-b border-border bg-background py-20 lg:py-28'>
 			<div className='container mx-auto max-w-4xl px-4 text-center'>

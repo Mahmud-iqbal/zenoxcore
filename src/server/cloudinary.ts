@@ -15,6 +15,7 @@ export type CoverUploadSignature = {
 };
 
 const FOLDER = 'zenoxcore/blog';
+const PROJECT_FOLDER = 'zenoxcore/work';
 const ALLOWED_FORMATS = 'jpg,jpeg,png,webp,gif';
 
 function getConfig() {
@@ -38,33 +39,46 @@ function sign(params: Record<string, string | number>, secret: string) {
 }
 
 /** Signed upload parameters for a post cover image, generated server-side. */
-export const getCoverUploadSignature = createServerFn({
-	method: 'POST',
-}).handler(async (): Promise<CoverUploadSignature> => {
-	await requireSession();
+function signatureFor(folder: string): Promise<CoverUploadSignature> {
 	const { cloudName, apiKey, apiSecret } = getConfig();
 	const timestamp = Math.floor(Date.now() / 1000);
 	const publicId = randomUUID();
-	// Pin resource type, allowed formats and overwrite in the signature. With
-	// only folder/public_id/timestamp signed, a client could add unsigned
-	// params and upload SVG/HTML or overwrite an existing asset.
+	// Pin the folder, allowed formats and overwrite in the signature. With only
+	// folder/public_id/timestamp signed, a client could add unsigned params and
+	// upload SVG/HTML or overwrite an existing asset. Cloudinary deliberately
+	// excludes resource_type from the signature.
 	const params = {
-		folder: FOLDER,
+		folder,
 		public_id: publicId,
 		timestamp,
 		allowed_formats: ALLOWED_FORMATS,
-		resource_type: 'image',
 		overwrite: 'false',
 	};
 
-	return {
+	return Promise.resolve({
 		cloudName,
 		apiKey,
 		timestamp,
 		publicId,
-		folder: FOLDER,
+		folder,
 		fields: params,
 		signature: sign(params, apiSecret),
 		uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-	};
+	});
+}
+
+/** Signed upload parameters for a post cover image. */
+export const getCoverUploadSignature = createServerFn({
+	method: 'POST',
+}).handler(async (): Promise<CoverUploadSignature> => {
+	await requireSession();
+	return signatureFor(FOLDER);
+});
+
+/** Signed upload parameters for case-study cover and gallery images. */
+export const getProjectUploadSignature = createServerFn({
+	method: 'POST',
+}).handler(async (): Promise<CoverUploadSignature> => {
+	await requireSession();
+	return signatureFor(PROJECT_FOLDER);
 });
