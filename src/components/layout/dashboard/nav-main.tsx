@@ -23,6 +23,7 @@ import {
 	getActiveDashboardSubItem,
 	isDashboardPathActive,
 } from './nav-data';
+import { useCloseMobileSidebar } from './use-close-mobile-sidebar';
 
 export function NavMain({ groups }: { groups: DashboardNavGroup[] }) {
 	const pathname = useLocation({ select: (location) => location.pathname });
@@ -53,6 +54,7 @@ function NavMainItem({
 	const activeSubItem = getActiveDashboardSubItem(item, pathname);
 	const active =
 		Boolean(activeSubItem) || isDashboardPathActive(pathname, item.to);
+	const closeMobileSidebar = useCloseMobileSidebar();
 	const [open, setOpen] = useState(active);
 	const Icon = item.icon;
 	const hasChildren = Boolean(item.items?.length);
@@ -82,6 +84,7 @@ function NavMainItem({
 					tooltip={item.title}
 					isActive={active}
 					render={<Link to={item.to} />}
+					onClick={closeMobileSidebar}
 				>
 					<Icon />
 					<span>{item.title}</span>
@@ -102,6 +105,7 @@ function NavMainItem({
 									<SidebarMenuSubButton
 										isActive={activeSubItem?.to === subItem.to}
 										render={<Link to={subItem.to} />}
+										onClick={closeMobileSidebar}
 									>
 										<span>{subItem.title}</span>
 									</SidebarMenuSubButton>

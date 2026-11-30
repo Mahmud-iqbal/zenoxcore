@@ -14,6 +14,7 @@ import { type DashboardNavLink, dashboardNav } from './nav-data';
 import { NavMain } from './nav-main';
 import { NavSecondary } from './nav-secondary';
 import { type DashboardUser, NavUser } from './nav-user';
+import { useCloseMobileSidebar } from './use-close-mobile-sidebar';
 
 const secondaryNav: DashboardNavLink[] = [
 	{ title: 'View website', to: '/', icon: IconWorld },
@@ -23,12 +24,18 @@ export function AppSidebar({
 	user,
 	...props
 }: React.ComponentProps<typeof Sidebar> & { user: DashboardUser }) {
+	const closeMobileSidebar = useCloseMobileSidebar();
+
 	return (
 		<Sidebar variant='inset' {...props}>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton size='lg' render={<Link to='/dashboard' />}>
+						<SidebarMenuButton
+							size='lg'
+							render={<Link to='/dashboard' />}
+							onClick={closeMobileSidebar}
+						>
 							<img
 								src='/logo.png'
 								alt=''

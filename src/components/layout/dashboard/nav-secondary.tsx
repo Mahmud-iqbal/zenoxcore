@@ -7,6 +7,7 @@ import {
 	SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import type { DashboardNavLink } from './nav-data';
+import { useCloseMobileSidebar } from './use-close-mobile-sidebar';
 
 export function NavSecondary({
 	items,
@@ -14,6 +15,8 @@ export function NavSecondary({
 }: {
 	items: DashboardNavLink[];
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+	const closeMobileSidebar = useCloseMobileSidebar();
+
 	return (
 		<SidebarGroup {...props}>
 			<SidebarGroupContent>
@@ -23,7 +26,11 @@ export function NavSecondary({
 
 						return (
 							<SidebarMenuItem key={item.title}>
-								<SidebarMenuButton size='sm' render={<Link to={item.to} />}>
+								<SidebarMenuButton
+									size='sm'
+									render={<Link to={item.to} />}
+									onClick={closeMobileSidebar}
+								>
 									<Icon />
 									<span>{item.title}</span>
 								</SidebarMenuButton>
