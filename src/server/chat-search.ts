@@ -431,11 +431,27 @@ export function searchScored(
 export function selectForAnswer(
 	index: ChatIndex,
 	question: string,
-	limit = 4,
+	limit = 6,
 ): ChatChunk[] {
-	const candidates = search(index, question, 15);
-	const terms = expandTerms(contentTokens(question));
-	const scored = candidates.map((chunk, position) => {
+	// Search with the original wording and an expanded one, so vague questions
+	// still find relevant pages. Keep the best rank per page across variants.
+	const variants = new Set([question]);
+	const tokens = [...expandTerms(contentTokens(question))];
+	if (tokens.length) variants.add(tokens.join(' '));
+	if (tokens.length < 4) variants.add(`${question} services work articles faq`);
+
+	const bySource = new Map<string, { chunk: ChatChunk; position: number }>();
+	for (const variant of variants) {
+		search(index, variant, 15).forEach((chunk, position) => {
+			const existing = bySource.get(chunk.source);
+			if (!existing || position < existing.position) {
+				bySource.set(chunk.source, { chunk, position });
+			}
+		});
+	}
+
+	const terms = new Set(tokens);
+	const scored = [...bySource.values()].map(({ chunk, position }) => {
 		const title = normalize(`${chunk.title} ${chunk.section}`);
 		let score = 1 / (1 + position * 0.1);
 		for (const term of terms) {
@@ -444,13 +460,28 @@ export function selectForAnswer(
 		if (chunk.section === 'Services') score += 0.5;
 		if (chunk.section === 'Selected work') score += 0.4;
 		if (chunk.section === 'Articles') score += 0.3;
+		if (chunk.section === 'FAQ') score += 0.4;
 		score *= recencyBoost(chunk);
 		return { chunk, score };
 	});
-	return scored
+
+	const picked = scored
 		.sort((a, b) => b.score - a.score)
 		.slice(0, limit)
 		.map((item) => item.chunk);
+
+	// Always give the model something useful to say, even for broad questions.
+	for (const section of ['FAQ', 'Services', 'Contact', 'About ZenoxCore']) {
+		if (picked.length >= limit) break;
+		if (picked.some((chunk) => chunk.section === section)) continue;
+		const fallback = index.chunks.find(
+			(chunk) =>
+				chunk.section === section &&
+				!picked.some((item) => item.source === chunk.source),
+		);
+		if (fallback) picked.push(fallback);
+	}
+	return picked;
 }
 
 /** Convenience wrapper for callers that only need the matching chunks. */

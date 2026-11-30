@@ -62,8 +62,8 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 GROQ_API_KEY=gsk_...
 GROQ_MODEL=openai/gpt-oss-120b
 
-# Optional: change failover order (default gemini,groq,openai)
-AI_PROVIDER_ORDER=gemini,groq
+# Optional: change failover order (default groq,gemini,openai)
+AI_PROVIDER_ORDER=groq,gemini
 ```
 
 Generic `AI_1_*` / `AI_2_*` / `AI_3_*` slots support other providers (OpenRouter,

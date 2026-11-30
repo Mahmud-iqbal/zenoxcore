@@ -332,7 +332,7 @@ function ChatSettingsPage() {
 				<section className='mt-6 rounded-xl border border-border bg-card p-5'>
 					<h2 className='font-heading text-lg font-semibold'>Model answers</h2>
 					<p className='mt-1 text-sm text-muted-foreground'>
-						Providers are tried in your configured order (Gemini, then Groq by
+						Providers are tried in your configured order (Groq, then Gemini by
 						default). When one reaches its own daily limit or quota, the next
 						provider answers automatically. Unverified answers are never cached,
 						and local search is the final fallback.
